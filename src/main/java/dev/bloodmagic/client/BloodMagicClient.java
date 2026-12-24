@@ -8,6 +8,7 @@ import dev.bloodmagic.client.screen.BloodMagicScreen;
 import dev.bloodmagic.engine.core.BloodMagicRuntime;
 import dev.bloodmagic.item.BloodConvergenceItem;
 import dev.bloodmagic.network.SelectBloodAbilityPayload;
+import dev.bloodmagic.network.CastBloodAbilityPayload;
 import dev.bloodmagic.registry.ModEntities;
 import dev.bloodmagic.registry.ModParticles;
 import net.fabricmc.api.ClientModInitializer;
@@ -23,6 +24,9 @@ import org.lwjgl.glfw.GLFW;
 public final class BloodMagicClient implements ClientModInitializer {
     private static KeyBinding openGrimoireKey;
     private static KeyBinding abilityWheelKey;
+    private static KeyBinding castAbilityKey;
+    private static boolean chargingAbility;
+    private static int abilityChargeTicks;
     private static volatile int selectedAbility = BloodConvergenceItem.MODE_GLOBS;
 
     @Override
@@ -35,6 +39,8 @@ public final class BloodMagicClient implements ClientModInitializer {
                 "key.bloodmagic.open_grimoire", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, "category.bloodmagic"));
         abilityWheelKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.bloodmagic.ability_wheel", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.bloodmagic"));
+        castAbilityKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.bloodmagic.cast_ability", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.bloodmagic"));
 
         ClientPlayNetworking.registerGlobalReceiver(SelectBloodAbilityPayload.ID, (payload, context) ->
                 context.client().execute(() -> setSelectedAbility(payload.mode())));
@@ -46,8 +52,21 @@ public final class BloodMagicClient implements ClientModInitializer {
                 else if (client.currentScreen instanceof BloodMagicScreen) client.setScreen(null);
             }
             while (abilityWheelKey.wasPressed()) {
-                if (client.player != null && client.currentScreen == null) {
+                if (client.player != null && client.currentScreen == null && !chargingAbility) {
                     client.setScreen(new AbilityWheelScreen());
+                }
+            }
+            boolean castDown = client.player != null && client.currentScreen == null
+                    && GLFW.glfwGetKey(client.getWindow().getHandle(), GLFW.GLFW_KEY_R) == GLFW.GLFW_PRESS;
+            if (castDown) {
+                if (!chargingAbility) abilityChargeTicks = 0;
+                chargingAbility = true;
+                abilityChargeTicks = Math.min(36, abilityChargeTicks + 1);
+            } else if (chargingAbility) {
+                chargingAbility = false;
+                if (client.player != null && abilityChargeTicks > 0
+                        && ClientPlayNetworking.canSend(CastBloodAbilityPayload.ID)) {
+                    ClientPlayNetworking.send(new CastBloodAbilityPayload(abilityChargeTicks));
                 }
             }
         });
@@ -55,6 +74,8 @@ public final class BloodMagicClient implements ClientModInitializer {
     }
 
     public static int getSelectedAbility() { return selectedAbility; }
+    public static boolean isChargingAbility() { return chargingAbility; }
+    public static int getAbilityChargeTicks() { return abilityChargeTicks; }
 
     public static void setSelectedAbility(int mode) {
         selectedAbility = mode == BloodConvergenceItem.MODE_WAVE
