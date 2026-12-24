@@ -1,6 +1,7 @@
 package dev.bloodmagic.item;
 
 import dev.bloodmagic.entity.BloodGlobEntity;
+import dev.bloodmagic.entity.BloodThrallEntity;
 import dev.bloodmagic.registry.ModEntities;
 import dev.bloodmagic.registry.ModParticles;
 import dev.bloodmagic.registry.ModSounds;
@@ -13,6 +14,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.text.Text;
 import net.minecraft.server.world.ServerWorld;
 
 /** Casts the selected blood ability directly from the player's bare hands. */
@@ -24,14 +26,45 @@ public final class BloodAbilityCaster {
         if (world.isClient || player.isSpectator()) return;
         int charged = Math.max(0, Math.min(36, chargedTicks));
         float charge = charged / 36.0F;
-        if (BloodAbilityState.getMode(player) == BloodAbilityState.MODE_WAVE) {
+        int mode = BloodAbilityState.getMode(player);
+        if (mode == BloodAbilityState.MODE_THRALL) {
+            summonThralls(player, (ServerWorld) world, charged);
+        } else if (mode == BloodAbilityState.MODE_WAVE) {
             castWave(player, (ServerWorld) world, charge);
         } else {
             castGlobBarrage(player, (ServerWorld) world, charged);
         }
         world.playSound(null, player.getX(), player.getY(), player.getZ(),
                 ModSounds.ABILITY_CAST, SoundCategory.PLAYERS, 1.0F,
-                BloodAbilityState.getMode(player) == BloodAbilityState.MODE_WAVE ? 0.68F : 0.92F);
+                mode == BloodAbilityState.MODE_THRALL ? 0.58F : mode == BloodAbilityState.MODE_WAVE ? 0.68F : 0.92F);
+    }
+
+    private static void summonThralls(PlayerEntity player, ServerWorld world, int charged) {
+        int owned = world.getEntitiesByClass(BloodThrallEntity.class,
+                player.getBoundingBox().expand(48.0),
+                thrall -> thrall.isAlive() && thrall.getOwner() == player).size();
+        int amount = Math.min(3 - owned, 1 + charged / 18);
+        if (amount <= 0) {
+            player.sendMessage(Text.literal("Кровавые прислужники уже достигли предела (3)."), true);
+            return;
+        }
+        for (int i = 0; i < amount; i++) {
+            double angle = player.getYaw() * Math.PI / 180.0 + Math.PI + i * 0.9;
+            double distance = 1.25 + i * 0.35;
+            double x = player.getX() + Math.sin(angle) * distance;
+            double z = player.getZ() + Math.cos(angle) * distance;
+            BloodThrallEntity thrall = new BloodThrallEntity(ModEntities.BLOOD_THRALL, world);
+            thrall.refreshPositionAndAngles(x, player.getY(), z, player.getYaw() + 180.0F, 0.0F);
+            thrall.setOwner(player);
+            thrall.setTamed(true);
+            thrall.setPersistent();
+            thrall.setHealth(thrall.getMaxHealth());
+            world.spawnEntity(thrall);
+            world.spawnParticles(ModParticles.BLOOD_MOTE, x, player.getY() + 1.0, z,
+                    34, 0.38, 0.65, 0.38, 0.075);
+        }
+        world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                ModSounds.BLOOD_RELEASE, SoundCategory.PLAYERS, 1.2F, 0.55F);
     }
 
     private static void castGlobBarrage(PlayerEntity player, ServerWorld world, int charged) {
