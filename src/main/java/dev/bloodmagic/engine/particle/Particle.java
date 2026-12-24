@@ -8,7 +8,7 @@ public final class Particle {
     private final Vec3 acceleration;
     private final int lifetime, startColor, endColor;
     private final double drag, startSize, endSize;
-    private int age;
+    private double ageTicks;
 
     public Particle(Vec3 position, Vec3 velocity, Vec3 acceleration, int lifetime,
                     double drag, double startSize, double endSize, int startColor, int endColor) {
@@ -24,13 +24,14 @@ public final class Particle {
         velocity = velocity.add(acceleration.multiply(deltaTicks));
         velocity = velocity.multiply(Math.pow(1.0 - drag, deltaTicks));
         position = position.add(velocity.multiply(deltaTicks));
-        age += Math.max(1, (int) Math.ceil(deltaTicks));
+        ageTicks += deltaTicks;
     }
-    public boolean isAlive() { return age < lifetime; }
-    public double getProgress() { return Vec3.clamp((double) age / lifetime, 0, 1); }
+    public boolean isAlive() { return ageTicks < lifetime; }
+    public double getProgress() { return Vec3.clamp(ageTicks / lifetime, 0, 1); }
     public Vec3 getPosition() { return position; }
     public Vec3 getVelocity() { return velocity; }
-    public int getAge() { return age; }
+    public int getAge() { return (int) Math.floor(ageTicks); }
+    public double getAgeTicks() { return ageTicks; }
     public int getLifetime() { return lifetime; }
     public double getSize() { return startSize + (endSize - startSize) * getProgress(); }
     public double getAlpha() { return 1.0 - getProgress(); }
