@@ -10,6 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.UseAction;
 import net.minecraft.util.math.Vec3d;
@@ -46,6 +47,7 @@ public final class BloodConvergenceItem extends Item {
     @Override
     public void usageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
         if (!(user instanceof PlayerEntity player) || world.isClient) return;
+        ServerWorld serverWorld = (ServerWorld) world;
 
         // Two independent spirals frame the forearms while the bow-style casting pose holds.
         double yaw = Math.toRadians(player.getYaw());
@@ -59,7 +61,7 @@ public final class BloodConvergenceItem extends Item {
             for (int i = 0; i < 3; i++) {
                 double angle = phase + i * (Math.PI * 2.0 / 3.0) * side;
                 double radius = 0.10 + i * 0.035;
-                world.spawnParticles(ParticleTypes.CRIMSON_SPORE,
+                serverWorld.spawnParticles(ParticleTypes.CRIMSON_SPORE,
                         wristX + Math.cos(angle) * radius, wristY + Math.sin(angle) * radius,
                         wristZ + Math.sin(angle * 0.8) * radius,
                         1, 0.012, 0.025, 0.012, 0.0);
@@ -76,6 +78,7 @@ public final class BloodConvergenceItem extends Item {
     @Override
     public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
         if (!(user instanceof PlayerEntity player) || world.isClient) return;
+        ServerWorld serverWorld = (ServerWorld) world;
         int charged = Math.max(0, MAX_CHARGE_TICKS - remainingUseTicks);
         int globCount = Math.min(11, 3 + charged / 4);
         Vec3d look = player.getRotationVec(1.0F).normalize();
