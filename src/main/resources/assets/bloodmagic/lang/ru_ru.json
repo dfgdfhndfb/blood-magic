@@ -3,6 +3,7 @@
   "modmenu.descriptionTranslation.bloodmagic": "Мод тёмной магии с модульными игровыми системами.",
   "key.bloodmagic.open_grimoire": "Открыть гримуар Blood Magic",
   "key.bloodmagic.ability_wheel": "Колесо выбора способности (удерживать)",
+  "key.bloodmagic.cast_ability": "Применить кровавую способность (удерживать)",
   "category.bloodmagic": "Blood Magic",
   "subtitles.bloodmagic.blood_charge": "Накопление кровавой магии",
   "subtitles.bloodmagic.blood_release": "Высвобождение кровавой магии",
@@ -13,7 +14,7 @@
   "subtitles.bloodmagic.ability_cast": "Применение кровавой способности",
   "subtitles.bloodmagic.blood_altar_hum": "Гул кровавого алтаря",
   "item.bloodmagic.blood_convergence": "Кровавое схождение",
-  "item.bloodmagic.blood_convergence.tooltip": "Удерживай, чтобы собрать кровь вокруг обеих рук. Способность выбирается колесом на G."
+  "item.bloodmagic.blood_convergence.tooltip": "Удерживай, чтобы собрать кровь вокруг обеих рук. Способность выбирается колесом на G, применение — удержанием R."
   "item.bloodmagic.blood_essence": "Сгусток кровавой эссенции",
   "item.bloodmagic.blood_essence.tooltip": "Съешь, чтобы пробудить кровь: Сила II и Скорость I на 35 секунд, Сопротивление I на 20 секунд и Регенерация II на 5 секунд."
 }
