@@ -101,9 +101,9 @@ public final class BloodConvergenceItem extends Item {
 
         world.playSound(null, player.getX(), player.getY(), player.getZ(),
                 ModSounds.ABILITY_CAST, SoundCategory.PLAYERS, 1.0F, 0.68F);
-        world.spawnParticles(ParticleTypes.CRIMSON_SPORE,
+        serverWorld.spawnParticles(ParticleTypes.CRIMSON_SPORE,
                 origin.x, origin.y, origin.z, 34, 0.22, 0.18, 0.22, 0.08);
-        world.spawnParticles(ParticleTypes.DAMAGE_INDICATOR,
+        serverWorld.spawnParticles(ParticleTypes.DAMAGE_INDICATOR,
                 origin.x, origin.y, origin.z, 12, 0.18, 0.15, 0.18, 0.04);
         player.getItemCooldownManager().set(this, 24);
     }
