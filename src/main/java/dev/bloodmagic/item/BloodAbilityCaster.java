@@ -56,7 +56,7 @@ public final class BloodAbilityCaster {
             BloodThrallEntity thrall = new BloodThrallEntity(ModEntities.BLOOD_THRALL, world);
             thrall.refreshPositionAndAngles(x, player.getY(), z, player.getYaw() + 180.0F, 0.0F);
             thrall.setOwner(player);
-            thrall.setTamed(true);
+            thrall.setTamed(true, true);
             thrall.setPersistent();
             thrall.setHealth(thrall.getMaxHealth());
             world.spawnEntity(thrall);
