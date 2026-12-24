@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "bloodmagic",
+  "version": "${version}",
+  "name": "Blood Magic",
+  "description": "A dark magic mod foundation with modular animation, particle, ritual and ability engines.",
+  "authors": [],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.bloodmagic.BloodMagic"
+    ],
+    "client": [
+      "dev.bloodmagic.client.BloodMagicClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
