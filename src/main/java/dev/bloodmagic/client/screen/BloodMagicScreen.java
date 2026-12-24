@@ -57,7 +57,8 @@ public final class BloodMagicScreen extends Screen {
                 bottom - 17, 0xFF8D7780);
         context.drawTextWithShadow(textRenderer, "ESC — закрыть", right - 91,
                 bottom - 17, 0xFF8D7780);
-        super.render(context, mouseX, mouseY, delta);
+        // Do not call super.render(): Screen.render() draws the background again,
+        // which applies the blur over our already-rendered grimoire panel.
     }
 
     private void drawPage(DrawContext context, int x, int y) {
