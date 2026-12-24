@@ -1,54 +1,26 @@
 package dev.bloodmagic.registry;
 
-import dev.bloodmagic.BloodMagic;
-import net.minecraft.block.Block;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.sound.SoundEvents;
 
 /**
- * Central registry for Blood Magic audio cues.
- *
- * The initial sound definitions deliberately reuse vanilla audio assets so every
- * registered event is audible immediately. The sounds.json indirection makes
- * replacing those references with original OGG assets a resource-only change.
+ * Audible vanilla sound mappings for the first Blood Magic prototype.
+ * Custom sound events without bundled OGG files are intentionally avoided:
+ * those produced empty-sound warnings on clients.
  */
 public final class ModSounds {
-    public static final SoundEvent BLOOD_CHARGE = register("blood_charge");
-    public static final SoundEvent BLOOD_RELEASE = register("blood_release");
-    public static final SoundEvent RITUAL_START = register("ritual_start");
-    public static final SoundEvent RITUAL_LOOP = register("ritual_loop");
-    public static final SoundEvent RITUAL_COMPLETE = register("ritual_complete");
-    public static final SoundEvent SACRIFICE = register("sacrifice");
-    public static final SoundEvent ABILITY_CAST = register("ability_cast");
-    public static final SoundEvent BLOOD_ALTAR_HUM = register("blood_altar_hum");
+    public static final SoundEvent BLOOD_CHARGE = SoundEvents.BLOCK_RESPAWN_ANCHOR_CHARGE;
+    public static final SoundEvent BLOOD_RELEASE = SoundEvents.BLOCK_AMETHYST_CLUSTER_BREAK;
+    public static final SoundEvent RITUAL_START = SoundEvents.BLOCK_BEACON_ACTIVATE;
+    public static final SoundEvent RITUAL_LOOP = SoundEvents.BLOCK_RESPAWN_ANCHOR_AMBIENT;
+    public static final SoundEvent RITUAL_COMPLETE = SoundEvents.BLOCK_BEACON_POWER_SELECT;
+    public static final SoundEvent SACRIFICE = SoundEvents.ENTITY_WARDEN_HEARTBEAT;
+    public static final SoundEvent ABILITY_CAST = SoundEvents.ENTITY_EVOKER_CAST_SPELL;
+    public static final SoundEvent BLOOD_ALTAR_HUM = SoundEvents.BLOCK_BEACON_AMBIENT;
 
     private ModSounds() {}
 
-    private static SoundEvent register(String path) {
-        Identifier id = Identifier.of(BloodMagic.MOD_ID, path);
-        return Registry.register(Registries.SOUND_EVENT, id, SoundEvent.of(id));
-    }
-
     public static void initialize() {
-        BloodMagic.LOGGER.info("Registered Blood Magic sound events.");
-    }
-
-    /** Plays a registered cue at a block position on the logical server. */
-    public static void playAt(World world, BlockPos pos, SoundEvent sound,
-                              SoundCategory category, float volume, float pitch) {
-        if (world == null || world.isClient || pos == null || sound == null) return;
-        world.playSound(null, pos, sound, category,
-                Math.max(0.0F, volume), Math.max(0.01F, pitch));
-    }
-
-    /** Plays a cue at the center of a block. */
-    public static void playAtBlock(World world, BlockPos pos, SoundEvent sound,
-                                   SoundCategory category, float volume, float pitch) {
-        playAt(world, pos, sound, category, volume, pitch);
+        // Vanilla sound events are already registered by Minecraft.
     }
 }
