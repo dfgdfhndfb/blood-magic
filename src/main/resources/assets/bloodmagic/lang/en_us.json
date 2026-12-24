@@ -1,6 +1,8 @@
 {
   "modmenu.nameTranslation.bloodmagic": "Blood Magic",
   "modmenu.descriptionTranslation.bloodmagic": "A dark magic mod powered by modular engine systems.",
+  "key.bloodmagic.open_grimoire": "Open Blood Magic Grimoire",
+  "category.bloodmagic": "Blood Magic",
   "subtitles.bloodmagic.blood_charge": "Blood magic charging",
   "subtitles.bloodmagic.blood_release": "Blood magic released",
   "subtitles.bloodmagic.ritual_start": "Ritual begins",
@@ -10,5 +12,7 @@
   "subtitles.bloodmagic.ability_cast": "Blood ability cast",
   "subtitles.bloodmagic.blood_altar_hum": "Blood altar hum",
   "item.bloodmagic.blood_convergence": "Blood Convergence",
-  "item.bloodmagic.blood_convergence.tooltip": "Hold to gather blood around both hands. Release to fire a pulsing volley that slows targets."
+  "item.bloodmagic.blood_convergence.tooltip": "Hold to gather blood around both hands. Release to unleash a wide blood wave that damages and slows targets.",
+  "item.bloodmagic.blood_essence": "Clot of Blood Essence",
+  "item.bloodmagic.blood_essence.tooltip": "Consume to awaken your blood: Strength II and Speed I for 35 seconds, Resistance I for 20 seconds, and Regeneration II for 5 seconds."
 }
