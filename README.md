@@ -1,10 +1,21 @@
-# Blood Magic — Engine Foundation
+# Blood Magic
 
-This repository contains a version-independent Java foundation for a Blood Magic-style Minecraft mod. The core intentionally has **no Minecraft, Fabric, Forge, NeoForge, mappings, or rendering API dependencies**. No game version or loader has been selected.
+A Minecraft mod project targeting **Minecraft 1.21.1 + Fabric** and Java 21.
 
-## Implemented engine foundations
+## Build setup
 
-| System | Responsibility |
+- Minecraft: `1.21.1`
+- Loader: Fabric
+- Fabric API: `0.116.18+1.21.1`
+- Fabric Loom: `1.10.5`
+- Yarn mappings: `1.21.1+build.3`
+- Java: `21`
+
+Open the repository as a Gradle project in IntelliJ IDEA or another Gradle-capable IDE. Run `gradle build` with Gradle 8.12.1+ and JDK 21. The output mod jar is created under `build/libs`.
+
+## Engine systems
+
+| System | Current foundation |
 |---|---|
 | Animation | Timeline clips, keyframes, easing, playback, looping and timed events |
 | Particles | Position, velocity, acceleration, drag, lifetime, size/color interpolation and particle budgets |
@@ -13,46 +24,25 @@ This repository contains a version-independent Java foundation for a Blood Magic
 | Magic | Registration and execution of pluggable magic operations |
 | Abilities | Ability registration, activation checks and per-owner cooldown tracking |
 | Rituals | Ritual definitions, validation, progress, cancellation and completion |
-| Entities | Behavior contracts and behavior registry for future game entities |
+| Entities | Behavior contracts and behavior registry |
 | Sound | Logical sound registration and backend playback routing |
 | Rendering | Renderer-independent visual command queue |
-| Networking | Typed message dispatch; transport/serialization are adapter responsibilities |
-| Persistence | Storage adapter contract with defensive byte-array copies |
-| Registry | Bridge for registering actual game objects in a loader-specific module |
+| Networking | Typed message dispatch; Fabric transport/serialization adapter still needs implementation |
+| Persistence | Storage adapter contract; Minecraft world/player storage adapter still needs implementation |
+| Registry | Bridge for registering actual game objects |
 | Configuration | Runtime limits and visual-effects toggles |
 
-## Architecture boundary
+## Fabric integration currently present
 
-The core uses plain Java types. Objects such as world, entity, target, connection and render payloads are opaque handles passed to integration adapters. The core does not inspect or mutate Minecraft objects.
+- Fabric main and client entrypoints.
+- Server tick hook for animation, ability cooldown and ritual updates.
+- Client tick hook for particle simulation.
+- Shared runtime composition root.
+- English and Russian localization bases.
+- JUnit 5 test setup and GitHub Actions build workflow.
 
-A future platform module must provide:
-- actual item, block, entity, particle and sound registrations;
-- client rendering and model integration;
-- packet transport and serialization;
-- persistent world/player data storage;
-- lifecycle hooks that call engine tick methods;
-- configuration file loading and user-facing screens.
+## Important scope note
 
-Those pieces cannot be implemented correctly until the Minecraft version and mod loader are chosen.
+The project now has a Minecraft 1.21.1 Fabric build shell and connects the version-independent engine core to Fabric lifecycle hooks. It is **not yet a feature-complete or content-complete Blood Magic mod**.
 
-## Package layout
-
-- `dev.bloodmagic.engine.math`
-- `dev.bloodmagic.engine.core`
-- `dev.bloodmagic.engine.animation`
-- `dev.bloodmagic.engine.particle`
-- `dev.bloodmagic.engine.resource`
-- `dev.bloodmagic.engine.magic`
-- `dev.bloodmagic.engine.ability`
-- `dev.bloodmagic.engine.ritual`
-- `dev.bloodmagic.engine.entity`
-- `dev.bloodmagic.engine.sound`
-- `dev.bloodmagic.engine.render`
-- `dev.bloodmagic.engine.network`
-- `dev.bloodmagic.engine.persistence`
-- `dev.bloodmagic.engine.registry`
-- `dev.bloodmagic.engine.config`
-
-## Current status
-
-These are engine APIs and reusable logic foundations, not a playable mod yet. No specific spells, rituals, weapons, mobs, textures, sounds or gameplay balance have been invented or added.
+There are not yet registered gameplay items, blocks, custom entities, actual particle renderers, models, textures, sounds, ritual structures, spell implementations, network packets or persistent player/world data. These are subsequent implementation tasks, not silently assumed to exist.
