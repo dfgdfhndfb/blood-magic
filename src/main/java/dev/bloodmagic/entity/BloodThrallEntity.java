@@ -22,6 +22,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
+import dev.bloodmagic.registry.ModParticles;
 
 /** Player-owned blood-forged thrall. It protects its summoner and follows across terrain. */
 public final class BloodThrallEntity extends TameableEntity {
@@ -37,6 +38,22 @@ public final class BloodThrallEntity extends TameableEntity {
                 .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 7.0)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 28.0)
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.35);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (getWorld().isClient && age % 3 == 0) {
+            double phase = age * 0.13;
+            for (int i = 0; i < 2; i++) {
+                double angle = phase + i * Math.PI;
+                double x = getX() + Math.cos(angle) * 0.34;
+                double z = getZ() + Math.sin(angle) * 0.34;
+                double y = getY() + 1.10 + Math.sin(angle * 1.7) * 0.16;
+                getWorld().addParticle(ModParticles.BLOOD_MOTE, x, y, z,
+                        -Math.cos(angle) * 0.008, 0.012, -Math.sin(angle) * 0.008);
+            }
+        }
     }
 
     @Override
