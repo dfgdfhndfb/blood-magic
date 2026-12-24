@@ -1,7 +1,7 @@
 package dev.bloodmagic.client.model;
 
 import dev.bloodmagic.entity.BloodThrallEntity;
-import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.TexturedModelData;
 
