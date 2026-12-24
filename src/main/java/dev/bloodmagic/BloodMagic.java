@@ -3,7 +3,9 @@ package dev.bloodmagic;
 import dev.bloodmagic.engine.core.BloodMagicRuntime;
 import dev.bloodmagic.item.BloodAbilityState;
 import dev.bloodmagic.item.BloodAbilityCaster;
+import dev.bloodmagic.item.BloodGraspHandler;
 import dev.bloodmagic.network.CastBloodAbilityPayload;
+import dev.bloodmagic.network.BloodGraspPayload;
 import dev.bloodmagic.network.SelectBloodAbilityPayload;
 import dev.bloodmagic.registry.ModEntities;
 import dev.bloodmagic.registry.ModItems;
@@ -34,6 +36,7 @@ public final class BloodMagic implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(SelectBloodAbilityPayload.ID, SelectBloodAbilityPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SelectBloodAbilityPayload.ID, SelectBloodAbilityPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(CastBloodAbilityPayload.ID, CastBloodAbilityPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(BloodGraspPayload.ID, BloodGraspPayload.CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(SelectBloodAbilityPayload.ID, (payload, context) ->
                 context.server().execute(() -> {
@@ -41,6 +44,12 @@ public final class BloodMagic implements ModInitializer {
                             : payload.mode() == BloodAbilityState.MODE_WAVE ? BloodAbilityState.MODE_WAVE : BloodAbilityState.MODE_GLOBS;
                     BloodAbilityState.setMode(context.player(), mode);
                     ServerPlayNetworking.send(context.player(), new SelectBloodAbilityPayload(mode));
+                }));
+
+        ServerPlayNetworking.registerGlobalReceiver(BloodGraspPayload.ID, (payload, context) ->
+                context.server().execute(() -> {
+                    if (payload.grasp()) BloodGraspHandler.grasp(context.player());
+                    else BloodGraspHandler.release(context.player());
                 }));
 
         ServerPlayNetworking.registerGlobalReceiver(CastBloodAbilityPayload.ID, (payload, context) ->
