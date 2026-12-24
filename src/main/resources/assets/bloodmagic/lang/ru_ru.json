@@ -8,5 +8,7 @@
   "subtitles.bloodmagic.ritual_complete": "Завершение ритуала",
   "subtitles.bloodmagic.sacrifice": "Жертвоприношение",
   "subtitles.bloodmagic.ability_cast": "Применение кровавой способности",
-  "subtitles.bloodmagic.blood_altar_hum": "Гул кровавого алтаря"
+  "subtitles.bloodmagic.blood_altar_hum": "Гул кровавого алтаря",
+  "item.bloodmagic.blood_convergence": "Кровавое схождение",
+  "item.bloodmagic.blood_convergence.tooltip": "Удерживай, чтобы собрать кровь вокруг обеих рук. Отпусти, чтобы выпустить залп пульсирующих сгустков, замедляющих цели."
 }
