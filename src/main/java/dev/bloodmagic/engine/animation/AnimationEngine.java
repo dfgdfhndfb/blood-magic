@@ -14,7 +14,7 @@ public final class AnimationEngine {
         while (iterator.hasNext()) {
             AnimationPlayer player = iterator.next();
             player.tick(deltaTicks);
-            if (!player.isPlaying()) iterator.remove();
+            if (player.isFinished()) iterator.remove();
         }
     }
     public void stopAll() {
