@@ -6,7 +6,7 @@ import dev.bloodmagic.client.render.BloodGlobEntityRenderer;
 import dev.bloodmagic.client.screen.AbilityWheelScreen;
 import dev.bloodmagic.client.screen.BloodMagicScreen;
 import dev.bloodmagic.engine.core.BloodMagicRuntime;
-import dev.bloodmagic.item.BloodConvergenceItem;
+import dev.bloodmagic.item.BloodAbilityState;
 import dev.bloodmagic.network.SelectBloodAbilityPayload;
 import dev.bloodmagic.network.CastBloodAbilityPayload;
 import dev.bloodmagic.registry.ModEntities;
@@ -27,7 +27,7 @@ public final class BloodMagicClient implements ClientModInitializer {
     private static KeyBinding castAbilityKey;
     private static boolean chargingAbility;
     private static int abilityChargeTicks;
-    private static volatile int selectedAbility = BloodConvergenceItem.MODE_GLOBS;
+    private static volatile int selectedAbility = BloodAbilityState.MODE_GLOBS;
 
     @Override
     public void onInitializeClient() {
@@ -78,7 +78,7 @@ public final class BloodMagicClient implements ClientModInitializer {
     public static int getAbilityChargeTicks() { return abilityChargeTicks; }
 
     public static void setSelectedAbility(int mode) {
-        selectedAbility = mode == BloodConvergenceItem.MODE_WAVE
+        selectedAbility = mode == BloodAbilityState.MODE_WAVE
                 ? BloodConvergenceItem.MODE_WAVE : BloodConvergenceItem.MODE_GLOBS;
     }
 
