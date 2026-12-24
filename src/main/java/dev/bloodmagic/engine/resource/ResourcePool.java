@@ -4,6 +4,7 @@ import java.util.*;
 
 /** Thread-safe resource account with per-resource capacity and atomic spending. */
 public final class ResourcePool {
+    private static final Object TRANSFER_LOCK = new Object();
     private final Map<ResourceType, Double> amounts = new HashMap<ResourceType, Double>();
     private final Map<ResourceType, Double> capacities = new HashMap<ResourceType, Double>();
 
@@ -42,14 +43,22 @@ public final class ResourcePool {
         amounts.put(type, current - amount);
         return true;
     }
-    public synchronized boolean transferTo(ResourceType type, double amount, ResourcePool target) {
+    /** Uses a shared transfer lock to avoid lock-order deadlocks between opposite transfers. */
+    public boolean transferTo(ResourceType type, double amount, ResourcePool target) {
         if (target == null || target == this) return false;
+        requireType(type);
         requireAmount(amount);
-        synchronized (target) {
-            if (get(type) < amount || target.get(type) + amount > target.getCapacity(type)) return false;
-            amounts.put(type, get(type) - amount);
-            target.amounts.put(type, target.get(type) + amount);
-            return true;
+        synchronized (TRANSFER_LOCK) {
+            synchronized (this) {
+                synchronized (target) {
+                    double sourceAmount = get(type);
+                    double targetAmount = target.get(type);
+                    if (sourceAmount < amount || targetAmount + amount > target.getCapacity(type)) return false;
+                    amounts.put(type, sourceAmount - amount);
+                    target.amounts.put(type, targetAmount + amount);
+                    return true;
+                }
+            }
         }
     }
     public synchronized Map<ResourceType, Double> snapshot() {
