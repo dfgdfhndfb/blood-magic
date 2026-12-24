@@ -1,7 +1,7 @@
 package dev.bloodmagic;
 
 import dev.bloodmagic.engine.core.BloodMagicRuntime;
-import dev.bloodmagic.item.BloodConvergenceItem;
+import dev.bloodmagic.item.BloodAbilityState;
 import dev.bloodmagic.item.BloodAbilityCaster;
 import dev.bloodmagic.network.CastBloodAbilityPayload;
 import dev.bloodmagic.network.SelectBloodAbilityPayload;
@@ -34,9 +34,9 @@ public final class BloodMagic implements ModInitializer {
 
         ServerPlayNetworking.registerGlobalReceiver(SelectBloodAbilityPayload.ID, (payload, context) ->
                 context.server().execute(() -> {
-                    int mode = payload.mode() == BloodConvergenceItem.MODE_WAVE
-                            ? BloodConvergenceItem.MODE_WAVE : BloodConvergenceItem.MODE_GLOBS;
-                    BloodConvergenceItem.setMode(context.player(), mode);
+                    int mode = payload.mode() == BloodAbilityState.MODE_WAVE
+                            ? BloodConvergenceItem.MODE_WAVE : BloodAbilityState.MODE_GLOBS;
+                    BloodAbilityState.setMode(context.player(), mode);
                     ServerPlayNetworking.send(context.player(), new SelectBloodAbilityPayload(mode));
                 }));
 
@@ -48,7 +48,7 @@ public final class BloodMagic implements ModInitializer {
 
         // Restore the player's last chosen spell when joining a world/server.
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            int mode = BloodConvergenceItem.getMode(handler.player);
+            int mode = BloodAbilityState.getMode(handler.player);
             ServerPlayNetworking.send(handler.player, new SelectBloodAbilityPayload(mode));
         });
 
