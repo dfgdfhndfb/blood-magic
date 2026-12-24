@@ -14,7 +14,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.UseAction;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.DustParticleEffect;
+import org.joml.Vector3f;
 
 public final class BloodConvergenceItem extends Item {
     private static final int MAX_CHARGE_TICKS = 36;
@@ -46,31 +47,9 @@ public final class BloodConvergenceItem extends Item {
 
     @Override
     public void usageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
-        if (!(user instanceof PlayerEntity player) || world.isClient) return;
-        ServerWorld serverWorld = (ServerWorld) world;
-
-        // Two independent spirals frame the forearms while the bow-style casting pose holds.
-        double yaw = Math.toRadians(player.getYaw());
-        double sideX = Math.cos(yaw);
-        double sideZ = Math.sin(yaw);
-        double phase = (MAX_CHARGE_TICKS - remainingUseTicks) * 0.48;
-        for (int side : new int[]{-1, 1}) {
-            double wristX = player.getX() + sideX * side * 0.38;
-            double wristY = player.getY() + 0.92;
-            double wristZ = player.getZ() + sideZ * side * 0.38;
-            for (int i = 0; i < 3; i++) {
-                double angle = phase + i * (Math.PI * 2.0 / 3.0) * side;
-                double radius = 0.10 + i * 0.035;
-                serverWorld.spawnParticles(ParticleTypes.CRIMSON_SPORE,
-                        wristX + Math.cos(angle) * radius, wristY + Math.sin(angle) * radius,
-                        wristZ + Math.sin(angle * 0.8) * radius,
-                        1, 0.012, 0.025, 0.012, 0.0);
-            }
-            serverWorld.spawnParticles(ParticleTypes.DAMAGE_INDICATOR,
-                    wristX, wristY, wristZ, 1, 0.025, 0.035, 0.025, 0.0);
-        }
-        if (remainingUseTicks % 9 == 0) {
-            world.playSound(null, player.getX(), player.getY(), player.getZ(),
+        // Custom first-person wrist and palm effects are handled client-side by BloodConvergenceVisuals.
+        if (!world.isClient && remainingUseTicks % 9 == 0) {
+            world.playSound(null, user.getX(), user.getY(), user.getZ(),
                     ModSounds.BLOOD_ALTAR_HUM, SoundCategory.PLAYERS, 0.22F, 1.25F);
         }
     }
@@ -101,10 +80,10 @@ public final class BloodConvergenceItem extends Item {
 
         world.playSound(null, player.getX(), player.getY(), player.getZ(),
                 ModSounds.ABILITY_CAST, SoundCategory.PLAYERS, 1.0F, 0.68F);
-        serverWorld.spawnParticles(ParticleTypes.CRIMSON_SPORE,
-                origin.x, origin.y, origin.z, 34, 0.22, 0.18, 0.22, 0.08);
-        serverWorld.spawnParticles(ParticleTypes.DAMAGE_INDICATOR,
-                origin.x, origin.y, origin.z, 12, 0.18, 0.15, 0.18, 0.04);
+        serverWorld.spawnParticles(new DustParticleEffect(new Vector3f(0.28F, 0.003F, 0.016F), 1.4F),
+                origin.x, origin.y, origin.z, 24, 0.20, 0.16, 0.20, 0.045);
+        serverWorld.spawnParticles(new DustParticleEffect(new Vector3f(1.0F, 0.04F, 0.10F), 0.9F),
+                origin.x, origin.y, origin.z, 30, 0.16, 0.14, 0.16, 0.075);
         player.getItemCooldownManager().set(this, 24);
     }
 }
