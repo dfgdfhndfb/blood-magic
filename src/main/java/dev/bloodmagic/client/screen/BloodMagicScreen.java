@@ -66,9 +66,9 @@ public final class BloodMagicScreen extends Screen {
             case 1 -> {
                 heading(context, "Способности", x, y);
                 line(context, "Кровавое схождение", x, y + 25, 0xFFFF6578);
-                line(context, "Заряди заклинание и выпусти веер пульсирующих сгустков.", x, y + 42);
-                line(context, "Попадания наносят магический урон и замедляют цель.", x, y + 57);
-                line(context, "Предмет прототипа: Кровавое схождение.", x, y + 82, 0xFFB99AA3);
+                line(context, "Заряди руки и выпусти широкую кровавую волну.", x, y + 42);
+                line(context, "Волна поражает врагов перед тобой и замедляет их.", x, y + 57);
+                line(context, "Кровавую эссенцию можно съесть для усиления.", x, y + 82, 0xFFB99AA3);
             }
             case 2 -> {
                 heading(context, "Ритуалы", x, y);
@@ -78,7 +78,7 @@ public final class BloodMagicScreen extends Screen {
             case 3 -> {
                 heading(context, "Кровь и ресурсы", x, y);
                 line(context, "Ядро поддерживает пулы ресурсов и магические операции.", x, y + 27);
-                line(context, "Игровой сбор крови и HUD пока в разработке.", x, y + 45, 0xFFB99AA3);
+                line(context, "Эссенция временно усиливает силу, скорость и защиту.", x, y + 45, 0xFFB99AA3);
             }
             case 4 -> {
                 heading(context, "Развитие гримуара", x, y);
@@ -91,7 +91,7 @@ public final class BloodMagicScreen extends Screen {
                 line(context, "Добро пожаловать в Blood Magic.", x, y + 28, 0xFFFF6578);
                 line(context, "Здесь собраны знания о магии крови, способностях", x, y + 49);
                 line(context, "и ритуалах. Выбери раздел выше.", x, y + 65);
-                line(context, "Текущая способность: Кровавое схождение", x, y + 98, 0xFFB99AA3);
+                line(context, "Способность: Кровавое схождение • Предмет: Кровавая эссенция", x, y + 98, 0xFFB99AA3);
             }
         }
     }
