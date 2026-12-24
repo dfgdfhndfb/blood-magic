@@ -1,7 +1,7 @@
 package dev.bloodmagic.client.screen;
 
 import dev.bloodmagic.client.BloodMagicClient;
-import dev.bloodmagic.item.BloodConvergenceItem;
+import dev.bloodmagic.item.BloodAbilityState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -43,8 +43,8 @@ public final class AbilityWheelScreen extends Screen {
 
         // Outer blood-red rim, then the two selectable sectors.
         drawDisk(context, cx, cy, radius + 7, 0xFF5A1726, 0xFF5A1726);
-        int leftColor = selectedMode == BloodConvergenceItem.MODE_GLOBS ? 0xF2A52A42 : 0xE52A1722;
-        int rightColor = selectedMode == BloodConvergenceItem.MODE_WAVE ? 0xF2A52A42 : 0xE52A1722;
+        int leftColor = selectedMode == BloodAbilityState.MODE_GLOBS ? 0xF2A52A42 : 0xE52A1722;
+        int rightColor = selectedMode == BloodAbilityState.MODE_WAVE ? 0xF2A52A42 : 0xE52A1722;
         drawDisk(context, cx, cy, radius, leftColor, rightColor);
 
         // Sector divider and a dark central hub.
