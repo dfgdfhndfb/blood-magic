@@ -3,6 +3,7 @@
   "modmenu.descriptionTranslation.bloodmagic": "A dark magic mod powered by modular engine systems.",
   "key.bloodmagic.open_grimoire": "Open Blood Magic Grimoire",
   "key.bloodmagic.ability_wheel": "Ability selection wheel (hold)",
+  "key.bloodmagic.cast_ability": "Cast blood ability (hold)",
   "category.bloodmagic": "Blood Magic",
   "subtitles.bloodmagic.blood_charge": "Blood magic charging",
   "subtitles.bloodmagic.blood_release": "Blood magic released",
@@ -13,7 +14,7 @@
   "subtitles.bloodmagic.ability_cast": "Blood ability cast",
   "subtitles.bloodmagic.blood_altar_hum": "Blood altar hum",
   "item.bloodmagic.blood_convergence": "Blood Convergence",
-  "item.bloodmagic.blood_convergence.tooltip": "Hold to gather blood around both hands. Select the ability with the G radial wheel."
+  "item.bloodmagic.blood_convergence.tooltip": "Hold to gather blood around both hands. Select with the G radial wheel; hold R to cast."
   "item.bloodmagic.blood_essence": "Clot of Blood Essence",
   "item.bloodmagic.blood_essence.tooltip": "Consume to awaken your blood: Strength II and Speed I for 35 seconds, Resistance I for 20 seconds, and Regeneration II for 5 seconds."
 }
