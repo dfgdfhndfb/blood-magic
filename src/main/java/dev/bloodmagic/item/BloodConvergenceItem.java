@@ -66,7 +66,7 @@ public final class BloodConvergenceItem extends Item {
                         wristZ + Math.sin(angle * 0.8) * radius,
                         1, 0.012, 0.025, 0.012, 0.0);
             }
-            world.spawnParticles(ParticleTypes.DAMAGE_INDICATOR,
+            serverWorld.spawnParticles(ParticleTypes.DAMAGE_INDICATOR,
                     wristX, wristY, wristZ, 1, 0.025, 0.035, 0.025, 0.0);
         }
         if (remainingUseTicks % 9 == 0) {
