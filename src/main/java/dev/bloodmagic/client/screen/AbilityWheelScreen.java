@@ -64,7 +64,7 @@ public final class AbilityWheelScreen extends Screen {
         context.drawCenteredTextWithShadow(textRenderer, "КРОВАВАЯ", rightX, cy - 13, 0xFFFFE4E9);
         context.drawCenteredTextWithShadow(textRenderer, "ВОЛНА", rightX, cy + 1, 0xFFFFA6B4);
 
-        String detail = selectedMode == BloodConvergenceItem.MODE_GLOBS
+        String detail = selectedMode == BloodAbilityState.MODE_GLOBS
                 ? "Веер пульсирующих кровавых сгустков"
                 : "Широкая волна крови перед игроком";
         context.drawCenteredTextWithShadow(textRenderer, detail, cx, cy + radius + 20, 0xFFE8D2D8);
@@ -74,7 +74,7 @@ public final class AbilityWheelScreen extends Screen {
 
         // Cursor-direction indicator, kept outside the central hub.
         if (hasMoved) {
-            int markerX = selectedMode == BloodConvergenceItem.MODE_GLOBS ? cx - radius + 20 : cx + radius - 20;
+            int markerX = selectedMode == BloodAbilityState.MODE_GLOBS ? cx - radius + 20 : cx + radius - 20;
             context.fill(markerX - 3, cy - 3, markerX + 4, cy + 4, 0xFFFFE0E5);
         }
     }
@@ -99,16 +99,16 @@ public final class AbilityWheelScreen extends Screen {
         if (Math.sqrt(dx * dx + dy * dy) > 31.0) {
             hasMoved = true;
             selectedMode = dx < 0
-                    ? BloodConvergenceItem.MODE_GLOBS
-                    : BloodConvergenceItem.MODE_WAVE;
+                    ? BloodAbilityState.MODE_GLOBS
+                    : BloodAbilityState.MODE_WAVE;
         }
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         if (verticalAmount != 0) {
-            selectedMode = selectedMode == BloodConvergenceItem.MODE_GLOBS
-                    ? BloodConvergenceItem.MODE_WAVE : BloodConvergenceItem.MODE_GLOBS;
+            selectedMode = selectedMode == BloodAbilityState.MODE_GLOBS
+                    ? BloodAbilityState.MODE_WAVE : BloodAbilityState.MODE_GLOBS;
             hasMoved = true;
             return true;
         }
