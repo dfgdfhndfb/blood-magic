@@ -1,12 +1,8 @@
 package dev.bloodmagic.client.screen;
 
 import dev.bloodmagic.client.BloodMagicClient;
-import dev.bloodmagic.item.BloodConvergenceItem;
-import dev.bloodmagic.registry.ModItems;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
@@ -16,14 +12,6 @@ public final class BloodMagicScreen extends Screen {
 
     public BloodMagicScreen() { super(Text.literal("Blood Magic")); }
     @Override public boolean shouldPause() { return false; }
-
-    private ItemStack heldConvergence() {
-        var player = MinecraftClient.getInstance().player;
-        if (player == null) return ItemStack.EMPTY;
-        if (player.getMainHandStack().isOf(ModItems.BLOOD_CONVERGENCE)) return player.getMainHandStack();
-        if (player.getOffHandStack().isOf(ModItems.BLOOD_CONVERGENCE)) return player.getOffHandStack();
-        return ItemStack.EMPTY;
-    }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
@@ -55,21 +43,12 @@ public final class BloodMagicScreen extends Screen {
     }
 
     private void drawAbilities(DrawContext context, int x, int y, int mouseX, int mouseY) {
-        heading(context, "Выбор активной способности", x, y);
-        ItemStack held = heldConvergence();
-        int active = held.isEmpty() ? BloodConvergenceItem.MODE_GLOBS : BloodConvergenceItem.getMode(held);
-        int cardY = y + 28, cardW = Math.min(292, width - 90);
-        drawAbilityCard(context, x, cardY, cardW, 48, BloodConvergenceItem.MODE_GLOBS, active,
-                "Кровавый залп", "Выпускает веер пульсирующих сгустков.");
-        drawAbilityCard(context, x, cardY + 56, cardW, 48, BloodConvergenceItem.MODE_WAVE, active,
-                "Кровавая волна", "Широкая волна наносит урон и ослабляет врагов.");
-        if (held.isEmpty()) {
-            line(context, "Возьми «Кровавое схождение» в руку,", x, cardY + 116, 0xFFFFB56B);
-            line(context, "чтобы выбрать активную способность.", x, cardY + 131, 0xFFFFB56B);
-        } else {
-            line(context, "Нажми на одну из карточек, чтобы выбрать её.", x, cardY + 116, 0xFFB99AA3);
-            line(context, "Выбор сохраняется на самом предмете.", x, cardY + 131, 0xFFB99AA3);
-        }
+        heading(context, "Активная способность", x, y);
+        boolean wave = BloodMagicClient.getSelectedAbility() == dev.bloodmagic.item.BloodConvergenceItem.MODE_WAVE;
+        line(context, wave ? "Кровавая волна" : "Кровавый залп", x, y + 31, 0xFFFF7184);
+        line(context, wave ? "Выбрана широкая волна крови." : "Выбран веер пульсирующих сгустков.", x, y + 50);
+        line(context, "Удерживай G, чтобы открыть колесо выбора.", x, y + 81, 0xFFFFB6C1);
+        line(context, "Наведи мышь на сектор и отпусти G.", x, y + 99, 0xFFB99AA3);
     }
 
     private void drawAbilityCard(DrawContext context, int x, int y, int w, int h, int mode, int active,
@@ -107,20 +86,6 @@ public final class BloodMagicScreen extends Screen {
                 for (int i = 0; i < TABS.length; i++) {
                     int x = left + 12 + i * tabWidth;
                     if (mouseX >= x && mouseX < x + tabWidth - 2) { selectedTab = i; return true; }
-                }
-            }
-            if (selectedTab == 1) {
-                ItemStack held = heldConvergence();
-                if (!held.isEmpty()) {
-                    int x = left + 23, y = tabY + 38 + 12 + 28, w = Math.min(292, width - 90);
-                    int mode = -1;
-                    if (mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + 48) mode = BloodConvergenceItem.MODE_GLOBS;
-                    if (mouseX >= x && mouseX <= x + w && mouseY >= y + 56 && mouseY <= y + 104) mode = BloodConvergenceItem.MODE_WAVE;
-                    if (mode >= 0) {
-                        BloodConvergenceItem.setMode(held, mode);
-                        BloodMagicClient.selectAbility(mode);
-                        return true;
-                    }
                 }
             }
         }
