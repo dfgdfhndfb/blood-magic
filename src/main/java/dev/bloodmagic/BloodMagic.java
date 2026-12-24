@@ -5,6 +5,7 @@ import dev.bloodmagic.item.BloodConvergenceItem;
 import dev.bloodmagic.network.SelectBloodAbilityPayload;
 import dev.bloodmagic.registry.ModEntities;
 import dev.bloodmagic.registry.ModItems;
+import dev.bloodmagic.registry.ModParticles;
 import dev.bloodmagic.registry.ModSounds;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -22,6 +23,7 @@ public final class BloodMagic implements ModInitializer {
     @Override
     public void onInitialize() {
         ModSounds.initialize();
+        ModParticles.initialize();
         ModItems.initialize();
         ModEntities.initialize();
 
