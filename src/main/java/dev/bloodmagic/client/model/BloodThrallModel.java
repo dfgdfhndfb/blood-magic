@@ -2,6 +2,7 @@ package dev.bloodmagic.client.model;
 
 import dev.bloodmagic.entity.BloodThrallEntity;
 import net.minecraft.client.render.entity.model.SinglePartEntityModel;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.model.ModelPart;
@@ -14,7 +15,7 @@ public final class BloodThrallModel extends SinglePartEntityModel<BloodThrallEnt
     private final ModelPart clawLeft, clawRight, legLeft, legRight, chestCore, backSpikes;
 
     public BloodThrallModel(ModelPart root) {
-        super(root);
+        super(RenderLayer::getEntityCutoutNoCull);
         this.root = root;
         this.torso = root.getChild("torso");
         this.head = torso.getChild("head");
@@ -34,8 +35,8 @@ public final class BloodThrallModel extends SinglePartEntityModel<BloodThrallEnt
     @Override public ModelPart getPart() { return root; }
 
     public void renderEmissive(MatrixStack matrices, VertexConsumer vertices, int light, int overlay,
-                               float red, float green, float blue, float alpha) {
-        root.render(matrices, vertices, light, overlay, red, green, blue, alpha);
+                               int color) {
+        root.render(matrices, vertices, light, overlay, color);
     }
 
     public static TexturedModelData getTexturedModelData() {
