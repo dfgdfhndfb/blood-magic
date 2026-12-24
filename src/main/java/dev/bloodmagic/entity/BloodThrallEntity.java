@@ -5,7 +5,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.AttackWithOwnerGoal;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
-import net.minecraft.entity.mob.Monster;
+import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.ai.goal.FollowOwnerGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -70,7 +70,7 @@ public final class BloodThrallEntity extends TameableEntity {
         targetSelector.add(1, new TrackOwnerAttackerGoal(this));
         targetSelector.add(2, new AttackWithOwnerGoal(this));
         targetSelector.add(3, new RevengeGoal(this));
-        targetSelector.add(4, new ActiveTargetGoal<>(this, Monster.class, true));
+        targetSelector.add(4, new ActiveTargetGoal<>(this, HostileEntity.class, true));
     }
 
     @Override public boolean isBreedingItem(ItemStack stack) { return false; }
