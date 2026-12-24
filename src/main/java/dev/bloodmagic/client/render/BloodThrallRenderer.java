@@ -5,12 +5,8 @@ import dev.bloodmagic.engine.core.BloodMagicRuntime;
 import dev.bloodmagic.engine.model.BloodModelDefinition;
 import dev.bloodmagic.engine.texture.BloodTextureMaterial;
 import dev.bloodmagic.entity.BloodThrallEntity;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 
 /** Multi-pass renderer: textured body pass plus emissive blood fissures/eyes pass. */
@@ -31,17 +27,9 @@ public final class BloodThrallRenderer extends MobEntityRenderer<BloodThrallEnti
         if (definition == null) throw new IllegalStateException("Blood Thrall model was not registered");
         this.definition = definition;
         this.material = material;
+        this.addFeature(new BloodThrallGlowFeature(this, material));
     }
 
     @Override public Identifier getTexture(BloodThrallEntity entity) { return material.albedo(); }
 
-    @Override
-    public void render(BloodThrallEntity entity, float yaw, float tickDelta, MatrixStack matrices,
-                       VertexConsumerProvider vertices, int light) {
-        super.render(entity, yaw, tickDelta, matrices, vertices, light);
-        if (material.emissive() != null) {
-            model.renderEmissive(matrices, vertices.getBuffer(RenderLayer.getEyes(material.emissive())),
-                    0xF000F0, OverlayTexture.DEFAULT_UV, material.emissiveTint());
-        }
-    }
 }
