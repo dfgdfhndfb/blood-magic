@@ -1,16 +1,21 @@
 package dev.bloodmagic.client.model;
 
 import dev.bloodmagic.entity.BloodThrallEntity;
-import net.minecraft.client.render.entity.model.EntityModel;
+import net.minecraft.client.render.entity.model.SinglePartEntityModel;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.TexturedModelData;
 
 /** Animated skeletal model baked from the shared Blood Model Engine geometry registry. */
-public final class BloodThrallModel extends EntityModel<BloodThrallEntity> {
+public final class BloodThrallModel extends SinglePartEntityModel<BloodThrallEntity> {
+    private final ModelPart root;
     private final ModelPart torso, head, jaw, shoulderLeft, shoulderRight, armLeft, armRight;
     private final ModelPart clawLeft, clawRight, legLeft, legRight, chestCore, backSpikes;
 
     public BloodThrallModel(ModelPart root) {
+        super(root);
+        this.root = root;
         this.torso = root.getChild("torso");
         this.head = torso.getChild("head");
         this.jaw = head.getChild("jaw");
@@ -24,6 +29,13 @@ public final class BloodThrallModel extends EntityModel<BloodThrallEntity> {
         this.legLeft = torso.getChild("leg_left");
         this.legRight = torso.getChild("leg_right");
         this.backSpikes = torso.getChild("back_spikes");
+    }
+
+    @Override public ModelPart getPart() { return root; }
+
+    public void renderEmissive(MatrixStack matrices, VertexConsumer vertices, int light, int overlay,
+                               float red, float green, float blue, float alpha) {
+        root.render(matrices, vertices, light, overlay, red, green, blue, alpha);
     }
 
     public static TexturedModelData getTexturedModelData() {
