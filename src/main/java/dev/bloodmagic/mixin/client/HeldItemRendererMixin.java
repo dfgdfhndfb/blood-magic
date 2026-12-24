@@ -1,6 +1,6 @@
 package dev.bloodmagic.mixin.client;
 
-import dev.bloodmagic.registry.ModItems;
+import dev.bloodmagic.client.BloodMagicClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * The BOW use-action bypasses renderArmHoldingItem. Animate the complete first-person
- * casting hand/item branch instead, so the pose is actually applied while charging.
+ * Animate the vanilla bare hands while the player charges a blood ability.
+ * No held item is required or rendered as the ability focus.
  */
 @Mixin(HeldItemRenderer.class)
 public abstract class HeldItemRendererMixin {
@@ -23,8 +23,8 @@ public abstract class HeldItemRendererMixin {
     private void bloodmagic$startConvergenceMotion(AbstractClientPlayerEntity player, float tickDelta,
             float pitch, Hand hand, float swingProgress, ItemStack item, float equipProgress,
             MatrixStack matrices, VertexConsumerProvider vertices, int light, CallbackInfo ci) {
-        if (!item.isOf(ModItems.BLOOD_CONVERGENCE) || !player.isUsingItem()) return;
-        float charge = Math.max(0.0F, Math.min(1.0F, 1.0F - player.getItemUseTimeLeft() / 36.0F));
+        if (!item.isEmpty() || !BloodMagicClient.isChargingAbility()) return;
+        float charge = Math.max(0.0F, Math.min(1.0F, BloodMagicClient.getAbilityChargeTicks() / 36.0F));
         float pulse = (float)Math.sin(player.age * 0.32F);
         float side = hand == Hand.MAIN_HAND ? 1.0F : -1.0F;
         float spread = (float)Math.sin(charge * Math.PI * 0.72F);
@@ -42,6 +42,6 @@ public abstract class HeldItemRendererMixin {
     private void bloodmagic$finishConvergenceMotion(AbstractClientPlayerEntity player, float tickDelta,
             float pitch, Hand hand, float swingProgress, ItemStack item, float equipProgress,
             MatrixStack matrices, VertexConsumerProvider vertices, int light, CallbackInfo ci) {
-        if (item.isOf(ModItems.BLOOD_CONVERGENCE) && player.isUsingItem()) matrices.pop();
+        if (item.isEmpty() && BloodMagicClient.isChargingAbility()) matrices.pop();
     }
 }
