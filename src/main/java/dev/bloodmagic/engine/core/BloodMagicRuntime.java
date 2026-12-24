@@ -11,7 +11,6 @@ import dev.bloodmagic.engine.resource.ResourceType;
 /** Shared engine composition root. Game-specific hooks call the appropriate tick methods. */
 public final class BloodMagicRuntime {
     public static final ResourceType BLOOD = new ResourceType("bloodmagic:blood");
-
     private static final BloodMagicRuntime INSTANCE = new BloodMagicRuntime();
 
     private final EngineConfig config = new EngineConfig();
@@ -23,7 +22,6 @@ public final class BloodMagicRuntime {
     private final RitualEngine rituals = new RitualEngine();
 
     private BloodMagicRuntime() { }
-
     public static BloodMagicRuntime getInstance() { return INSTANCE; }
     public EngineConfig getConfig() { return config; }
     public EngineEventBus getEvents() { return events; }
@@ -35,6 +33,7 @@ public final class BloodMagicRuntime {
 
     /** Called once per logical server tick. */
     public void tickServer() {
+        animations.setMaxActivePlayers(config.getMaxActiveAnimations());
         animations.tick(1.0);
         abilities.tick();
         rituals.tick();
