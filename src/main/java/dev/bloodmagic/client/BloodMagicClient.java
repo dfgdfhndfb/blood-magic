@@ -11,6 +11,7 @@ import dev.bloodmagic.network.SelectBloodAbilityPayload;
 import dev.bloodmagic.network.CastBloodAbilityPayload;
 import dev.bloodmagic.registry.ModEntities;
 import dev.bloodmagic.registry.ModParticles;
+import dev.bloodmagic.registry.ModSounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -56,10 +57,12 @@ public final class BloodMagicClient implements ClientModInitializer {
                     client.setScreen(new AbilityWheelScreen());
                 }
             }
-            boolean castDown = client.player != null && client.currentScreen == null
-                    && GLFW.glfwGetKey(client.getWindow().getHandle(), GLFW.GLFW_KEY_R) == GLFW.GLFW_PRESS;
+            boolean castDown = client.player != null && client.currentScreen == null && castAbilityKey.isPressed();
             if (castDown) {
-                if (!chargingAbility) abilityChargeTicks = 0;
+                if (!chargingAbility) {
+                    abilityChargeTicks = 0;
+                    client.player.playSound(ModSounds.BLOOD_CHARGE, 0.75F, 0.86F);
+                }
                 chargingAbility = true;
                 abilityChargeTicks = Math.min(36, abilityChargeTicks + 1);
             } else if (chargingAbility) {
