@@ -16,6 +16,8 @@ import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.passive.TameableEntity;
+import net.minecraft.entity.passive.PassiveEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -52,6 +54,7 @@ public final class BloodThrallEntity extends TameableEntity {
     }
 
     @Override public boolean isBreedingItem(ItemStack stack) { return false; }
+    @Override public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) { return null; }
 
     @Override public boolean canAttackWithOwner(LivingEntity target, LivingEntity owner) {
         return target != owner && super.canAttackWithOwner(target, owner);
