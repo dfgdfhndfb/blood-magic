@@ -1,6 +1,8 @@
 {
   "modmenu.nameTranslation.bloodmagic": "Кровавая магия",
   "modmenu.descriptionTranslation.bloodmagic": "Мод тёмной магии с модульными игровыми системами.",
+  "key.bloodmagic.open_grimoire": "Открыть гримуар Blood Magic",
+  "category.bloodmagic": "Blood Magic",
   "subtitles.bloodmagic.blood_charge": "Накопление кровавой магии",
   "subtitles.bloodmagic.blood_release": "Высвобождение кровавой магии",
   "subtitles.bloodmagic.ritual_start": "Начало ритуала",
