@@ -2,6 +2,7 @@ package dev.bloodmagic.registry;
 
 import dev.bloodmagic.BloodMagic;
 import dev.bloodmagic.entity.BloodGlobEntity;
+import dev.bloodmagic.entity.BloodThrallEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.SpawnGroup;
@@ -20,6 +21,15 @@ public final class ModEntities {
                     .trackedUpdateRate(2)
                     .build()
     );
+    public static final EntityType<BloodThrallEntity> BLOOD_THRALL = Registry.register(
+            Registries.ENTITY_TYPE,
+            Identifier.of(BloodMagic.MOD_ID, "blood_thrall"),
+            FabricEntityTypeBuilder.<BloodThrallEntity>create(SpawnGroup.CREATURE, BloodThrallEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.82F, 2.05F))
+                    .trackRangeBlocks(64)
+                    .trackedUpdateRate(3)
+                    .build()
+    );
     private ModEntities() {}
-    public static void initialize() { BloodMagic.LOGGER.info("Registered Blood Magic blood glob projectiles."); }
+    public static void initialize() { BloodMagic.LOGGER.info("Registered Blood Magic projectiles and blood thralls."); }
 }
