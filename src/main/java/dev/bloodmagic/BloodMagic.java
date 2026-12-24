@@ -2,6 +2,8 @@ package dev.bloodmagic;
 
 import dev.bloodmagic.engine.core.BloodMagicRuntime;
 import dev.bloodmagic.item.BloodConvergenceItem;
+import dev.bloodmagic.item.BloodAbilityCaster;
+import dev.bloodmagic.network.CastBloodAbilityPayload;
 import dev.bloodmagic.network.SelectBloodAbilityPayload;
 import dev.bloodmagic.registry.ModEntities;
 import dev.bloodmagic.registry.ModItems;
@@ -28,6 +30,7 @@ public final class BloodMagic implements ModInitializer {
 
         PayloadTypeRegistry.playC2S().register(SelectBloodAbilityPayload.ID, SelectBloodAbilityPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SelectBloodAbilityPayload.ID, SelectBloodAbilityPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(CastBloodAbilityPayload.ID, CastBloodAbilityPayload.CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(SelectBloodAbilityPayload.ID, (payload, context) ->
                 context.server().execute(() -> {
@@ -35,6 +38,12 @@ public final class BloodMagic implements ModInitializer {
                             ? BloodConvergenceItem.MODE_WAVE : BloodConvergenceItem.MODE_GLOBS;
                     BloodConvergenceItem.setMode(context.player(), mode);
                     ServerPlayNetworking.send(context.player(), new SelectBloodAbilityPayload(mode));
+                }));
+
+        ServerPlayNetworking.registerGlobalReceiver(CastBloodAbilityPayload.ID, (payload, context) ->
+                context.server().execute(() -> {
+                    int charge = Math.max(0, Math.min(36, payload.chargeTicks()));
+                    BloodAbilityCaster.castSelectedAbility(context.player(), charge);
                 }));
 
         // Restore the player's last chosen spell when joining a world/server.
