@@ -43,6 +43,25 @@ public final class BloodConvergenceVisuals {
                 client.world.addParticle(i % 3 == 0 ? CORE : DARK, palm.x + Math.cos(a) * r, palm.y + Math.sin(a) * r, palm.z + Math.sin(a * 1.2) * r, 0, 0.014, 0);
             }
             client.world.addParticle(CORE, palm.x, palm.y, palm.z, 0, 0.02, 0);
+
+            // Five animated crimson filaments trace the fingers. They curl toward the palm as charge rises.
+            double charge = Math.max(0.0, Math.min(1.0, 1.0 - player.getItemUseTimeLeft() / 36.0));
+            for (int finger = 0; finger < 5; finger++) {
+                double fan = (finger - 2) * 0.027;
+                double length = 0.105 - charge * 0.045;
+                for (int segment = 1; segment <= 4; segment++) {
+                    double t = segment / 4.0;
+                    double curl = charge * t * t * 0.055;
+                    double fx = fan * t;
+                    double fy = length * t - curl;
+                    double fz = -0.018 * t - charge * t * 0.018;
+                    client.world.addParticle(segment == 4 ? CORE : RED,
+                            palm.x + right.x * side * fx,
+                            palm.y + fy,
+                            palm.z + fz,
+                            0, 0.004, 0);
+                }
+            }
         }
         Vec3d core = cam.add(forward.multiply(0.74)).add(0, -0.27, 0);
         double pulse = 0.025 + (Math.sin(time * 2) + 1) * 0.025;
