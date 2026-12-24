@@ -8,7 +8,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
-/** Hold-to-open radial selector. Move into a half of the wheel and release G to confirm. */
+/** Three-sector hold-to-open radial selector. */
 public final class AbilityWheelScreen extends Screen {
     private int selectedMode;
     private boolean hasMoved;
@@ -16,7 +16,7 @@ public final class AbilityWheelScreen extends Screen {
 
     public AbilityWheelScreen() {
         super(Text.literal("Blood Magic — Ability Wheel"));
-        this.selectedMode = BloodMagicClient.getSelectedAbility();
+        selectedMode = BloodMagicClient.getSelectedAbility();
     }
 
     @Override public boolean shouldPause() { return false; }
@@ -39,56 +39,82 @@ public final class AbilityWheelScreen extends Screen {
         context.fill(0, 0, width, height, 0xB9000000);
         int cx = width / 2;
         int cy = height / 2;
-        int radius = Math.min(106, Math.max(72, Math.min(width, height) / 4));
+        int radius = Math.min(112, Math.max(78, Math.min(width, height) / 4));
 
-        // Outer blood-red rim, then the two selectable sectors.
-        drawDisk(context, cx, cy, radius + 7, 0xFF5A1726, 0xFF5A1726);
-        int leftColor = selectedMode == BloodAbilityState.MODE_GLOBS ? 0xF2A52A42 : 0xE52A1722;
-        int rightColor = selectedMode == BloodAbilityState.MODE_WAVE ? 0xF2A52A42 : 0xE52A1722;
-        drawDisk(context, cx, cy, radius, leftColor, rightColor);
+        drawSectorDisk(context, cx, cy, radius + 7, 0xFF5A1726, 0xFF5A1726, 0xFF5A1726);
+        int inactive = 0xE52A1722;
+        int active = 0xF2A52A42;
+        drawSectorDisk(context, cx, cy, radius,
+                selectedMode == BloodAbilityState.MODE_THRALL ? active : inactive,
+                selectedMode == BloodAbilityState.MODE_WAVE ? active : inactive,
+                selectedMode == BloodAbilityState.MODE_GLOBS ? active : inactive);
 
-        // Sector divider and a dark central hub.
-        context.fill(cx - 1, cy - radius + 8, cx + 1, cy - 30, 0xFFFF8291);
-        context.fill(cx - 1, cy + 30, cx + 1, cy + radius - 8, 0xFFFF8291);
-        drawDisk(context, cx, cy, 29, 0xFF170B11, 0xFF170B11);
-        drawDisk(context, cx, cy, 25, 0xFF32101C, 0xFF32101C);
-
-        context.drawCenteredTextWithShadow(textRenderer, "ВЫБОР СПОСОБНОСТИ", cx, cy - radius - 30, 0xFFFF7589);
+        drawDisk(context, cx, cy, 29, 0xFF170B11);
+        drawDisk(context, cx, cy, 25, 0xFF32101C);
+        context.drawCenteredTextWithShadow(textRenderer, "КРОВАВАЯ МАГИЯ", cx, cy - radius - 30, 0xFFFF7589);
         context.drawCenteredTextWithShadow(textRenderer, "G", cx, cy - 5, 0xFFFFA6B1);
         context.drawCenteredTextWithShadow(textRenderer, "ОТПУСТИ", cx, cy + 7, 0xFFCFAAB2);
 
-        int leftX = cx - radius / 2;
-        int rightX = cx + radius / 2;
-        context.drawCenteredTextWithShadow(textRenderer, "КРОВАВЫЙ", leftX, cy - 13, 0xFFFFE4E9);
-        context.drawCenteredTextWithShadow(textRenderer, "ЗАЛП", leftX, cy + 1, 0xFFFFA6B4);
-        context.drawCenteredTextWithShadow(textRenderer, "КРОВАВАЯ", rightX, cy - 13, 0xFFFFE4E9);
-        context.drawCenteredTextWithShadow(textRenderer, "ВОЛНА", rightX, cy + 1, 0xFFFFA6B4);
+        context.drawCenteredTextWithShadow(textRenderer, "ПРИСЛУЖНИК", cx, cy - radius / 2 - 5, 0xFFFFE4E9);
+        context.drawCenteredTextWithShadow(textRenderer, "Призыв миньона", cx, cy - radius / 2 + 9, 0xFFFFA6B4);
+        context.drawCenteredTextWithShadow(textRenderer, "КРОВАВАЯ", cx + radius / 2 + 4, cy - 7, 0xFFFFE4E9);
+        context.drawCenteredTextWithShadow(textRenderer, "ВОЛНА", cx + radius / 2 + 4, cy + 7, 0xFFFFA6B4);
+        context.drawCenteredTextWithShadow(textRenderer, "КРОВАВЫЙ", cx - radius / 2 - 4, cy - 7, 0xFFFFE4E9);
+        context.drawCenteredTextWithShadow(textRenderer, "ЗАЛП", cx - radius / 2 - 4, cy + 7, 0xFFFFA6B4);
 
-        String detail = selectedMode == BloodAbilityState.MODE_GLOBS
-                ? "Веер пульсирующих кровавых сгустков"
-                : "Широкая волна крови перед игроком";
-        context.drawCenteredTextWithShadow(textRenderer, detail, cx, cy + radius + 20, 0xFFE8D2D8);
+        String detail = switch (selectedMode) {
+            case BloodAbilityState.MODE_THRALL -> "Создаёт до трёх кровавых стражей";
+            case BloodAbilityState.MODE_WAVE -> "Широкая волна крови перед игроком";
+            default -> "Веер пульсирующих кровавых сгустков";
+        };
+        context.drawCenteredTextWithShadow(textRenderer, detail, cx, cy + radius + 18, 0xFFE8D2D8);
         context.drawCenteredTextWithShadow(textRenderer,
-                "Наведи на способность • отпусти G • удерживай R для каста",
-                cx, cy + radius + 34, 0xFFAA9299);
-
-        // Cursor-direction indicator, kept outside the central hub.
-        if (hasMoved) {
-            int markerX = selectedMode == BloodAbilityState.MODE_GLOBS ? cx - radius + 20 : cx + radius - 20;
-            context.fill(markerX - 3, cy - 3, markerX + 4, cy + 4, 0xFFFFE0E5);
-        }
+                "Наведи на сектор • отпусти G • удерживай R для каста",
+                cx, cy + radius + 32, 0xFFAA9299);
     }
 
-    private void drawDisk(DrawContext context, int cx, int cy, int radius, int leftColor, int rightColor) {
+    private void drawDisk(DrawContext context, int cx, int cy, int radius, int color) {
         int r2 = radius * radius;
         for (int dy = -radius; dy <= radius; dy++) {
             int half = (int)Math.sqrt(r2 - dy * dy);
-            int y = cy + dy;
-            if (half > 0) {
-                context.fill(cx - half, y, cx, y + 1, leftColor);
-                context.fill(cx, y, cx + half + 1, y + 1, rightColor);
+            if (half > 0) context.fill(cx - half, cy + dy, cx + half + 1, cy + dy + 1, color);
+        }
+    }
+
+    private void drawSectorDisk(DrawContext context, int cx, int cy, int radius,
+                                int thrallColor, int waveColor, int globColor) {
+        int r2 = radius * radius;
+        for (int dy = -radius; dy <= radius; dy++) {
+            int half = (int)Math.sqrt(r2 - dy * dy);
+            if (half <= 0) continue;
+            int runStart = -half;
+            int previous = sectorColor(Math.atan2(dy, runStart), thrallColor, waveColor, globColor);
+            for (int dx = -half + 1; dx <= half + 1; dx++) {
+                int color = dx <= half
+                        ? sectorColor(Math.atan2(dy, dx), thrallColor, waveColor, globColor)
+                        : Integer.MIN_VALUE;
+                if (color != previous) {
+                    context.fill(cx + runStart, cy + dy, cx + dx, cy + dy + 1, previous);
+                    runStart = dx;
+                    previous = color;
+                }
             }
         }
+    }
+
+    private int sectorColor(double angle, int thrall, int wave, int globs) {
+        if (angle >= -Math.PI * 2.0 / 3.0 && angle <= -Math.PI / 3.0) return thrall;
+        if (angle > -Math.PI / 3.0 && angle < Math.PI / 3.0) return wave;
+        return globs;
+    }
+
+    private int sectorAt(double dx, double dy) {
+        double angle = Math.atan2(dy, dx);
+        if (angle >= -Math.PI * 2.0 / 3.0 && angle <= -Math.PI / 3.0)
+            return BloodAbilityState.MODE_THRALL;
+        if (angle > -Math.PI / 3.0 && angle < Math.PI / 3.0)
+            return BloodAbilityState.MODE_WAVE;
+        return BloodAbilityState.MODE_GLOBS;
     }
 
     @Override
@@ -98,17 +124,14 @@ public final class AbilityWheelScreen extends Screen {
         double dy = mouseY - height / 2.0;
         if (Math.sqrt(dx * dx + dy * dy) > 31.0) {
             hasMoved = true;
-            selectedMode = dx < 0
-                    ? BloodAbilityState.MODE_GLOBS
-                    : BloodAbilityState.MODE_WAVE;
+            selectedMode = sectorAt(dx, dy);
         }
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         if (verticalAmount != 0) {
-            selectedMode = selectedMode == BloodAbilityState.MODE_GLOBS
-                    ? BloodAbilityState.MODE_WAVE : BloodAbilityState.MODE_GLOBS;
+            selectedMode = (selectedMode + (verticalAmount > 0 ? 1 : 2)) % 3;
             hasMoved = true;
             return true;
         }
