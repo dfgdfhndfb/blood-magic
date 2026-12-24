@@ -8,5 +8,7 @@
   "subtitles.bloodmagic.ritual_complete": "Ritual completed",
   "subtitles.bloodmagic.sacrifice": "Sacrifice",
   "subtitles.bloodmagic.ability_cast": "Blood ability cast",
-  "subtitles.bloodmagic.blood_altar_hum": "Blood altar hum"
+  "subtitles.bloodmagic.blood_altar_hum": "Blood altar hum",
+  "item.bloodmagic.blood_convergence": "Blood Convergence",
+  "item.bloodmagic.blood_convergence.tooltip": "Hold to gather blood around both hands. Release to fire a pulsing volley that slows targets."
 }
