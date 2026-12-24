@@ -1,6 +1,6 @@
 # Blood Magic
 
-A Minecraft mod project targeting **Minecraft 1.21.1 + Fabric** and Java 21.
+A Minecraft mod targeting **Minecraft 1.21.1 + Fabric** and Java 21.
 
 ## Build setup
 
@@ -11,42 +11,54 @@ A Minecraft mod project targeting **Minecraft 1.21.1 + Fabric** and Java 21.
 - Yarn mappings: `1.21.1+build.3`
 - Java: `21`
 
-Open the repository as a Gradle project in IntelliJ IDEA or another Gradle-capable IDE. Run `gradle build` with Gradle 8.12.1+ and JDK 21. The one distributable mod file is `build/libs/blood-magic.jar`. It contains all Blood Magic Java classes, models, language files, sound definitions and other mod resources in one jar. The separate `-dev` and `-sources` jars are development artifacts and are not needed to install the mod. GitHub Actions also uploads `blood-magic.jar` as the `blood-magic-mod` build artifact.
+Run `gradle build` with JDK 21. The distributable is `build/libs/blood-magic.jar`. GitHub Actions uploads the same single mod jar as the `blood-magic-mod` artifact.
 
 ## Installation
 
-Put `blood-magic.jar` into the Minecraft `mods` folder. The target game still needs Fabric Loader and the matching Fabric API installed; those are platform dependencies, not extra Blood Magic mod jars. The mod itself is distributed as one jar.
+Put `blood-magic.jar` into the Minecraft `mods` folder. Fabric Loader and the matching Fabric API remain required platform dependencies.
+
+## Controls
+
+- **G** — hold to open the three-sector ability wheel; release to select.
+- **R** — hold to charge the selected blood spell; release to cast from empty hands.
+- **K** — open/close the grimoire.
+
+Available hand-cast abilities:
+- Blood Glob Barrage — a fan of pulsing blood projectiles.
+- Blood Wave — a forward blood shockwave that damages and slows targets.
+- Blood Thrall — summons up to three player-owned blood guardians. Hold R longer to summon more at once. Thralls follow their owner and attack hostile mobs.
 
 ## Engine systems
 
-| System | Current foundation |
+| System | Current implementation |
 |---|---|
 | Animation | Timeline clips, keyframes, easing, playback, looping and timed events |
-| Particles | Position, velocity, acceleration, drag, lifetime, size/color interpolation and particle budgets |
+| Particles | Runtime simulation, budgets, custom blood mote renderer and blood aura effects |
 | Events | Typed event dispatch between independent systems |
 | Resources | Typed resource identifiers, capacity limits, atomic spending and transfers |
 | Magic | Registration and execution of pluggable magic operations |
 | Abilities | Ability registration, activation checks and per-owner cooldown tracking |
 | Rituals | Ritual definitions, validation, progress, cancellation and completion |
-| Entities | Behavior contracts and behavior registry |
+| Entities | Behavior contracts, registry bridge and server-authoritative Blood Thrall creature |
+| 3D models | Skeletal bone hierarchy, cuboid mesh definitions, pivots, rotations, UV coordinates and model baking into Minecraft ModelParts |
+| Textures/materials | Material registry, albedo atlases, emissive atlases, tinting and multi-pass entity rendering |
+| Rendering | Renderer-independent visual command queue plus Fabric entity/model render adapters |
 | Sound | Logical sound registration and backend playback routing |
-| Rendering | Renderer-independent visual command queue |
-| Networking | Typed message dispatch; Fabric transport/serialization adapter still needs implementation |
-| Persistence | Storage adapter contract; Minecraft world/player storage adapter still needs implementation |
-| Registry | Bridge for registering actual game objects |
+| Networking | Typed payloads for ability selection and server-authoritative casting |
+| Persistence | Player-owned ability selection stored with entity command tags; general storage adapter contract |
 | Configuration | Runtime limits and visual-effects toggles |
 
-## Fabric integration currently present
+## Blood Thrall asset pipeline
 
-- Fabric main and client entrypoints.
-- Server tick hook for animation, ability cooldown and ritual updates.
-- Client tick hook for particle simulation.
-- Shared runtime composition root.
-- English and Russian localization bases.
-- JUnit 5 test setup and GitHub Actions build workflow.
+The first custom minion is a blood-forged guardian with a segmented torso, rib plates, chest core, skull-like head, horns, layered shoulders, articulated arms and claws, legs and dorsal spikes.
 
-## Important scope note
+Its model is described as renderer-independent geometry and baked by the client model adapter. The texture engine supplies:
+- a 128×128 dark-crimson albedo atlas;
+- a transparent emissive atlas for the eyes, chest core and blood fissures;
+- a full-bright feature pass for the emissive details.
 
-The project now has a Minecraft 1.21.1 Fabric build shell and connects the version-independent engine core to Fabric lifecycle hooks. It is **not yet a feature-complete or content-complete Blood Magic mod**.
+The creature's movement is handled by Minecraft's server-side mob AI, while its client model animates the head, torso, arms, claws, legs and chest core.
 
-There are not yet registered gameplay items, blocks, custom entities, actual particle renderers, models, textures, sounds, ritual structures, spell implementations, network packets or persistent player/world data. These are subsequent implementation tasks, not silently assumed to exist.
+## Current scope
+
+This is an actively developing mod, not a finished content-complete Blood Magic remake. The new model and texture engines provide a reusable base for adding further creatures, model geometries, materials and animation profiles. The current custom minion is the first implementation on that pipeline; additional minion species, commands, abilities, rituals and progression systems remain future content.
