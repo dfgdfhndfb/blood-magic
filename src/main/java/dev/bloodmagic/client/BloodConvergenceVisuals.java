@@ -1,6 +1,5 @@
 package dev.bloodmagic.client;
 
-import dev.bloodmagic.registry.ModItems;
 import dev.bloodmagic.registry.ModParticles;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
@@ -19,7 +18,7 @@ public final class BloodConvergenceVisuals {
     private static void tick(MinecraftClient client) {
         ClientPlayerEntity player = client.player;
         if (client.world == null || player == null) { wasCharging = false; return; }
-        boolean charging = player.isUsingItem() && player.getActiveItem().isOf(ModItems.BLOOD_CONVERGENCE);
+        boolean charging = BloodMagicClient.isChargingAbility();
         if (charging) drawConvergence(client, player);
         else if (wasCharging) releaseBurst(client, player);
         wasCharging = charging;
@@ -30,7 +29,7 @@ public final class BloodConvergenceVisuals {
         double yaw = Math.toRadians(player.getYaw());
         Vec3d right = new Vec3d(Math.cos(yaw), 0, Math.sin(yaw));
         Vec3d forward = new Vec3d(-Math.sin(yaw), 0, Math.cos(yaw));
-        double charge = Math.max(0.0, Math.min(1.0, 1.0 - player.getItemUseTimeLeft() / 36.0));
+        double charge = Math.max(0.0, Math.min(1.0, BloodMagicClient.getAbilityChargeTicks() / 36.0));
         double time = player.age * 0.19;
         for (int side : new int[]{-1, 1}) {
             Vec3d palm = camera.add(forward.multiply(0.56 + charge * 0.09))
@@ -74,6 +73,20 @@ public final class BloodConvergenceVisuals {
                 }
             }
         }
+        // Blood streams climb from both wrists toward the palms.
+        for (int side : new int[]{-1, 1}) {
+            for (int strand = 0; strand < 4; strand++) {
+                double phase = time * 1.6 + strand * Math.PI * 0.5;
+                for (int segment = 0; segment < 5; segment++) {
+                    double t = segment / 4.0;
+                    double spread = side * (0.29 + Math.sin(phase + t * 2.0) * 0.025);
+                    Vec3d point = camera.add(forward.multiply(0.48 + t * 0.12))
+                            .add(right.multiply(spread)).add(0, -0.52 + t * 0.20, 0);
+                    client.world.addParticle(ModParticles.BLOOD_MOTE, point.x, point.y, point.z,
+                            -right.x * side * 0.006, 0.012 + charge * 0.012, -right.z * side * 0.006);
+                }
+            }
+        }
         // A single converging knot between both hands, brighter and tighter near full charge.
         Vec3d knot = camera.add(forward.multiply(0.78)).add(0, -0.29, 0);
         int count = 1 + (int)(charge * 5);
@@ -93,8 +106,8 @@ public final class BloodConvergenceVisuals {
         Vec3d right = forward.crossProduct(new Vec3d(0, 1, 0)).normalize();
         if (right.lengthSquared() < 0.001) right = new Vec3d(1, 0, 0);
         Vec3d origin = camera.add(forward.multiply(0.72)).add(0, -0.24, 0);
-        for (int i = 0; i < 34; i++) {
-            double a = i * Math.PI * 2.0 / 34.0;
+        for (int i = 0; i < 58; i++) {
+            double a = i * Math.PI * 2.0 / 58.0;
             double spread = 0.10 + (i % 5) * 0.018;
             Vec3d p = origin.add(right.multiply(Math.cos(a) * spread))
                     .add(0, Math.sin(a) * spread, 0);
