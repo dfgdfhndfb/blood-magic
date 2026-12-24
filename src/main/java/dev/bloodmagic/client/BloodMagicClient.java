@@ -15,6 +15,7 @@ import dev.bloodmagic.engine.core.BloodMagicRuntime;
 import dev.bloodmagic.item.BloodAbilityState;
 import dev.bloodmagic.network.SelectBloodAbilityPayload;
 import dev.bloodmagic.network.CastBloodAbilityPayload;
+import dev.bloodmagic.network.BloodGraspPayload;
 import dev.bloodmagic.registry.ModEntities;
 import dev.bloodmagic.registry.ModParticles;
 import dev.bloodmagic.registry.ModSounds;
@@ -34,6 +35,8 @@ public final class BloodMagicClient implements ClientModInitializer {
     private static KeyBinding openGrimoireKey;
     private static KeyBinding abilityWheelKey;
     private static KeyBinding castAbilityKey;
+    private static KeyBinding bloodGraspKey;
+    private static boolean bloodGrasping;
     private static boolean chargingAbility;
     private static int abilityChargeTicks;
     private static volatile int selectedAbility = BloodAbilityState.MODE_GLOBS;
@@ -60,6 +63,8 @@ public final class BloodMagicClient implements ClientModInitializer {
                 "key.bloodmagic.ability_wheel", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.bloodmagic"));
         castAbilityKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.bloodmagic.cast_ability", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.bloodmagic"));
+        bloodGraspKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.bloodmagic.blood_grasp", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H, "category.bloodmagic"));
 
         ClientPlayNetworking.registerGlobalReceiver(SelectBloodAbilityPayload.ID, (payload, context) ->
                 context.client().execute(() -> setSelectedAbility(payload.mode())));
@@ -73,6 +78,13 @@ public final class BloodMagicClient implements ClientModInitializer {
             while (abilityWheelKey.wasPressed()) {
                 if (client.player != null && client.currentScreen == null && !chargingAbility) {
                     client.setScreen(new AbilityWheelScreen());
+                }
+            }
+            boolean graspDown = client.player != null && client.currentScreen == null && bloodGraspKey.isPressed();
+            if (graspDown != bloodGrasping) {
+                bloodGrasping = graspDown;
+                if (ClientPlayNetworking.canSend(BloodGraspPayload.ID)) {
+                    ClientPlayNetworking.send(new BloodGraspPayload(graspDown));
                 }
             }
             boolean castDown = client.player != null && client.currentScreen == null && castAbilityKey.isPressed();
