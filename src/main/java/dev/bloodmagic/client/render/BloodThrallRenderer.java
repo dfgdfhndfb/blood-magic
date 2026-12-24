@@ -41,10 +41,7 @@ public final class BloodThrallRenderer extends MobEntityRenderer<BloodThrallEnti
         super.render(entity, yaw, tickDelta, matrices, vertices, light);
         if (material.emissive() != null) {
             model.renderEmissive(matrices, vertices.getBuffer(RenderLayer.getEyes(material.emissive())),
-                    0xF000F0, OverlayTexture.DEFAULT_UV,
-                    ((material.emissiveTint() >> 16) & 255) / 255.0F,
-                    ((material.emissiveTint() >> 8) & 255) / 255.0F,
-                    (material.emissiveTint() & 255) / 255.0F, material.alpha());
+                    0xF000F0, OverlayTexture.DEFAULT_UV, material.emissiveTint());
         }
     }
 }
