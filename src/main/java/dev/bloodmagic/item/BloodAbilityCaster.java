@@ -24,7 +24,7 @@ public final class BloodAbilityCaster {
         if (world.isClient || player.isSpectator()) return;
         int charged = Math.max(0, Math.min(36, chargedTicks));
         float charge = charged / 36.0F;
-        if (BloodConvergenceItem.getMode(player) == BloodConvergenceItem.MODE_WAVE) {
+        if (BloodAbilityState.getMode(player) == BloodAbilityState.MODE_WAVE) {
             castWave(player, (ServerWorld) world, charge);
         } else {
             castGlobBarrage(player, (ServerWorld) world, charged);
