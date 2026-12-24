@@ -12,6 +12,7 @@ public final class BloodMagicClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(ModEntities.BLOOD_GLOB, BloodGlobEntityRenderer::new);
+        BloodConvergenceVisuals.register();
         ClientTickEvents.END_CLIENT_TICK.register(client ->
                 BloodMagicRuntime.getInstance().tickClient(1.0));
         BloodMagic.LOGGER.info("Blood Magic client engine hooks and projectile renderer initialized.");
