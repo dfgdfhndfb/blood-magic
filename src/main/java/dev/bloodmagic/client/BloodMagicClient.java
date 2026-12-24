@@ -82,7 +82,7 @@ public final class BloodMagicClient implements ClientModInitializer {
 
     public static void setSelectedAbility(int mode) {
         selectedAbility = mode == BloodAbilityState.MODE_WAVE
-                ? BloodConvergenceItem.MODE_WAVE : BloodConvergenceItem.MODE_GLOBS;
+                ? BloodAbilityState.MODE_WAVE : BloodAbilityState.MODE_GLOBS;
     }
 
     public static void selectAbility(int mode) {
