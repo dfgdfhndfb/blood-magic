@@ -47,10 +47,21 @@ java {
     targetCompatibility = JavaVersion.VERSION_21
 }
 
-jar {
+// The plain jar is a development artifact. The distributable is the single
+// Loom-remapped jar below, containing this mod's classes and all resources.
+tasks.named('jar', Jar) {
+    archiveClassifier = 'dev'
     from("LICENSE") {
         rename { "${it}_${project.base.archivesName.get()}" }
     }
+}
+
+tasks.named('remapJar') {
+    archiveFileName = 'blood-magic.jar'
+}
+
+tasks.named('assemble') {
+    dependsOn tasks.named('remapJar')
 }
 
 publishing {
