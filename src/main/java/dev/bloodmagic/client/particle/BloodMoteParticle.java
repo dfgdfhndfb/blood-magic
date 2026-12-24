@@ -6,7 +6,7 @@ import net.minecraft.client.particle.ParticleTextureSheet;
 import net.minecraft.client.particle.SpriteBillboardParticle;
 import net.minecraft.client.particle.SpriteProvider;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.particle.DefaultParticleType;
+import net.minecraft.particle.SimpleParticleType;
 
 public final class BloodMoteParticle extends SpriteBillboardParticle {
     private final SpriteProvider sprites;
@@ -46,11 +46,11 @@ public final class BloodMoteParticle extends SpriteBillboardParticle {
     @Override public int getBrightness(float tint) { return 15728880; }
     @Override public ParticleTextureSheet getType() { return ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT; }
 
-    public static final class Factory implements ParticleFactory<DefaultParticleType> {
+    public static final class Factory implements ParticleFactory<SimpleParticleType> {
         private final SpriteProvider sprites;
         public Factory(SpriteProvider sprites) { this.sprites = sprites; }
         @Override
-        public Particle createParticle(DefaultParticleType type, ClientWorld world, double x, double y, double z,
+        public Particle createParticle(SimpleParticleType type, ClientWorld world, double x, double y, double z,
                                        double vx, double vy, double vz) {
             return new BloodMoteParticle(sprites, world, x, y, z, vx, vy, vz);
         }
