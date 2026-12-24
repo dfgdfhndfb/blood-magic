@@ -9,6 +9,8 @@ import dev.bloodmagic.registry.ModEntities;
 import dev.bloodmagic.registry.ModItems;
 import dev.bloodmagic.registry.ModParticles;
 import dev.bloodmagic.registry.ModSounds;
+import dev.bloodmagic.entity.BloodThrallEntity;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -27,6 +29,7 @@ public final class BloodMagic implements ModInitializer {
         ModParticles.initialize();
         ModItems.initialize();
         ModEntities.initialize();
+        FabricDefaultAttributeRegistry.register(ModEntities.BLOOD_THRALL, BloodThrallEntity.createBloodAttributes());
 
         PayloadTypeRegistry.playC2S().register(SelectBloodAbilityPayload.ID, SelectBloodAbilityPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SelectBloodAbilityPayload.ID, SelectBloodAbilityPayload.CODEC);
@@ -34,8 +37,8 @@ public final class BloodMagic implements ModInitializer {
 
         ServerPlayNetworking.registerGlobalReceiver(SelectBloodAbilityPayload.ID, (payload, context) ->
                 context.server().execute(() -> {
-                    int mode = payload.mode() == BloodAbilityState.MODE_WAVE
-                            ? BloodAbilityState.MODE_WAVE : BloodAbilityState.MODE_GLOBS;
+                    int mode = payload.mode() == BloodAbilityState.MODE_THRALL ? BloodAbilityState.MODE_THRALL
+                            : payload.mode() == BloodAbilityState.MODE_WAVE ? BloodAbilityState.MODE_WAVE : BloodAbilityState.MODE_GLOBS;
                     BloodAbilityState.setMode(context.player(), mode);
                     ServerPlayNetworking.send(context.player(), new SelectBloodAbilityPayload(mode));
                 }));
