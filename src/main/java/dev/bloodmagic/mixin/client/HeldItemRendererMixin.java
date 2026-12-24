@@ -1,54 +1,47 @@
 package dev.bloodmagic.mixin.client;
 
 import dev.bloodmagic.registry.ModItems;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Arm;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.RotationAxis;
-import org.spongepowered.asm.mixin.Final;
+import net.minecraft.client.render.VertexConsumerProvider;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Adds a bespoke casting pose to the real first-person arm render.
- * The vanilla player hand is a single cuboid, so individual finger bones do not exist;
- * the accompanying client visual draws animated blood tendrils around the knuckles.
+ * The BOW use-action bypasses renderArmHoldingItem. Animate the complete first-person
+ * casting hand/item branch instead, so the pose is actually applied while charging.
  */
 @Mixin(HeldItemRenderer.class)
 public abstract class HeldItemRendererMixin {
-    @Shadow @Final private MinecraftClient client;
-
-    @Inject(method = "renderArmHoldingItem", at = @At("HEAD"))
-    private void bloodmagic$beginCastingPose(MatrixStack matrices, net.minecraft.client.render.VertexConsumerProvider vertices,
-                                             int light, float equipProgress, float swingProgress, Arm arm,
-                                             CallbackInfo ci) {
-        if (client.player == null || !client.player.isUsingItem()
-                || !client.player.getActiveItem().isOf(ModItems.BLOOD_CONVERGENCE)) return;
-
-        float progress = 1.0F - (float) client.player.getItemUseTimeLeft() / 36.0F;
-        progress = Math.max(0.0F, Math.min(1.0F, progress));
-        float open = (float) Math.sin(progress * Math.PI);
-        float side = arm == Arm.RIGHT ? 1.0F : -1.0F;
-
+    @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
+    private void bloodmagic$startConvergenceMotion(AbstractClientPlayerEntity player, float tickDelta,
+            float pitch, Hand hand, float swingProgress, ItemStack item, float equipProgress,
+            MatrixStack matrices, VertexConsumerProvider vertices, int light, CallbackInfo ci) {
+        if (!item.isOf(ModItems.BLOOD_CONVERGENCE) || !player.isUsingItem()) return;
+        float charge = Math.max(0.0F, Math.min(1.0F, 1.0F - player.getItemUseTimeLeft() / 36.0F));
+        float pulse = (float)Math.sin(player.age * 0.32F);
+        float side = hand == Hand.MAIN_HAND ? 1.0F : -1.0F;
+        float spread = (float)Math.sin(charge * Math.PI * 0.72F);
         matrices.push();
-        // Hands peel away from the chest, rotate palm-inward, then tense before release.
-        matrices.translate(side * (0.025F + open * 0.055F), -open * 0.025F, open * 0.045F);
-        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * (5.0F + open * 17.0F)));
-        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-4.0F - open * 13.0F));
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * (open * 9.0F)));
+        // Open outward, rotate palm toward the other hand, then pull both hands inward to compress blood.
+        matrices.translate(side * (0.035F + spread * 0.105F), -0.025F - spread * 0.035F,
+                -0.035F + pulse * 0.012F - charge * 0.035F);
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * (7.0F + spread * 24.0F)));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-7.0F - spread * 20.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * (9.0F + spread * 16.0F)));
+        matrices.scale(1.0F + charge * 0.08F, 1.0F + charge * 0.08F, 1.0F + charge * 0.08F);
     }
 
-    @Inject(method = "renderArmHoldingItem", at = @At("RETURN"))
-    private void bloodmagic$endCastingPose(MatrixStack matrices, net.minecraft.client.render.VertexConsumerProvider vertices,
-                                           int light, float equipProgress, float swingProgress, Arm arm,
-                                           CallbackInfo ci) {
-        if (client.player != null && client.player.isUsingItem()
-                && client.player.getActiveItem().isOf(ModItems.BLOOD_CONVERGENCE)) {
-            matrices.pop();
-        }
+    @Inject(method = "renderFirstPersonItem", at = @At("RETURN"))
+    private void bloodmagic$finishConvergenceMotion(AbstractClientPlayerEntity player, float tickDelta,
+            float pitch, Hand hand, float swingProgress, ItemStack item, float equipProgress,
+            MatrixStack matrices, VertexConsumerProvider vertices, int light, CallbackInfo ci) {
+        if (item.isOf(ModItems.BLOOD_CONVERGENCE) && player.isUsingItem()) matrices.pop();
     }
 }
