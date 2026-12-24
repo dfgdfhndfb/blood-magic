@@ -3,6 +3,12 @@ package dev.bloodmagic.client;
 import dev.bloodmagic.BloodMagic;
 import dev.bloodmagic.client.particle.BloodMoteParticle;
 import dev.bloodmagic.client.render.BloodGlobEntityRenderer;
+import dev.bloodmagic.client.render.BloodThrallRenderer;
+import dev.bloodmagic.client.render.BloodThrallModelLayer;
+import dev.bloodmagic.client.model.BloodThrallModel;
+import dev.bloodmagic.client.model.BloodThrallGeometry;
+import dev.bloodmagic.engine.model.BloodModelDefinition;
+import dev.bloodmagic.engine.texture.BloodTextureMaterial;
 import dev.bloodmagic.client.screen.AbilityWheelScreen;
 import dev.bloodmagic.client.screen.BloodMagicScreen;
 import dev.bloodmagic.engine.core.BloodMagicRuntime;
@@ -18,8 +24,10 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public final class BloodMagicClient implements ClientModInitializer {
@@ -33,6 +41,16 @@ public final class BloodMagicClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(ModEntities.BLOOD_GLOB, BloodGlobEntityRenderer::new);
+        BloodMagicRuntime.getInstance().getModels().registerGeometry(BloodThrallGeometry.create());
+        BloodMagicRuntime.getInstance().getModels().registerModel(
+                new BloodModelDefinition("blood_thrall", "blood_thrall", "blood_thrall", 0.62F, 1.0F));
+        BloodMagicRuntime.getInstance().getTextures().register(new BloodTextureMaterial(
+                "blood_thrall",
+                Identifier.of(BloodMagic.MOD_ID, "textures/entity/blood_thrall.png"),
+                Identifier.of(BloodMagic.MOD_ID, "textures/entity/blood_thrall_emissive.png"),
+                0xFFFFFFFF, 0xFFFF6B82, 1.0F));
+        EntityModelLayerRegistry.registerModelLayer(BloodThrallModelLayer.LAYER, BloodThrallModel::getTexturedModelData);
+        EntityRendererRegistry.register(ModEntities.BLOOD_THRALL, BloodThrallRenderer::new);
         ParticleFactoryRegistry.getInstance().register(ModParticles.BLOOD_MOTE, BloodMoteParticle.Factory::new);
         BloodConvergenceVisuals.register();
 
