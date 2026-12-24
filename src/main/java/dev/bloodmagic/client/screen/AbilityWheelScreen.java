@@ -69,7 +69,7 @@ public final class AbilityWheelScreen extends Screen {
                 : "Широкая волна крови перед игроком";
         context.drawCenteredTextWithShadow(textRenderer, detail, cx, cy + radius + 20, 0xFFE8D2D8);
         context.drawCenteredTextWithShadow(textRenderer,
-                "Наведи мышь на левую или правую половину • отпусти G",
+                "Наведи на способность • отпусти G • удерживай R для каста",
                 cx, cy + radius + 34, 0xFFAA9299);
 
         // Cursor-direction indicator, kept outside the central hub.
