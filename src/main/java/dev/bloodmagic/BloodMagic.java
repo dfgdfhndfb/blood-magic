@@ -13,6 +13,8 @@ public final class BloodMagic implements ModInitializer {
     @Override
     public void onInitialize() {
         dev.bloodmagic.registry.ModSounds.initialize();
+        dev.bloodmagic.registry.ModEntities.initialize();
+        dev.bloodmagic.registry.ModItems.initialize();
         ServerTickEvents.END_SERVER_TICK.register(server ->
                 BloodMagicRuntime.getInstance().tickServer());
         LOGGER.info("Blood Magic engine foundation initialized for Minecraft 1.21.1 (Fabric).");
