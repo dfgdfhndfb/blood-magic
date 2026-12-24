@@ -1,14 +1,11 @@
 package dev.bloodmagic.client;
 
 import dev.bloodmagic.BloodMagic;
-import dev.bloodmagic.client.render.BloodGlobEntityRenderer;
 import dev.bloodmagic.client.screen.BloodMagicScreen;
 import dev.bloodmagic.engine.core.BloodMagicRuntime;
-import dev.bloodmagic.registry.ModEntities;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
@@ -18,7 +15,6 @@ public final class BloodMagicClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        EntityRendererRegistry.register(ModEntities.BLOOD_GLOB, BloodGlobEntityRenderer::new);
         BloodConvergenceVisuals.register();
 
         openGrimoireKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
