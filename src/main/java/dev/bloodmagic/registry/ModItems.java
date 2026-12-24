@@ -25,7 +25,7 @@ public final class ModItems {
     private ModItems() {}
 
     public static void initialize() {
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> { entries.add(BLOOD_CONVERGENCE); entries.add(BLOOD_ESSENCE); });
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> { entries.add(BLOOD_ESSENCE); });
         BloodMagic.LOGGER.info("Registered Blood Convergence and Blood Essence items.");
     }
 }
