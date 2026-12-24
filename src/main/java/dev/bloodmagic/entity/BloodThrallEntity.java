@@ -1,6 +1,7 @@
 package dev.bloodmagic.entity;
 
 import net.minecraft.entity.EntityType;
+import net.minecraft.item.ItemStack;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.AttackWithOwnerGoal;
 import net.minecraft.entity.ai.goal.FollowOwnerGoal;
@@ -40,7 +41,7 @@ public final class BloodThrallEntity extends TameableEntity {
     protected void initGoals() {
         goalSelector.add(0, new SwimGoal(this));
         goalSelector.add(1, new MeleeAttackGoal(this, 1.18, true));
-        goalSelector.add(2, new FollowOwnerGoal(this, 1.12, 8.0F, 2.5F, false));
+        goalSelector.add(2, new FollowOwnerGoal(this, 1.12, 8.0F, 2.5F));
         goalSelector.add(4, new WanderAroundFarGoal(this, 0.82));
         goalSelector.add(5, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         goalSelector.add(6, new LookAroundGoal(this));
@@ -49,6 +50,8 @@ public final class BloodThrallEntity extends TameableEntity {
         targetSelector.add(2, new AttackWithOwnerGoal(this));
         targetSelector.add(3, new RevengeGoal(this));
     }
+
+    @Override public boolean isBreedingItem(ItemStack stack) { return false; }
 
     @Override public boolean canAttackWithOwner(LivingEntity target, LivingEntity owner) {
         return target != owner && super.canAttackWithOwner(target, owner);
