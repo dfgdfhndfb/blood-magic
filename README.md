@@ -1,26 +1,58 @@
-# Blood Magic — Engine Core
+# Blood Magic — Engine Foundation
 
-This repository currently contains only two version-independent Java engine cores:
+This repository contains a version-independent Java foundation for a Blood Magic-style Minecraft mod. The core intentionally has **no Minecraft, Fabric, Forge, NeoForge, mappings, or rendering API dependencies**. No game version or loader has been selected.
 
-- **Animation Engine** — scalar animation channels, keyframes, easing curves, looping playback and timed events.
-- **Particle Engine** — particle lifetime, velocity, acceleration, drag, size/color interpolation and particle-count limits.
+## Implemented engine foundations
 
-## Scope
+| System | Responsibility |
+|---|---|
+| Animation | Timeline clips, keyframes, easing, playback, looping and timed events |
+| Particles | Position, velocity, acceleration, drag, lifetime, size/color interpolation and particle budgets |
+| Events | Typed event dispatch between independent systems |
+| Resources | Typed resource identifiers, capacity limits, atomic spending and transfers |
+| Magic | Registration and execution of pluggable magic operations |
+| Abilities | Ability registration, activation checks and per-owner cooldown tracking |
+| Rituals | Ritual definitions, validation, progress, cancellation and completion |
+| Entities | Behavior contracts and behavior registry for future game entities |
+| Sound | Logical sound registration and backend playback routing |
+| Rendering | Renderer-independent visual command queue |
+| Networking | Typed message dispatch; transport/serialization are adapter responsibilities |
+| Persistence | Storage adapter contract with defensive byte-array copies |
+| Registry | Bridge for registering actual game objects in a loader-specific module |
+| Configuration | Runtime limits and visual-effects toggles |
 
-No Minecraft version, mod loader, mappings, rendering API, build system or gameplay content is selected here. The engine code deliberately has no Minecraft imports. A later integration layer can connect these APIs to the chosen environment without coupling core simulation to a specific version.
+## Architecture boundary
 
-## Animation
+The core uses plain Java types. Objects such as world, entity, target, connection and render payloads are opaque handles passed to integration adapters. The core does not inspect or mutate Minecraft objects.
 
-Build an AnimationClip with a duration in ticks, add keyframes to named channels, and optionally add timed events. Supply an AnimationPlayer.Target to receive channel values and events. Register the player with AnimationEngine and call tick(deltaTicks) from the integration layer.
+A future platform module must provide:
+- actual item, block, entity, particle and sound registrations;
+- client rendering and model integration;
+- packet transport and serialization;
+- persistent world/player data storage;
+- lifecycle hooks that call engine tick methods;
+- configuration file loading and user-facing screens.
 
-## Particles
+Those pieces cannot be implemented correctly until the Minecraft version and mod loader are chosen.
 
-Create a ParticleEngine with a maximum particle count. Emit Particle instances, then call tick(deltaTicks). A renderer can read the list from getParticles() and use each particle's position, size, alpha and color.
+## Package layout
 
-## Packages
+- `dev.bloodmagic.engine.math`
+- `dev.bloodmagic.engine.core`
+- `dev.bloodmagic.engine.animation`
+- `dev.bloodmagic.engine.particle`
+- `dev.bloodmagic.engine.resource`
+- `dev.bloodmagic.engine.magic`
+- `dev.bloodmagic.engine.ability`
+- `dev.bloodmagic.engine.ritual`
+- `dev.bloodmagic.engine.entity`
+- `dev.bloodmagic.engine.sound`
+- `dev.bloodmagic.engine.render`
+- `dev.bloodmagic.engine.network`
+- `dev.bloodmagic.engine.persistence`
+- `dev.bloodmagic.engine.registry`
+- `dev.bloodmagic.engine.config`
 
-- dev.bloodmagic.engine.math — shared vector math
-- dev.bloodmagic.engine.animation — animation clips, playback and manager
-- dev.bloodmagic.engine.particle — particle state and simulation manager
+## Current status
 
-These are engine foundations only; no spells, items, entities, abilities or visual style have been added.
+These are engine APIs and reusable logic foundations, not a playable mod yet. No specific spells, rituals, weapons, mobs, textures, sounds or gameplay balance have been invented or added.
