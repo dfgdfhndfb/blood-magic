@@ -3,6 +3,7 @@ package dev.bloodmagic.item;
 import dev.bloodmagic.entity.BloodGlobEntity;
 import dev.bloodmagic.registry.ModEntities;
 import dev.bloodmagic.registry.ModSounds;
+import dev.bloodmagic.registry.ModParticles;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
@@ -10,7 +11,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
@@ -19,16 +19,12 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.server.world.ServerWorld;
-import org.joml.Vector3f;
 
 public final class BloodConvergenceItem extends Item {
     public static final int MODE_GLOBS = 0;
     public static final int MODE_WAVE = 1;
     private static final String MODE_KEY = "BloodAbilityMode";
     private static final int MAX_CHARGE_TICKS = 36;
-    private static final DustParticleEffect BLOOD_DARK = new DustParticleEffect(new Vector3f(0.28F, 0.003F, 0.016F), 1.55F);
-    private static final DustParticleEffect BLOOD_RED = new DustParticleEffect(new Vector3f(0.95F, 0.012F, 0.055F), 1.05F);
-    private static final DustParticleEffect BLOOD_CORE = new DustParticleEffect(new Vector3f(1.0F, 0.16F, 0.24F), 0.65F);
 
     public BloodConvergenceItem(Settings settings) { super(settings.maxCount(1)); }
 
@@ -92,8 +88,8 @@ public final class BloodConvergenceItem extends Item {
             glob.setVelocity(direction.multiply(0.82 + player.getRandom().nextDouble() * 0.12));
             world.spawnEntity(glob);
         }
-        server.spawnParticles(BLOOD_CORE, origin.x, origin.y, origin.z, 34, 0.22, 0.18, 0.22, 0.08);
-        server.spawnParticles(BLOOD_RED, origin.x, origin.y, origin.z, 24, 0.18, 0.15, 0.18, 0.04);
+        server.spawnParticles(ModParticles.BLOOD_MOTE, origin.x, origin.y, origin.z, 34, 0.22, 0.18, 0.22, 0.08);
+        server.spawnParticles(ModParticles.BLOOD_MOTE, origin.x, origin.y, origin.z, 24, 0.18, 0.15, 0.18, 0.04);
     }
 
     private void castWave(PlayerEntity player, World world, float charge) {
@@ -114,10 +110,10 @@ public final class BloodConvergenceItem extends Item {
                 double angle = strand * Math.PI * 2.0 / 12.0 + player.age * 0.18;
                 Vec3d point = center.add(side.multiply(Math.cos(angle) * radius))
                         .add(up.multiply(Math.sin(angle) * radius));
-                server.spawnParticles(strand % 4 == 0 ? BLOOD_CORE : BLOOD_RED,
+                server.spawnParticles(ModParticles.BLOOD_MOTE,
                         point.x, point.y, point.z, 2, 0.025, 0.025, 0.025, 0.008);
             }
-            server.spawnParticles(BLOOD_DARK, center.x, center.y, center.z, 3, 0.10, 0.10, 0.10, 0.012);
+            server.spawnParticles(ModParticles.BLOOD_MOTE, center.x, center.y, center.z, 3, 0.10, 0.10, 0.10, 0.012);
         }
         Box area = new Box(origin, end).expand(halfWidth + 0.6);
         for (Entity entity : world.getOtherEntities(player, area, e -> e instanceof LivingEntity && e.isAlive())) {
