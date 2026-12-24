@@ -11,7 +11,11 @@ A Minecraft mod project targeting **Minecraft 1.21.1 + Fabric** and Java 21.
 - Yarn mappings: `1.21.1+build.3`
 - Java: `21`
 
-Open the repository as a Gradle project in IntelliJ IDEA or another Gradle-capable IDE. Run `gradle build` with Gradle 8.12.1+ and JDK 21. The output mod jar is created under `build/libs`.
+Open the repository as a Gradle project in IntelliJ IDEA or another Gradle-capable IDE. Run `gradle build` with Gradle 8.12.1+ and JDK 21. The one distributable mod file is `build/libs/blood-magic.jar`. It contains all Blood Magic Java classes, models, language files, sound definitions and other mod resources in one jar. The separate `-dev` and `-sources` jars are development artifacts and are not needed to install the mod. GitHub Actions also uploads `blood-magic.jar` as the `blood-magic-mod` build artifact.
+
+## Installation
+
+Put `blood-magic.jar` into the Minecraft `mods` folder. The target game still needs Fabric Loader and the matching Fabric API installed; those are platform dependencies, not extra Blood Magic mod jars. The mod itself is distributed as one jar.
 
 ## Engine systems
 
