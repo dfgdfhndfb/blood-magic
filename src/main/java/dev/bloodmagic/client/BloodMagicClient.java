@@ -99,8 +99,8 @@ public final class BloodMagicClient implements ClientModInitializer {
     public static int getAbilityChargeTicks() { return abilityChargeTicks; }
 
     public static void setSelectedAbility(int mode) {
-        selectedAbility = mode == BloodAbilityState.MODE_WAVE
-                ? BloodAbilityState.MODE_WAVE : BloodAbilityState.MODE_GLOBS;
+        selectedAbility = mode == BloodAbilityState.MODE_THRALL ? BloodAbilityState.MODE_THRALL
+                : mode == BloodAbilityState.MODE_WAVE ? BloodAbilityState.MODE_WAVE : BloodAbilityState.MODE_GLOBS;
     }
 
     public static void selectAbility(int mode) {
