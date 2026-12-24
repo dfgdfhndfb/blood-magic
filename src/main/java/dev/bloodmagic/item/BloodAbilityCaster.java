@@ -31,7 +31,7 @@ public final class BloodAbilityCaster {
         }
         world.playSound(null, player.getX(), player.getY(), player.getZ(),
                 ModSounds.ABILITY_CAST, SoundCategory.PLAYERS, 1.0F,
-                BloodConvergenceItem.getMode(player) == BloodConvergenceItem.MODE_WAVE ? 0.68F : 0.92F);
+                BloodAbilityState.getMode(player) == BloodAbilityState.MODE_WAVE ? 0.68F : 0.92F);
     }
 
     private static void castGlobBarrage(PlayerEntity player, ServerWorld world, int charged) {
