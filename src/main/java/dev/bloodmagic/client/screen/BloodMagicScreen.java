@@ -44,11 +44,11 @@ public final class BloodMagicScreen extends Screen {
 
     private void drawAbilities(DrawContext context, int x, int y, int mouseX, int mouseY) {
         heading(context, "Активная способность", x, y);
-        boolean wave = BloodMagicClient.getSelectedAbility() == dev.bloodmagic.item.BloodConvergenceItem.MODE_WAVE;
+        boolean wave = BloodMagicClient.getSelectedAbility() == dev.bloodmagic.item.BloodAbilityState.MODE_WAVE;
         line(context, wave ? "Кровавая волна" : "Кровавый залп", x, y + 31, 0xFFFF7184);
         line(context, wave ? "Выбрана широкая волна крови." : "Выбран веер пульсирующих сгустков.", x, y + 50);
         line(context, "Удерживай G, чтобы открыть колесо выбора.", x, y + 81, 0xFFFFB6C1);
-        line(context, "Наведи мышь на сектор и отпусти G.", x, y + 99, 0xFFB99AA3);
+        line(context, "Наведи мышь на сектор и отпусти G. Удерживай R для каста.", x, y + 99, 0xFFB99AA3);
     }
 
     private void drawAbilityCard(DrawContext context, int x, int y, int w, int h, int mode, int active,
