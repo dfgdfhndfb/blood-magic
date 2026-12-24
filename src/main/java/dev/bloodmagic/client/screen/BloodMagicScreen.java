@@ -44,9 +44,15 @@ public final class BloodMagicScreen extends Screen {
 
     private void drawAbilities(DrawContext context, int x, int y, int mouseX, int mouseY) {
         heading(context, "Активная способность", x, y);
-        boolean wave = BloodMagicClient.getSelectedAbility() == dev.bloodmagic.item.BloodAbilityState.MODE_WAVE;
-        line(context, wave ? "Кровавая волна" : "Кровавый залп", x, y + 31, 0xFFFF7184);
-        line(context, wave ? "Выбрана широкая волна крови." : "Выбран веер пульсирующих сгустков.", x, y + 50);
+        int mode = BloodMagicClient.getSelectedAbility();
+        String name = mode == dev.bloodmagic.item.BloodAbilityState.MODE_THRALL ? "Кровавый прислужник"
+                : mode == dev.bloodmagic.item.BloodAbilityState.MODE_WAVE ? "Кровавая волна" : "Кровавый залп";
+        String description = mode == dev.bloodmagic.item.BloodAbilityState.MODE_THRALL
+                ? "Призыв до трёх кровавых стражей."
+                : mode == dev.bloodmagic.item.BloodAbilityState.MODE_WAVE
+                ? "Выбрана широкая волна крови." : "Выбран веер пульсирующих сгустков.";
+        line(context, name, x, y + 31, 0xFFFF7184);
+        line(context, description, x, y + 50);
         line(context, "Удерживай G, чтобы открыть колесо выбора.", x, y + 81, 0xFFFFB6C1);
         line(context, "Наведи мышь на сектор и отпусти G. Удерживай R для каста.", x, y + 99, 0xFFB99AA3);
     }
@@ -66,7 +72,7 @@ public final class BloodMagicScreen extends Screen {
             case 2 -> { heading(context, "Ритуалы", x, y); line(context, "Ритуальная система подготовлена в ядре мода.", x, y + 27); line(context, "Алтари и игровые рецепты будут добавляться отдельно.", x, y + 45, 0xFFB99AA3); }
             case 3 -> { heading(context, "Кровь и ресурсы", x, y); line(context, "Ядро поддерживает пулы ресурсов и магические операции.", x, y + 27); line(context, "Эссенция временно усиливает силу, скорость и защиту.", x, y + 45, 0xFFB99AA3); }
             case 4 -> { heading(context, "Развитие гримуара", x, y); line(context, "Новые школы магии, предметы и ветки развития", x, y + 27); line(context, "будут появляться по мере развития Blood Magic.", x, y + 44); line(context, "Версия прототипа: 0.1.0", x, y + 76, 0xFFB99AA3); }
-            default -> { heading(context, "Гримуар открыт", x, y); line(context, "Добро пожаловать в Blood Magic.", x, y + 28, 0xFFFF6578); line(context, "Здесь собраны знания о магии крови, способностях", x, y + 49); line(context, "и ритуалах. Выбери раздел выше.", x, y + 65); line(context, "Способности: Кровавый залп и Кровавая волна.", x, y + 98, 0xFFB99AA3); }
+            default -> { heading(context, "Гримуар открыт", x, y); line(context, "Добро пожаловать в Blood Magic.", x, y + 28, 0xFFFF6578); line(context, "Здесь собраны знания о магии крови, способностях", x, y + 49); line(context, "и ритуалах. Выбери раздел выше.", x, y + 65); line(context, "Способности: Кровавый залп, Кровавая волна и Прислужник.", x, y + 98, 0xFFB99AA3); }
         }
     }
 
