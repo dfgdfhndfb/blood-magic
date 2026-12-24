@@ -13,8 +13,6 @@
   "subtitles.bloodmagic.sacrifice": "Sacrifice",
   "subtitles.bloodmagic.ability_cast": "Blood ability cast",
   "subtitles.bloodmagic.blood_altar_hum": "Blood altar hum",
-  "item.bloodmagic.blood_convergence": "Blood Convergence",
-  "item.bloodmagic.blood_convergence.tooltip": "Hold to gather blood around both hands. Select with the G radial wheel; hold R to cast."
   "item.bloodmagic.blood_essence": "Clot of Blood Essence",
   "item.bloodmagic.blood_essence.tooltip": "Consume to awaken your blood: Strength II and Speed I for 35 seconds, Resistance I for 20 seconds, and Regeneration II for 5 seconds."
 }
