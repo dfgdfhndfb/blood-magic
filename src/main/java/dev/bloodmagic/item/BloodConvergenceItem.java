@@ -127,6 +127,6 @@ public final class BloodConvergenceItem extends Item {
             target.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(
                     net.minecraft.entity.effect.StatusEffects.WEAKNESS, 50, 0, false, true, true));
         }
-        server.spawnParticles(BLOOD_CORE, origin.x, origin.y, origin.z, 28, 0.20, 0.16, 0.20, 0.045);
+        server.spawnParticles(ModParticles.BLOOD_MOTE, origin.x, origin.y, origin.z, 28, 0.20, 0.16, 0.20, 0.045);
     }
 }
