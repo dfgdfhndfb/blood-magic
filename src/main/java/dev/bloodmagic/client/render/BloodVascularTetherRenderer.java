@@ -7,7 +7,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.entity.passive.VillagerEntity;
+import dev.bloodmagic.entity.BloodDoubleEntity;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 
@@ -29,10 +29,10 @@ public final class BloodVascularTetherRenderer {
 
         Vec3d eye = client.player.getCameraPosVec(context.tickCounter().getTickDelta(true));
         Vec3d look = client.player.getRotationVec(context.tickCounter().getTickDelta(true)).normalize();
-        VillagerEntity target = client.world.getEntitiesByClass(VillagerEntity.class,
-                        client.player.getBoundingBox().expand(4.0),
+        BloodDoubleEntity target = client.world.getEntitiesByClass(BloodDoubleEntity.class,
+                        client.player.getBoundingBox().expand(6.0),
                         villager -> villager.isAlive()
-                                && villager.getBoundingBox().getCenter().subtract(eye).length() < 3.2
+                                && villager.getBoundingBox().getCenter().subtract(eye).length() < 5.8
                                 && villager.getBoundingBox().getCenter().subtract(eye).normalize().dotProduct(look) > 0.72)
                 .stream()
                 .min((a, b) -> Double.compare(a.squaredDistanceTo(client.player), b.squaredDistanceTo(client.player)))
