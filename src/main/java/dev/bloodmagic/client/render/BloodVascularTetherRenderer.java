@@ -77,6 +77,9 @@ public final class BloodVascularTetherRenderer {
         side = side.normalize();
         Vec3d binormal = direction.crossProduct(side).normalize();
 
+        // A thick, tapering strike-tendril forms the main silhouette.
+        drawMainTendril(quads, matrix, cameraRelativeSource, cameraRelativeRelic, side, binormal, time);
+
         // Eight primary arteries/veins erupt from the same palm knot.
         for (int strand = 0; strand < 8; strand++) {
             double angle = strand * Math.PI * 2.0 / 8.0;
@@ -127,6 +130,57 @@ public final class BloodVascularTetherRenderer {
         }
         drawBlob(quads, matrix, cameraRelativeRelic, side, binormal, direction,
                 0.048 * (0.85 + 0.15 * Math.sin(time * 0.48)), time + 4.0);
+    }
+
+    private static void drawMainTendril(VertexConsumer out, Matrix4f matrix,
+                                          Vec3d start, Vec3d end, Vec3d side, Vec3d up, double time) {
+        Vec3d forward = end.subtract(start).normalize();
+        Vec3d lateral = forward.crossProduct(up);
+        if (lateral.lengthSquared() < 0.001) lateral = side;
+        lateral = lateral.normalize();
+        Vec3d vertical = forward.crossProduct(lateral).normalize();
+        Vec3d[] previous = null;
+        final int sides = 10;
+        final int steps = 34;
+        for (int i = 0; i <= steps; i++) {
+            double t = (double) i / steps;
+            double taper = 0.105 * Math.pow(1.0 - t, 0.72) + 0.009;
+            double pulse = 1.0 + 0.10 * Math.sin(time * 0.42 - t * 7.0);
+            Vec3d center = start.lerp(end, t)
+                    .add(lateral.multiply(Math.sin(t * 5.2 + time * 0.035) * 0.19 * Math.sin(Math.PI * t)))
+                    .add(vertical.multiply(Math.sin(t * 8.0 - time * 0.045) * 0.10 * Math.sin(Math.PI * t)));
+            Vec3d[] ring = new Vec3d[sides];
+            for (int j = 0; j < sides; j++) {
+                double a = j * Math.PI * 2.0 / sides;
+                double ridges = 1.0 + 0.10 * Math.cos(a * 5.0 + t * 24.0 + time * 0.10);
+                double radius = taper * pulse * ridges;
+                ring[j] = center.add(lateral.multiply(Math.cos(a) * radius))
+                        .add(vertical.multiply(Math.sin(a) * radius));
+            }
+            if (previous != null) {
+                for (int j = 0; j < sides; j++) {
+                    int next = (j + 1) % sides;
+                    int shade = (int)(12 * (0.5 + 0.5 * Math.sin(j * 2.0 + t * 18.0)));
+                    quad(out, matrix, previous[j], previous[next], ring[next], ring[j],
+                            105 + shade, 3, 18 + shade, 252);
+                }
+            }
+            previous = ring;
+        }
+        for (int branch = 0; branch < 7; branch++) {
+            double t = 0.12 + branch * 0.105;
+            Vec3d center = start.lerp(end, t)
+                    .add(lateral.multiply(Math.sin(t * 5.2 + time * 0.035) * 0.19 * Math.sin(Math.PI * t)))
+                    .add(vertical.multiply(Math.sin(t * 8.0 - time * 0.045) * 0.10 * Math.sin(Math.PI * t)));
+            double radius = 0.105 * Math.pow(1.0 - t, 0.72) + 0.009;
+            Vec3d branchStart = center.add(lateral.multiply(radius * Math.cos(branch * 2.4)))
+                    .add(vertical.multiply(radius * Math.sin(branch * 2.4)));
+            Vec3d branchEnd = branchStart.add(lateral.multiply(Math.cos(branch * 2.4 + 0.9) * 0.12))
+                    .add(vertical.multiply(Math.sin(branch * 2.4 + 0.9) * 0.12))
+                    .add(forward.multiply(0.10));
+            drawVessel(out, matrix, branchStart, branchEnd, lateral, vertical,
+                    0.008, time, branch * 0.8, 190, 8, 26, 245, 9);
+        }
     }
 
     private static void drawVessel(VertexConsumer out, Matrix4f matrix, Vec3d start, Vec3d end,
