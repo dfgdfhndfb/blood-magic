@@ -10,7 +10,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -104,7 +103,9 @@ public final class BloodAssimilationRenderer {
         float cy = (cuboid.minY + cuboid.maxY) * 0.5F;
         float cz = (cuboid.minZ + cuboid.maxZ) * 0.5F;
 
-        Vector3f sourceCenterFloat = new Vector3f(cx, cy, cz);
+        // ModelPart cuboids are stored in model pixels (16 pixels = 1 block).
+        // Convert before applying the live entity pose so the world-space centers align.
+        Vector3f sourceCenterFloat = new Vector3f(cx / 16.0F, cy / 16.0F, cz / 16.0F);
         sourcePose.transformPosition(sourceCenterFloat);
         Vec3d sourceCenter = new Vec3d(sourceCenterFloat.x, sourceCenterFloat.y, sourceCenterFloat.z);
 
@@ -165,9 +166,9 @@ public final class BloodAssimilationRenderer {
                 double meltGrowth = 0.16 + goo * 0.28;
                 PENDING_PIECES.add(new PendingFleshPiece(
                         destination.add(cameraPosition), side, up, depthAxis,
-                        Math.max(0.018, width * scaleX * meltGrowth * shrink),
-                        Math.max(0.018, height * scaleY * meltGrowth * shrink),
-                        Math.max(0.018, depth * scaleZ * meltGrowth * shrink),
+                        Math.max(0.018, width * scaleX * (1.0 / 16.0) * meltGrowth * shrink),
+                        Math.max(0.018, height * scaleY * (1.0 / 16.0) * meltGrowth * shrink),
+                        Math.max(0.018, depth * scaleZ * (1.0 / 16.0) * meltGrowth * shrink),
                         time + phase, seed, fly));
             }
         }
