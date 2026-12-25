@@ -95,8 +95,8 @@ jobs:
           test "$READY" -eq 1
           sleep 15
 
-          # The first-launch accessibility welcome screen has Continue focused by default.
-          xdotool key Return
+          # Fixed-resolution click on Continue in Minecraft's first-launch accessibility welcome screen.
+          xdotool mousemove 640 569 click 1
           sleep 5
           python3 build/headless-test/click_text.py "Singleplayer"
           sleep 3
