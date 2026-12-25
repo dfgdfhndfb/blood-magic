@@ -448,7 +448,12 @@ public final class BloodVascularTetherRenderer {
     private static TentaclePath drawLivingTentacle(VertexConsumer out, Matrix4f matrix,
                                            Vec3d start, Vec3d end, Vec3d side, Vec3d up,
                                            double time, double phase) {
-        Vec3d forward = end.subtract(start).normalize();
+        Vec3d axis = end.subtract(start);
+        if (axis.lengthSquared() < 0.0001) {
+            Vec3d fallback = up.lengthSquared() > 0.0001 ? up.normalize() : new Vec3d(0, 1, 0);
+            axis = fallback.multiply(0.08);
+        }
+        Vec3d forward = axis.normalize();
         Vec3d lateral = forward.crossProduct(up);
         if (lateral.lengthSquared() < 0.001) lateral = side;
         lateral = lateral.normalize();
