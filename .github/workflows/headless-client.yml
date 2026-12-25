@@ -47,7 +47,7 @@ jobs:
           image = "build/headless-test/ui.png"
           subprocess.run(["scrot", image], check=True)
           data = subprocess.check_output(["tesseract", image, "stdout", "tsv"], text=True, stderr=subprocess.DEVNULL)
-          rows = list(csv.DictReader(io.StringIO(data), delimiter="\\t"))
+          rows = list(csv.DictReader(io.StringIO(data), delimiter="\t"))
           lines = {}
           for row in rows:
               if not row["text"].strip():
