@@ -15,6 +15,14 @@ import dev.bloodmagic.entity.BloodThrallEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.math.Vec3d;
+
+import static net.minecraft.server.command.CommandManager.literal;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -58,6 +66,8 @@ public final class BloodMagic implements ModInitializer {
                     BloodAbilityCaster.castSelectedAbility(context.player(), charge);
                 }));
 
+        registerHeadlessTestCommand();
+
         // Restore the player's last chosen spell when joining a world/server.
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             int mode = BloodAbilityState.getMode(handler.player);
@@ -72,4 +82,27 @@ public final class BloodMagic implements ModInitializer {
                 BloodGraspHandler.onDisconnect(handler.player));
         LOGGER.info("Blood Magic initialized with persistent player ability selection.");
     }
+    /**
+     * CI-only scenario hook. It is not registered in normal game launches.
+     * Run the client with -Dbloodmagic.testMode=true, then execute /bloodmagic_test.
+     */
+    private static void registerHeadlessTestCommand() {
+        if (!Boolean.getBoolean("bloodmagic.testMode")) return;
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+                dispatcher.register(literal("bloodmagic_test").executes(context -> {
+                    ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+                    Vec3d look = player.getRotationVec(1.0F).normalize();
+                    Vec3d spawn = player.getPos().add(look.multiply(2.8));
+                    VillagerEntity villager = EntityType.VILLAGER.create(
+                            player.getServerWorld(), SpawnReason.COMMAND);
+                    if (villager == null) return 0;
+                    villager.refreshPositionAndAngles(spawn.x, spawn.y, spawn.z, player.getYaw(), 0.0F);
+                    player.getServerWorld().spawnEntity(villager);
+                    BloodGraspHandler.grasp(player);
+                    LOGGER.info("Headless test scenario spawned villager {} for {}", villager.getUuid(), player.getName().getString());
+                    return 1;
+                })));
+        LOGGER.info("Blood Magic headless test command enabled.");
+    }
+
 }
