@@ -6,6 +6,7 @@
   "key.bloodmagic.cast_ability": "Cast blood ability (hold)",
   "key.bloodmagic.blood_grasp": "Blood grasp (hold H)",
   "entity.bloodmagic.blood_thrall": "Blood Thrall",
+  "entity.bloodmagic.blood_double": "Blood Double",
   "category.bloodmagic": "Blood Magic",
   "subtitles.bloodmagic.blood_charge": "Blood magic charging",
   "subtitles.bloodmagic.blood_release": "Blood magic released",
@@ -16,5 +17,6 @@
   "subtitles.bloodmagic.ability_cast": "Blood ability cast",
   "subtitles.bloodmagic.blood_altar_hum": "Blood altar hum",
   "item.bloodmagic.blood_essence": "Clot of Blood Essence",
+  "item.bloodmagic.blood_relic": "Crimson Knot",
   "item.bloodmagic.blood_essence.tooltip": "Consume to awaken your blood: Strength II and Speed I for 35 seconds, Resistance I for 20 seconds, and Regeneration II for 5 seconds."
 }
