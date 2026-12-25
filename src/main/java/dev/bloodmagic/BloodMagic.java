@@ -17,7 +17,6 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.Vec3d;
@@ -93,8 +92,7 @@ public final class BloodMagic implements ModInitializer {
                     ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
                     Vec3d look = player.getRotationVec(1.0F).normalize();
                     Vec3d spawn = player.getPos().add(look.multiply(2.8));
-                    VillagerEntity villager = EntityType.VILLAGER.create(
-                            player.getServerWorld(), SpawnReason.COMMAND);
+                    VillagerEntity villager = EntityType.VILLAGER.create(player.getServerWorld());
                     if (villager == null) return 0;
                     villager.refreshPositionAndAngles(spawn.x, spawn.y, spawn.z, player.getYaw(), 0.0F);
                     player.getServerWorld().spawnEntity(villager);
