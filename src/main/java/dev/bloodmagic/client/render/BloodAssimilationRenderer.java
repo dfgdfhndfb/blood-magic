@@ -12,7 +12,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
-import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.Collections;
@@ -111,15 +110,22 @@ public final class BloodAssimilationRenderer {
 
         double normalized = Math.max(0.0, Math.min(1.0,
                 (BloodMagicClient.getBloodGraspProgress() - 0.52) / 0.48));
-        // Keep the mob completely vanilla until the liquefaction phase begins.
-        if (normalized <= 0.015) {
+        double phase = Math.floorMod(path.hashCode() * 31 + cuboidIndex * 97 + seed * 53, 10007)
+                / 10007.0 * Math.PI * 2.0;
+
+        // Stagger each real cuboid slightly so the whole mob does not pop into
+        // goo at once: head, torso, arms, legs and small model pieces liquefy
+        // independently over the final part of the grasp.
+        double delay = 0.035 + (0.19 * (0.5 + 0.5 * Math.sin(phase * 2.7)));
+        double pieceProgress = Math.max(0.0, Math.min(1.0,
+                (normalized - delay) / (1.0 - delay)));
+        if (pieceProgress <= 0.015) {
             cuboid.renderCuboid(sourcePoseEntry, sourceVertices, light, overlay, 0xFFFFFFFF);
             return;
         }
-        double separate = smoothStep(0.0, 0.46, normalized);
-        double fly = smoothStep(0.24, 0.98, normalized);
-        double phase = Math.floorMod(path.hashCode() * 31 + cuboidIndex * 97 + seed * 53, 10007)
-                / 10007.0 * Math.PI * 2.0;
+
+        double separate = smoothStep(0.0, 0.42, pieceProgress);
+        double fly = smoothStep(0.22, 0.98, pieceProgress);
         double spin = time * 0.31 + phase;
         Vec3d radial = playerRight.multiply(Math.cos(spin))
                 .add(playerForward.multiply(Math.sin(spin)));
@@ -134,15 +140,11 @@ public final class BloodAssimilationRenderer {
         double pulse = 1.0 + Math.sin(time * 0.48 + phase) * 0.055;
         shrink *= pulse;
 
-        Quaternionf rotation = new Quaternionf().rotationXYZ(
-                (float)(time * 0.20 + phase),
-                (float)(time * 0.14 + phase * 0.73),
-                (float)(time * 0.17 + phase * 1.31));
         // From this point on the original textured cuboid is suppressed entirely.
         // Its true baked dimensions and transform drive an organic meat fragment.
         // Queue fleshy surfaces for the world pass. They must not share the
         // mob's textured/cutout vertex buffer or sample its skin UV atlas.
-        if (normalized > 0.015) {
+        if (pieceProgress > 0.015) {
             Vector3f axisX = new Vector3f(1, 0, 0);
             Vector3f axisY = new Vector3f(0, 1, 0);
             Vector3f axisZ = new Vector3f(0, 0, 1);
@@ -159,12 +161,13 @@ public final class BloodAssimilationRenderer {
                 Vec3d side = new Vec3d(axisX.x, axisX.y, axisX.z);
                 Vec3d up = new Vec3d(axisY.x, axisY.y, axisY.z);
                 Vec3d depthAxis = new Vec3d(axisZ.x, axisZ.y, axisZ.z);
-                double goo = smoothStep(0.02, 0.76, normalized);
+                double goo = smoothStep(0.0, 0.34, pieceProgress);
+                double meltGrowth = 0.16 + goo * 0.28;
                 PENDING_PIECES.add(new PendingFleshPiece(
                         destination.add(cameraPosition), side, up, depthAxis,
-                        Math.max(0.018, width * scaleX * (0.42 + goo * 0.08) * shrink),
-                        Math.max(0.018, height * scaleY * (0.42 + goo * 0.08) * shrink),
-                        Math.max(0.018, depth * scaleZ * (0.42 + goo * 0.08) * shrink),
+                        Math.max(0.018, width * scaleX * meltGrowth * shrink),
+                        Math.max(0.018, height * scaleY * meltGrowth * shrink),
+                        Math.max(0.018, depth * scaleZ * meltGrowth * shrink),
                         time + phase, seed, fly));
             }
         }
