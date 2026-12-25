@@ -42,7 +42,7 @@ public final class BloodAssimilationRenderer {
         if (client.player == null || client.world == null || vertexConsumers == null) return;
 
         activeEntity = entity;
-        fleshVertices = vertexConsumers.getBuffer(RenderLayer.getDebugQuads());
+        fleshVertices = null;
         RENDERED_ROOTS.clear();
         time = client.world.getTime() + partialTick;
 
@@ -75,6 +75,9 @@ public final class BloodAssimilationRenderer {
     public static void renderModelPart(ModelPart root, MatrixStack matrices,
                                        VertexConsumer sourceVertices, int light, int overlay) {
         if (activeEntity == null || !root.visible || root.hidden || !RENDERED_ROOTS.add(root)) return;
+        // Reuse the already-open entity buffer. Requesting a fresh RenderLayer
+        // buffer from inside ModelPart.render produces an unbuilt BufferBuilder.
+        fleshVertices = sourceVertices;
 
         final int[] pieceIndex = {0};
         root.forEachCuboid(matrices, (pose, path, cuboidIndex, cuboid) -> {
