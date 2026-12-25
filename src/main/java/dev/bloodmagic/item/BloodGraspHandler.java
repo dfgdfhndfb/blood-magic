@@ -53,6 +53,9 @@ public final class BloodGraspHandler {
         }
 
         CAPTURES.put(player.getUuid(), new Capture(target.getUuid(), world));
+        dev.bloodmagic.BloodMagic.LOGGER.info("Blood grasp engaged: player={} target={} profession={} type={}",
+                player.getName().getString(), target.getUuid(),
+                target.getVillagerData().getProfession(), target.getVillagerData().getType());
         target.setNoGravity(true);
         target.getNavigation().stop();
         target.setVelocity(Vec3d.ZERO);
@@ -124,29 +127,29 @@ public final class BloodGraspHandler {
         Vec3d hand = player.getEyePos().add(look.multiply(0.42)).add(0.0, -0.28, 0.0);
         Vec3d vesselEnd = anchor.add(0.0, 0.45, 0.0);
         Vec3d flow = vesselEnd.subtract(hand).normalize();
-        int droplets = burst ? 9 : 3;
+        int droplets = burst ? 4 : 2;
         for (int i = 0; i < droplets; i++) {
             double t = burst ? i / (double) droplets : ((target.age * 0.075 + i * 0.31) % 1.0);
             Vec3d point = hand.lerp(vesselEnd, t);
-            double pulse = Math.sin((target.age + i * 4.0) * 0.22) * 0.035;
+            double pulse = Math.sin((target.age + i * 4.0) * 0.22) * 0.018;
             point = point.add(0.0, pulse, 0.0);
             world.spawnParticles(ModParticles.BLOOD_MOTE,
                     point.x, point.y, point.z, 1,
                     flow.x * 0.12, flow.y * 0.12, flow.z * 0.12, 0.012);
         }
         if (burst) {
-            for (int i = 0; i < 24; i++) {
-                double angle = i * Math.PI * 2.0 / 24.0;
+            for (int i = 0; i < 4; i++) {
+                double angle = i * Math.PI * 2.0 / 4.0;
                 world.spawnParticles(ModParticles.BLOOD_MOTE,
-                        target.getX() + Math.cos(angle) * 0.48,
+                        target.getX() + Math.cos(angle) * 0.30,
                         target.getY() + 0.9,
-                        target.getZ() + Math.sin(angle) * 0.48,
-                        1, 0.025, 0.08, 0.025, 0.012);
+                        target.getZ() + Math.sin(angle) * 0.30,
+                        1, 0.008, 0.018, 0.008, 0.004);
             }
-        } else if (target.age % 4 == 0) {
+        } else if (target.age % 8 == 0) {
             world.spawnParticles(ModParticles.BLOOD_MOTE,
                     target.getX(), target.getY() + 0.95, target.getZ(),
-                    2, 0.18, 0.35, 0.18, 0.012);
+                    1, 0.04, 0.07, 0.04, 0.004);
         }
     }
 
