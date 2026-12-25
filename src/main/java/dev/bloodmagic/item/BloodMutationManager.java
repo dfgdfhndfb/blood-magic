@@ -1,5 +1,6 @@
 package dev.bloodmagic.item;
 
+import dev.bloodmagic.entity.BloodDoubleEntity;
 import dev.bloodmagic.entity.BloodThrallEntity;
 import dev.bloodmagic.registry.ModParticles;
 import dev.bloodmagic.registry.ModSounds;
@@ -15,23 +16,32 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3d;
 
-/** The blood remembers what it consumes. Learned memories persist; their surges are temporary. */
+/** The blood remembers creature essences. Learned memories persist; temporary surges refresh. */
 public final class BloodMutationManager {
     private static final String MEMORY_PREFIX = "bloodmagic:memory_";
     private static final int SURGE_TICKS = 20 * 60 * 5;
-
     private BloodMutationManager() {}
 
+    /** Death reward. Can be called for player-owned biomass kills as well. */
     public static void absorb(ServerPlayerEntity player, LivingEntity victim, DamageSource source) {
-        if (victim instanceof PlayerEntity || victim instanceof BloodThrallEntity) return;
+        String name = extractEssence(player, victim);
+        if (name != null) player.sendMessage(Text.literal("Поглощена эссенция: " + name), true);
+    }
 
+    /** Grants a mob's persistent essence without killing it. */
+    public static String extractEssence(ServerPlayerEntity player, LivingEntity victim) {
+        if (victim == null || victim instanceof PlayerEntity
+                || victim instanceof BloodThrallEntity || victim instanceof BloodDoubleEntity) return null;
         ServerWorld world = player.getServerWorld();
         String kind = Registries.ENTITY_TYPE.getId(victim.getType()).getPath();
         String name = grantMemoryAndSurge(player, kind);
         drawAbsorption(world, victim, player);
         world.playSound(null, player.getX(), player.getY(), player.getZ(),
-                ModSounds.BLOOD_RELEASE, SoundCategory.PLAYERS, 0.62F, 0.58F);
-        player.sendMessage(Text.literal("Поглощена эссенция: " + name), true);
+                ModSounds.BLOOD_RELEASE, SoundCategory.PLAYERS, 0.70F, 0.58F);
+        dev.bloodmagic.BloodMagic.LOGGER.info(
+                "Blood essence extracted: player={} entity=minecraft:{} targetAlive={} memory={}",
+                player.getName().getString(), kind, victim.isAlive(), hasMemory(player, kind));
+        return name;
     }
 
     private static String grantMemoryAndSurge(ServerPlayerEntity player, String kind) {
@@ -50,7 +60,7 @@ public final class BloodMutationManager {
             case "sheep" -> {
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, SURGE_TICKS, 0, false, true, true));
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, SURGE_TICKS, 0, false, true, true));
-                return "Багровый войлок — мягкая защита и падение";
+                return "Багровый войлок — защита и мягкое падение";
             }
             case "chicken" -> {
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST, SURGE_TICKS, 1, false, true, true));
@@ -81,6 +91,22 @@ public final class BloodMutationManager {
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, SURGE_TICKS, 1, false, true, true));
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, SURGE_TICKS, 0, false, true, true));
                 return "Пустотный шаг — стремительность и лёгкость";
+            }
+            case "iron_golem" -> {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, SURGE_TICKS, 1, false, true, true));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, SURGE_TICKS, 0, false, true, true));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 20 * 35, 1, false, true, true));
+                return "Каменный страж — железная стойкость и сила";
+            }
+            case "witch" -> {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, SURGE_TICKS, 0, false, true, true));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, SURGE_TICKS, 0, false, true, true));
+                return "Ведьмин настой — восстановление и защита от огня";
+            }
+            case "blaze", "magma_cube" -> {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, SURGE_TICKS, 0, false, true, true));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, SURGE_TICKS, 0, false, true, true));
+                return "Пылающее ядро — огненная стойкость и сила";
             }
             default -> {
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 20 * 90, 0, false, true, true));
