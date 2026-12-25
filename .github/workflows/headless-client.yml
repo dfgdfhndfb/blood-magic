@@ -73,7 +73,6 @@ jobs:
           cat > build/headless-test/run-client-test.sh <<'BASH'
           set -euo pipefail
           echo "Virtual display: DISPLAY=${DISPLAY:-unset}"
-          xdpyinfo >/dev/null
 
           gradle runClient --no-daemon > build/headless-test/client-console.log 2>&1 &
           CLIENT_PID=$!
