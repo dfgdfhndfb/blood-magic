@@ -1,6 +1,7 @@
 package dev.bloodmagic.item;
 
 import dev.bloodmagic.entity.BloodDoubleEntity;
+import dev.bloodmagic.entity.BloodThrallEntity;
 import dev.bloodmagic.registry.ModItems;
 import dev.bloodmagic.registry.ModParticles;
 import dev.bloodmagic.registry.ModSounds;
@@ -41,7 +42,7 @@ public final class BloodGraspHandler {
                 || CAPTURES.containsKey(player.getUuid())) return;
         ServerWorld world = player.getServerWorld();
         var target = BloodTargeting.findTarget(world, player, RANGE, AIM_DOT,
-                entity -> !isCaptured(entity.getUuid()));
+                entity -> !isCaptured(entity.getUuid()) && !(entity instanceof BloodThrallEntity));
         if (target == null) {
             player.sendMessage(Text.literal("Прицелься в живое существо и удерживай H для извлечения эссенции."), true);
             return;
@@ -115,9 +116,12 @@ public final class BloodGraspHandler {
                     extractRelic(player, bloodDouble, capture.world());
                     releaseTarget(target, capture, false);
                 } else if (capture.kind() == CaptureKind.ESSENCE) {
-                    absorbBody(player, target, capture.world());
-                    releaseTarget(target, capture, false);
-                    target.discard();
+                    if (absorbBody(player, target, capture.world())) {
+                        releaseTarget(target, capture, false);
+                        target.discard();
+                    } else {
+                        releaseTarget(target, capture, true);
+                    }
                 }
                 iterator.remove();
                 if (capture.kind() == CaptureKind.RELIC) prepareTestEssenceTarget(player, capture.world());
@@ -162,11 +166,11 @@ public final class BloodGraspHandler {
     }
 
     /** The final phase consumes the complete body instead of leaving a weakened animal behind. */
-    private static void absorbBody(ServerPlayerEntity player, MobEntity target, ServerWorld world) {
+    private static boolean absorbBody(ServerPlayerEntity player, MobEntity target, ServerWorld world) {
         String name = BloodMutationManager.extractEssence(player, target);
         if (name == null) {
             player.sendMessage(Text.literal("Биомассу этого существа невозможно поглотить."), true);
-            return;
+            return false;
         }
         Vec3d center = target.getPos().add(0.0, target.getHeight() * 0.52, 0.0);
         world.spawnParticles(ModParticles.BLOOD_MOTE,
@@ -178,6 +182,7 @@ public final class BloodGraspHandler {
                 ModSounds.BLOOD_RELEASE, SoundCategory.PLAYERS, 1.20F, 0.44F);
         player.sendMessage(Text.literal("Тело полностью поглощено: " + name
                 + ". Его биомасса и эссенция стали частью тебя."), true);
+        return true;
     }
 
     /** Holds the victim in place while the parasite bites, then draws its body into the player. */
