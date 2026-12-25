@@ -39,14 +39,15 @@ public final class BloodVascularTetherRenderer {
         Vec3d camera = context.camera().getPos();
         Vec3d eye = client.player.getCameraPosVec(tickDelta);
         Vec3d look = client.player.getRotationVec(tickDelta).normalize();
-        LivingEntity target = null;
+        LivingEntity target;
         java.util.UUID targetId = BloodMagicClient.getBloodGraspTargetId();
         if (targetId != null) {
             target = client.world.getEntitiesByClass(LivingEntity.class,
                     client.player.getBoundingBox().expand(12.0),
                     entity -> targetId.equals(entity.getUuid())).stream().findFirst().orElse(null);
+        } else {
+            target = BloodTargeting.findTarget(client.world, client.player, 8.0, 0.72);
         }
-        if (target == null) target = BloodTargeting.findTarget(client.world, client.player, 8.0, 0.72);
         if (target == null) return;
 
         Vec3d right = look.crossProduct(new Vec3d(0, 1, 0));
