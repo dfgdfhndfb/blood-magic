@@ -94,16 +94,15 @@ public final class BloodMagic implements ModInitializer {
                             }
                         }
                     }
-                    player.refreshPositionAndAngles(centerX + 0.5, floorY, centerZ + 0.5, player.getYaw(), 0.0F);
-                    Vec3d look = player.getRotationVec(1.0F).normalize();
-                    Vec3d spawn = player.getPos().add(look.multiply(2.8));
+                    player.refreshPositionAndAngles(centerX + 0.5, floorY, centerZ + 0.5, 0.0F, 0.0F);
+                    Vec3d spawn = player.getPos().add(0.0, 0.0, 2.0);
                     BloodDoubleEntity bloodDouble = ModEntities.BLOOD_DOUBLE.create(world);
                     if (bloodDouble == null) throw new IllegalStateException("Could not create Blood Double test entity");
                     bloodDouble.refreshPositionAndAngles(spawn.x, floorY, spawn.z, player.getYaw(), 0.0F);
                     bloodDouble.forceRelicReadyForTest();
-                    world.spawnEntity(bloodDouble);
-                    LOGGER.info("Headless test scenario spawned ready Blood Double {} for {}.",
-                            bloodDouble.getUuid(), player.getName().getString());
+                    boolean spawned = world.spawnEntity(bloodDouble);
+                    LOGGER.info("Headless test scenario spawned ready Blood Double {} for {} at {} (spawned={}).",
+                            bloodDouble.getUuid(), player.getName().getString(), bloodDouble.getPos(), spawned);
                 });
             }
         });
