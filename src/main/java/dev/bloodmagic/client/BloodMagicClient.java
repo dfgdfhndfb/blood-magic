@@ -4,6 +4,7 @@ import dev.bloodmagic.BloodMagic;
 import dev.bloodmagic.client.particle.BloodMoteParticle;
 import dev.bloodmagic.client.render.BloodGlobEntityRenderer;
 import dev.bloodmagic.client.render.BloodThrallRenderer;
+import dev.bloodmagic.client.render.BloodVascularTetherRenderer;
 import dev.bloodmagic.client.render.BloodThrallModelLayer;
 import dev.bloodmagic.client.model.BloodThrallModel;
 import dev.bloodmagic.client.model.BloodThrallGeometry;
@@ -57,6 +58,7 @@ public final class BloodMagicClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.BLOOD_THRALL, BloodThrallRenderer::new);
         ParticleFactoryRegistry.getInstance().register(ModParticles.BLOOD_MOTE, BloodMoteParticle.Factory::new);
         BloodConvergenceVisuals.register();
+        BloodVascularTetherRenderer.register();
 
         openGrimoireKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.bloodmagic.open_grimoire", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, "category.bloodmagic"));
