@@ -41,8 +41,10 @@ public final class BloodVascularTetherRenderer {
         Vec3d look = client.player.getRotationVec(tickDelta).normalize();
         LivingEntity target = null;
         java.util.UUID targetId = BloodMagicClient.getBloodGraspTargetId();
-        if (targetId != null && client.world.getEntity(targetId) instanceof LivingEntity tracked) {
-            target = tracked;
+        if (targetId != null) {
+            target = client.world.getEntitiesByClass(LivingEntity.class,
+                    client.player.getBoundingBox().expand(12.0),
+                    entity -> targetId.equals(entity.getUuid())).stream().findFirst().orElse(null);
         }
         if (target == null) target = BloodTargeting.findTarget(client.world, client.player, 8.0, 0.72);
         if (target == null) return;
@@ -269,11 +271,6 @@ public final class BloodVascularTetherRenderer {
                     Math.max(0.004, Math.min(rx, rz) * 0.06), time, angle,
                     195, 13, 36, 248, 6);
         }
-    }
-
-    private static double smoothStep(double start, double end, double value) {
-        double t = Math.max(0.0, Math.min(1.0, (value - start) / (end - start)));
-        return t * t * (3.0 - 2.0 * t);
     }
 
     /** Both transformed arms are rebuilt against the live camera every frame. */
