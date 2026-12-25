@@ -38,10 +38,26 @@ public abstract class HeldItemRendererMixin {
         matrices.scale(1.0F + charge * 0.08F, 1.0F + charge * 0.08F, 1.0F + charge * 0.08F);
     }
 
+    @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
+    private void bloodmagic$startGraspPose(AbstractClientPlayerEntity player, float tickDelta,
+            float pitch, Hand hand, float swingProgress, ItemStack item, float equipProgress,
+            MatrixStack matrices, VertexConsumerProvider vertices, int light, CallbackInfo ci) {
+        if (!item.isEmpty() || !BloodMagicClient.isBloodGrasping()) return;
+        float side = hand == Hand.MAIN_HAND ? 1.0F : -1.0F;
+        float pulse = (float)Math.sin(player.age * 0.24F);
+        matrices.push();
+        // The palm reaches forward and turns inward as if pulling a taut blood thread.
+        matrices.translate(side * 0.045F, -0.045F + pulse * 0.008F, -0.12F);
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * 17.0F));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-24.0F + pulse * 2.5F));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * 13.0F));
+    }
+
     @Inject(method = "renderFirstPersonItem", at = @At("RETURN"))
     private void bloodmagic$finishConvergenceMotion(AbstractClientPlayerEntity player, float tickDelta,
             float pitch, Hand hand, float swingProgress, ItemStack item, float equipProgress,
             MatrixStack matrices, VertexConsumerProvider vertices, int light, CallbackInfo ci) {
         if (item.isEmpty() && BloodMagicClient.isChargingAbility()) matrices.pop();
+        if (item.isEmpty() && BloodMagicClient.isBloodGrasping()) matrices.pop();
     }
 }
