@@ -21,7 +21,40 @@ public final class BloodConvergenceVisuals {
         boolean charging = BloodMagicClient.isChargingAbility();
         if (charging) drawConvergence(client, player);
         else if (wasCharging) releaseBurst(client, player);
+        if (BloodMagicClient.isBloodGrasping()) drawGraspHands(client, player);
         wasCharging = charging;
+    }
+
+    /** Blood visibly climbs over both hands while the player holds the Blood Double. */
+    private static void drawGraspHands(MinecraftClient client, ClientPlayerEntity player) {
+        Vec3d camera = client.gameRenderer.getCamera().getPos();
+        double yaw = Math.toRadians(player.getYaw());
+        Vec3d right = new Vec3d(Math.cos(yaw), 0, Math.sin(yaw));
+        Vec3d forward = new Vec3d(-Math.sin(yaw), 0, Math.cos(yaw));
+        double time = player.age * 0.24;
+        for (int side : new int[]{-1, 1}) {
+            Vec3d palm = camera.add(forward.multiply(0.58)).add(right.multiply(side * 0.32)).add(0, -0.34, 0);
+            for (int strand = 0; strand < 6; strand++) {
+                double phase = time * 1.4 + strand * Math.PI / 3.0;
+                for (int segment = 0; segment < 5; segment++) {
+                    double t = segment / 4.0;
+                    double radius = 0.055 + t * 0.035;
+                    double angle = phase + t * 2.2;
+                    Vec3d point = palm.add(right.multiply(Math.cos(angle) * radius))
+                            .add(0, -0.17 * t + Math.sin(angle) * 0.025, 0)
+                            .add(forward.multiply(Math.sin(angle) * radius * 0.5));
+                    client.world.addParticle(ModParticles.BLOOD_MOTE, point.x, point.y, point.z, 0, 0.012, 0);
+                }
+            }
+            for (int i = 0; i < 9; i++) {
+                double angle = time * 1.8 + i * Math.PI * 2.0 / 9.0;
+                double radius = 0.045 + 0.012 * Math.sin(time * 2.0 + i);
+                client.world.addParticle(ModParticles.BLOOD_MOTE,
+                        palm.x + right.x * Math.cos(angle) * radius,
+                        palm.y + Math.sin(angle) * radius,
+                        palm.z + Math.sin(angle) * radius * 0.5, 0, 0.018, 0);
+            }
+        }
     }
 
     private static void drawConvergence(MinecraftClient client, ClientPlayerEntity player) {
