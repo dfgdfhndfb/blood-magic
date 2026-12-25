@@ -89,6 +89,7 @@ public final class BloodMagicClient implements ClientModInitializer {
             }
             if (graspDown != bloodGrasping) {
                 bloodGrasping = graspDown;
+                BloodMagic.LOGGER.info("Blood grasp key state changed: {}", graspDown);
                 if (ClientPlayNetworking.canSend(BloodGraspPayload.ID)) {
                     ClientPlayNetworking.send(new BloodGraspPayload(graspDown));
                 }
