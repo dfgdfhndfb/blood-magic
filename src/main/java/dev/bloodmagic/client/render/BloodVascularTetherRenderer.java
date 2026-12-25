@@ -140,7 +140,7 @@ public final class BloodVascularTetherRenderer {
             if (firstPerson) {
                 // The roots are placed just beyond each first-person wrist and follow view yaw/pitch.
                 anchor = eye.add(look.multiply(0.34)).add(right.multiply(handSide * 0.34))
-                        .add(viewUp.multiply(-0.43));
+                        .add(viewUp.multiply(-0.56));
                 localSide = right;
                 localUp = viewUp;
                 double wave = Math.sin(time * 0.135 + hand * Math.PI) * 0.24;
@@ -152,7 +152,7 @@ public final class BloodVascularTetherRenderer {
             } else {
                 // In third person the roots remain attached to the player's shoulder/forearm line.
                 anchor = client.player.getPos().add(bodyForward.multiply(0.10))
-                        .add(bodyRight.multiply(handSide * 0.31)).add(0, 1.34, 0);
+                        .add(bodyRight.multiply(handSide * 0.31)).add(0, 1.22, 0);
                 localSide = bodyRight;
                 localUp = worldUp;
                 double wave = Math.sin(time * 0.135 + hand * Math.PI) * 0.26;
