@@ -147,7 +147,7 @@ jobs:
           xdotool type --clearmodifiers "/bloodmagic_test"
           xdotool key Return
           sleep 4
-          grep -q "Headless test scenario spawned villager" run/logs/latest.log
+          grep -q "Headless test scenario spawned unemployed plains villager" run/logs/latest.log
 
           # Chat submission returns focus to the game; hold the actual H key.
           scrot build/headless-test/before-h.png
