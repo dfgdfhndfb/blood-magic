@@ -149,15 +149,14 @@ jobs:
           sleep 4
           grep -q "Headless test scenario spawned villager" run/logs/latest.log
 
-          # Minecraft may recreate its X11 window when the world opens; reacquire it now.
-          WINDOW_ID=$(xdotool search --onlyvisible --name "Minecraft" | tail -n 1)
-          echo "In-world Minecraft X11 window: $WINDOW_ID"
+          # Keep using the original Minecraft window handle; the title changes in-world.
+          echo "In-world window handle: $WINDOW_ID ($(xdotool getwindowname "$WINDOW_ID"))"
           xdotool windowfocus --sync "$WINDOW_ID"
           xdotool mousemove --sync 640 360 click 1
           sleep 0.5
           echo "Focused window before H: $(xdotool getwindowfocus getwindowname)"
           scrot build/headless-test/before-h.png
-          xdotool keydown h
+          xdotool keydown --window "$WINDOW_ID" h
           sleep 2
           if ! grep -q "Blood grasp engaged:" run/logs/latest.log; then
             echo "H was pressed but server did not confirm a villager capture."
@@ -167,7 +166,7 @@ jobs:
           sleep 4
           scrot build/headless-test/blood-grasp-in-world.png
           test -s build/headless-test/blood-grasp-in-world.png
-          xdotool keyup h
+          xdotool keyup --window "$WINDOW_ID" h
           sleep 2
 
           echo "PASS: integrated world loaded, test villager spawned, BloodGraspHandler engaged, and in-world frame captured."
