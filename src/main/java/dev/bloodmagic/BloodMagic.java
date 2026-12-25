@@ -117,6 +117,20 @@ public final class BloodMagic implements ModInitializer {
                     boolean spawned = world.spawnEntity(bloodDouble);
                     LOGGER.info("Headless test scenario spawned ready Blood Double {} for {} at {} (spawned={}).",
                             bloodDouble.getUuid(), player.getName().getString(), bloodDouble.getPos(), spawned);
+
+                    // Also render two player-owned oozes in the client smoke-test frame.
+                    int biomassCount = 0;
+                    for (int side : new int[]{-1, 1}) {
+                        BloodThrallEntity biomass = ModEntities.BLOOD_THRALL.create(world);
+                        if (biomass == null) throw new IllegalStateException("Could not create Blood Biomass test entity");
+                        biomass.refreshPositionAndAngles(centerX + 0.5 + side * 1.45, floorY, centerZ + 3.0,
+                                player.getYaw() + side * 8.0F, 0.0F);
+                        biomass.setOwner(player);
+                        biomass.setTamed(true, true);
+                        biomass.setPersistent();
+                        if (world.spawnEntity(biomass)) biomassCount++;
+                    }
+                    LOGGER.info("Headless test scenario spawned {} blood biomasses.", biomassCount);
                 });
             }
         });

@@ -143,6 +143,11 @@ jobs:
             sleep 1
           done
           test "$READY" -eq 1
+          if ! grep -q "Headless test scenario spawned 2 blood biomasses" run/logs/latest.log; then
+            echo "Test player joined, but the two blood biomass models were not spawned."
+            tail -n 100 run/logs/latest.log
+            exit 1
+          fi
           sleep 2
           scrot build/headless-test/before-h.png
           # Hold the real H key for longer than the 40-tick extraction channel.
