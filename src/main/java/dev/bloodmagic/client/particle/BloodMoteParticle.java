@@ -17,16 +17,16 @@ public final class BloodMoteParticle extends SpriteBillboardParticle {
                               double vx, double vy, double vz) {
         super(world, x, y, z, vx, vy, vz);
         this.sprites = sprites;
-        this.baseScale = 0.055F + random.nextFloat() * 0.045F;
+        this.baseScale = 0.022F + random.nextFloat() * 0.016F;
         this.phase = random.nextFloat() * 6.2831855F;
         this.scale = baseScale;
-        this.maxAge = 18 + random.nextInt(9);
+        this.maxAge = 14 + random.nextInt(7);
         this.velocityX = vx;
         this.velocityY = vy;
         this.velocityZ = vz;
         this.collidesWithWorld = false;
         this.setSprite(sprites);
-        this.setColor(1.0F, 0.48F, 0.52F);
+        this.setColor(1.0F, 0.30F, 0.36F);
         this.setAlpha(1.0F);
     }
 
