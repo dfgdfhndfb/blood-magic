@@ -284,12 +284,14 @@ public final class BloodAssimilationRenderer {
 
     private static void vertex(VertexConsumer out, Matrix4f matrix, Matrix3f normalMatrix, Vec3d p,
                                int red, int green, int blue, int alpha, Vec3d normal) {
+        Vector3f transformedNormal = new Vector3f((float)normal.x, (float)normal.y, (float)normal.z);
+        normalMatrix.transform(transformedNormal).normalize();
         out.vertex(matrix, (float)p.x, (float)p.y, (float)p.z)
                 .color(red, green, blue, alpha)
                 .texture(0.5F, 0.5F)
                 .overlay(activeOverlay)
                 .light(activeLight)
-                .normal(normalMatrix, (float)normal.x, (float)normal.y, (float)normal.z);
+                .normal(transformedNormal.x, transformedNormal.y, transformedNormal.z);
     }
 
     private static double smoothStep(double edge0, double edge1, double value) {
