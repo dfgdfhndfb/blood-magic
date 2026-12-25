@@ -87,10 +87,15 @@ public final class BloodGraspHandler {
             int progress = capture.progress() + 1;
             if (progress >= EXTRACTION_TICKS) {
                 if (target.extractRelic()) {
-                    ItemEntity relic = new ItemEntity(capture.world(), player.getX(), player.getY() + 0.7,
-                            player.getZ(), new net.minecraft.item.ItemStack(ModItems.BLOOD_RELIC));
-                    relic.setPickupDelay(0);
-                    capture.world().spawnEntity(relic);
+                    net.minecraft.item.ItemStack relic = new net.minecraft.item.ItemStack(ModItems.BLOOD_RELIC);
+                    if (!player.getInventory().insertStack(relic)) {
+                        ItemEntity dropped = new ItemEntity(capture.world(), player.getX(), player.getY() + 0.7,
+                                player.getZ(), relic);
+                        dropped.setPickupDelay(0);
+                        capture.world().spawnEntity(dropped);
+                    }
+                    dev.bloodmagic.BloodMagic.LOGGER.info("Blood relic extracted: player={} double={} remainingAlive={}",
+                            player.getName().getString(), target.getUuid(), target.isAlive());
                     capture.world().playSound(null, target.getX(), target.getY(), target.getZ(),
                             ModSounds.BLOOD_RELEASE, SoundCategory.PLAYERS, 1.0F, 0.72F);
                     player.sendMessage(Text.literal("Артефакт извлечён. Двойник пережил извлечение."), true);
