@@ -86,15 +86,16 @@ public final class BloodAssimilationRenderer {
         final int[] pieceIndex = {0};
         root.forEachCuboid(matrices, (pose, path, cuboidIndex, cuboid) -> {
             int seed = pieceIndex[0]++;
-            renderCuboidPiece(pose.getPositionMatrix(), cuboid, path, cuboidIndex,
+            renderCuboidPiece(pose, cuboid, path, cuboidIndex,
                     sourceVertices, light, overlay, seed);
         });
     }
 
-    private static void renderCuboidPiece(Matrix4f sourcePose, ModelPart.Cuboid cuboid,
+    private static void renderCuboidPiece(MatrixStack.Entry sourcePoseEntry, ModelPart.Cuboid cuboid,
                                           String path, int cuboidIndex,
                                           VertexConsumer sourceVertices, int light,
                                           int overlay, int seed) {
+        Matrix4f sourcePose = sourcePoseEntry.getPositionMatrix();
         double width = cuboid.maxX - cuboid.minX;
         double height = cuboid.maxY - cuboid.minY;
         double depth = cuboid.maxZ - cuboid.minZ;
@@ -110,6 +111,11 @@ public final class BloodAssimilationRenderer {
 
         double normalized = Math.max(0.0, Math.min(1.0,
                 (BloodMagicClient.getBloodGraspProgress() - 0.52) / 0.48));
+        // Keep the mob completely vanilla until the liquefaction phase begins.
+        if (normalized <= 0.015) {
+            cuboid.renderCuboid(sourcePoseEntry, sourceVertices, light, overlay, 0xFFFFFFFF);
+            return;
+        }
         double separate = smoothStep(0.0, 0.46, normalized);
         double fly = smoothStep(0.24, 0.98, normalized);
         double phase = Math.floorMod(path.hashCode() * 31 + cuboidIndex * 97 + seed * 53, 10007)
@@ -132,21 +138,8 @@ public final class BloodAssimilationRenderer {
                 (float)(time * 0.20 + phase),
                 (float)(time * 0.14 + phase * 0.73),
                 (float)(time * 0.17 + phase * 1.31));
-        Matrix4f animatedPose = new Matrix4f()
-                .translation((float)destination.x, (float)destination.y, (float)destination.z)
-                .rotate(rotation)
-                .scale((float)shrink)
-                .translate((float)-sourceCenter.x, (float)-sourceCenter.y, (float)-sourceCenter.z)
-                .mul(new Matrix4f(sourcePose));
-
-        MatrixStack pieceMatrices = new MatrixStack();
-        pieceMatrices.multiplyPositionMatrix(animatedPose);
-        pieceMatrices.peek().getNormalMatrix().set(new Matrix3f(animatedPose).invert().transpose());
-
-        // Keep the exact silhouette/UVs of the original body part, but flood it
-        // with a saturated blood-red tint instead of leaving the vanilla skin.
-        cuboid.renderCuboid(pieceMatrices.peek(), sourceVertices, light, overlay, 0xFFFF2638);
-
+        // From this point on the original textured cuboid is suppressed entirely.
+        // Its true baked dimensions and transform drive an organic meat fragment.
         // Queue fleshy surfaces for the world pass. They must not share the
         // mob's textured/cutout vertex buffer or sample its skin UV atlas.
         if (normalized > 0.015) {
@@ -169,9 +162,9 @@ public final class BloodAssimilationRenderer {
                 double goo = smoothStep(0.02, 0.76, normalized);
                 PENDING_PIECES.add(new PendingFleshPiece(
                         destination.add(cameraPosition), side, up, depthAxis,
-                        Math.max(0.035, width * scaleX * (0.34 + goo * 0.10)),
-                        Math.max(0.035, height * scaleY * (0.34 + goo * 0.10)),
-                        Math.max(0.035, depth * scaleZ * (0.34 + goo * 0.10)),
+                        Math.max(0.018, width * scaleX * (0.42 + goo * 0.08) * shrink),
+                        Math.max(0.018, height * scaleY * (0.42 + goo * 0.08) * shrink),
+                        Math.max(0.018, depth * scaleZ * (0.42 + goo * 0.08) * shrink),
                         time + phase, seed, fly));
             }
         }
