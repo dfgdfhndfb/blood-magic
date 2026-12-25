@@ -1,6 +1,7 @@
 package dev.bloodmagic.item;
 
 import dev.bloodmagic.network.BloodTentacleStatePayload;
+import dev.bloodmagic.entity.BloodThrallEntity;
 import dev.bloodmagic.registry.ModParticles;
 import dev.bloodmagic.registry.ModSounds;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -127,7 +128,7 @@ public final class BloodTentacleAbility {
         Vec3d origin = player.getEyePos().add(look.multiply(0.25));
         Box area = player.getBoundingBox().expand(reach, 2.2, reach);
         return world.getOtherEntities(player, area,
-                        entity -> entity instanceof MobEntity mob && mob.isAlive())
+                        entity -> entity instanceof MobEntity mob && mob.isAlive() && !(mob instanceof BloodThrallEntity))
                 .stream()
                 .map(entity -> (LivingEntity) entity)
                 .filter(target -> {
@@ -157,7 +158,8 @@ public final class BloodTentacleAbility {
 
         for (Entity entity : world.getOtherEntities(player, area,
                 candidate -> candidate instanceof LivingEntity living && living.isAlive()
-                        && candidate instanceof MobEntity && !(candidate instanceof PlayerEntity))) {
+                        && candidate instanceof MobEntity && !(candidate instanceof PlayerEntity)
+                        && !(candidate instanceof BloodThrallEntity))) {
             LivingEntity target = (LivingEntity) entity;
             Vec3d delta = target.getBoundingBox().getCenter().subtract(origin);
             double along = delta.dotProduct(look);
