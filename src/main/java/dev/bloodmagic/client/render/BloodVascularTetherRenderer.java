@@ -66,7 +66,7 @@ public final class BloodVascularTetherRenderer {
         double pulse = 0.82 + 0.18 * Math.sin(time * 0.34);
 
         // A dense, irregular blood mass replaces the visual silhouette of the hand.
-        drawBlob(quads, matrix, cameraRelativeSource, right, up, look, 0.18 * pulse, time);
+        drawBlob(quads, matrix, cameraRelativeSource, right, up, look, 0.115 * pulse, time);
 
         Vec3d axis = cameraRelativeRelic.subtract(cameraRelativeSource);
         double distance = axis.length();
@@ -85,7 +85,7 @@ public final class BloodVascularTetherRenderer {
                     .add(up.multiply(Math.sin(angle) * spread));
             Vec3d endOffset = side.multiply(Math.cos(angle * 1.7 + time * 0.025) * 0.075)
                     .add(binormal.multiply(Math.sin(angle * 1.7 + time * 0.025) * 0.075));
-            double radius = strand % 3 == 0 ? 0.037 : strand % 3 == 1 ? 0.025 : 0.016;
+            double radius = strand % 3 == 0 ? 0.019 : strand % 3 == 1 ? 0.013 : 0.008;
             int red = strand % 3 == 0 ? 255 : strand % 3 == 1 ? 190 : 135;
             int green = strand % 3 == 0 ? 35 : 12;
             int blue = strand % 3 == 2 ? 42 : 18;
@@ -104,29 +104,29 @@ public final class BloodVascularTetherRenderer {
             Vec3d fork = root.add(side.multiply(Math.cos(angle + time * 0.02) * 0.09))
                     .add(binormal.multiply(Math.sin(angle + time * 0.02) * 0.09))
                     .add(direction.multiply(0.10));
-            drawVessel(quads, matrix, root, fork, side, binormal, 0.009, time, angle,
-                    220, 24, 35, 225, 7);
+            drawVessel(quads, matrix, root, fork, side, binormal, 0.0045, time, angle,
+                    175, 12, 27, 220, 7);
             drawVessel(quads, matrix, fork, cameraRelativeRelic, side, binormal, 0.0055,
-                    time, angle + 1.4, 155, 10, 24, 210, 7);
+                    time, angle + 1.4, 115, 5, 18, 205, 7);
         }
 
         // The extraction point is not a dangling string endpoint: vessels
         // wrap around a compact, contracting vascular rosette on the chest.
         for (int ring = 0; ring < 3; ring++) {
-            double radius = 0.11 - ring * 0.025 + Math.sin(time * 0.32 + ring) * 0.008;
+            double radius = 0.065 - ring * 0.014 + Math.sin(time * 0.32 + ring) * 0.008;
             Vec3d previous = null;
             for (int i = 0; i <= 28; i++) {
                 double a = i * Math.PI * 2.0 / 28.0 + time * (0.035 + ring * 0.012);
                 Vec3d point = cameraRelativeRelic
                         .add(side.multiply(Math.cos(a) * radius))
                         .add(binormal.multiply(Math.sin(a) * radius));
-                if (previous != null) drawTubeSegment(quads, matrix, previous, point, 0.012,
-                        255, 28 + ring * 8, 38, 245);
+                if (previous != null) drawTubeSegment(quads, matrix, previous, point, 0.006,
+                        205, 12 + ring * 5, 26, 235);
                 previous = point;
             }
         }
         drawBlob(quads, matrix, cameraRelativeRelic, side, binormal, direction,
-                0.075 * (0.85 + 0.15 * Math.sin(time * 0.48)), time + 4.0);
+                0.048 * (0.85 + 0.15 * Math.sin(time * 0.48)), time + 4.0);
     }
 
     private static void drawVessel(VertexConsumer out, Matrix4f matrix, Vec3d start, Vec3d end,
@@ -183,34 +183,56 @@ public final class BloodVascularTetherRenderer {
 
     private static void drawBlob(VertexConsumer out, Matrix4f matrix, Vec3d center,
                                  Vec3d right, Vec3d up, Vec3d forward, double radius, double time) {
-        // Interlocking lobes make the source look like a wet clot, not a clean sphere.
-        for (int lobe = 0; lobe < 5; lobe++) {
-            double angle = lobe * Math.PI * 2.0 / 5.0 + time * 0.025;
-            Vec3d offset = right.multiply(Math.cos(angle) * radius * 0.28)
-                    .add(up.multiply(Math.sin(angle) * radius * 0.22));
-            Vec3d c = center.add(offset);
-            double r = radius * (lobe == 0 ? 1.0 : 0.66);
-            Vec3d previous = null;
-            for (int i = 0; i <= 20; i++) {
-                double a = i * Math.PI * 2.0 / 20.0;
-                Vec3d point = c.add(right.multiply(Math.cos(a) * r))
-                        .add(up.multiply(Math.sin(a) * r * 0.78))
-                        .add(forward.multiply(Math.sin(a * 2.0 + time * 0.1) * r * 0.24));
-                if (previous != null) drawTubeSegment(out, matrix, previous, point, r * 0.36,
-                        175 + (lobe % 2) * 55, 8, 22, 248);
-                previous = point;
+        // Smooth fleshy lobes overlap into one dark, wet clot that covers the palm.
+        drawEllipsoid(out, matrix, center, right, up, forward, radius, radius * 0.78, radius * 0.72,
+                112, 5, 20, 250, time);
+        for (int lobe = 0; lobe < 4; lobe++) {
+            double a = lobe * Math.PI * 2.0 / 4.0 + time * 0.025;
+            Vec3d offset = right.multiply(Math.cos(a) * radius * 0.48)
+                    .add(up.multiply(Math.sin(a) * radius * 0.38))
+                    .add(forward.multiply(Math.sin(a * 2.0) * radius * 0.12));
+            drawEllipsoid(out, matrix, center.add(offset), right, up, forward,
+                    radius * 0.48, radius * 0.40, radius * 0.42,
+                    145, 7, 24, 248, time + lobe);
+        }
+        // Raised branching arteries on the surface give the mass an anatomical structure.
+        for (int vein = 0; vein < 5; vein++) {
+            double a = vein * Math.PI * 2.0 / 5.0 + time * 0.055;
+            Vec3d start = center.add(right.multiply(Math.cos(a) * radius * 0.28))
+                    .add(up.multiply(Math.sin(a) * radius * 0.28));
+            Vec3d end = start.add(right.multiply(Math.cos(a + 0.9) * radius * 0.72))
+                    .add(up.multiply(Math.sin(a + 0.9) * radius * 0.72))
+                    .add(forward.multiply(radius * 0.28));
+            drawVessel(out, matrix, start, end, right, up, radius * 0.055, time, a,
+                    205, 18, 32, 250, 8);
+        }
+    }
+
+    private static void drawEllipsoid(VertexConsumer out, Matrix4f matrix, Vec3d center,
+                                      Vec3d right, Vec3d up, Vec3d forward,
+                                      double rx, double ry, double rz,
+                                      int red, int green, int blue, int alpha, double phase) {
+        final int latitude = 9;
+        final int longitude = 14;
+        Vec3d[][] rings = new Vec3d[latitude + 1][longitude];
+        for (int lat = 0; lat <= latitude; lat++) {
+            double phi = -Math.PI / 2.0 + Math.PI * lat / latitude;
+            double wobble = 1.0 + 0.035 * Math.sin(phase * 0.4 + lat * 1.7);
+            for (int lon = 0; lon < longitude; lon++) {
+                double theta = Math.PI * 2.0 * lon / longitude;
+                double x = Math.cos(phi) * Math.cos(theta) * rx * wobble;
+                double y = Math.sin(phi) * ry * wobble;
+                double z = Math.cos(phi) * Math.sin(theta) * rz * wobble;
+                rings[lat][lon] = center.add(right.multiply(x)).add(up.multiply(y)).add(forward.multiply(z));
             }
         }
-        // Three short raised arteries on the surface of the palm clot.
-        for (int vein = 0; vein < 3; vein++) {
-            double a = vein * Math.PI * 2.0 / 3.0 + time * 0.06;
-            Vec3d start = center.add(right.multiply(Math.cos(a) * radius * 0.3))
-                    .add(up.multiply(Math.sin(a) * radius * 0.3));
-            Vec3d end = start.add(right.multiply(Math.cos(a + 0.8) * radius * 0.75))
-                    .add(up.multiply(Math.sin(a + 0.8) * radius * 0.75))
-                    .add(forward.multiply(radius * 0.25));
-            drawVessel(out, matrix, start, end, right, up, radius * 0.11, time, a,
-                    245, 25, 36, 250, 8);
+        for (int lat = 0; lat < latitude; lat++) {
+            for (int lon = 0; lon < longitude; lon++) {
+                int next = (lon + 1) % longitude;
+                quad(out, matrix, rings[lat][lon], rings[lat][next],
+                        rings[lat + 1][next], rings[lat + 1][lon],
+                        red, green, blue, alpha);
+            }
         }
     }
 
