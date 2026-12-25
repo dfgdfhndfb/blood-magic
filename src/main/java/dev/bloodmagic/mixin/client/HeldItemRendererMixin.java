@@ -83,7 +83,7 @@ public abstract class HeldItemRendererMixin {
     private void bloodmagic$hideTransformedHand(AbstractClientPlayerEntity player, float tickDelta,
             float pitch, Hand hand, float swingProgress, ItemStack item, float equipProgress,
             MatrixStack matrices, VertexConsumerProvider vertices, int light, CallbackInfo ci) {
-        if (item.isEmpty() && BloodMagicClient.isTentacleFormActive()) ci.cancel();
+        if (BloodMagicClient.isTentacleFormActive()) ci.cancel();
     }
 
     @Inject(method = "renderFirstPersonItem", at = @At("RETURN"))
