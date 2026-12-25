@@ -142,9 +142,12 @@ public final class BloodMagic implements ModInitializer {
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
                 BloodGraspHandler.onDisconnect(handler.player));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
-            if (damageSource.getAttacker() instanceof ServerPlayerEntity player
-                    && !(entity instanceof net.minecraft.entity.player.PlayerEntity)) {
+            if (entity instanceof net.minecraft.entity.player.PlayerEntity) return;
+            if (damageSource.getAttacker() instanceof ServerPlayerEntity player) {
                 BloodMutationManager.absorb(player, entity, damageSource);
+            } else if (damageSource.getAttacker() instanceof BloodThrallEntity biomass
+                    && biomass.getOwner() instanceof ServerPlayerEntity owner) {
+                BloodMutationManager.absorb(owner, entity, damageSource);
             }
         });
         LOGGER.info("Blood Magic initialized with persistent player ability selection.");
