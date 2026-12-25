@@ -103,13 +103,16 @@ jobs:
           xdotool mousemove 640 568 click 1
           sleep 5
           scrot build/headless-test/main-menu.png
-          python build/headless-test/click_text.py "Singleplayer"
+          # Minecraft menu buttons are centered at stable coordinates in the 1280x720 virtual display.
+          xdotool mousemove 640 356 click 1
           sleep 5
           scrot build/headless-test/world-list.png
-          python build/headless-test/click_text.py "Create New World"
+          # Create New World in the bottom action row of the Select World screen.
+          xdotool mousemove 640 550 click 1
           sleep 5
           scrot build/headless-test/world-settings.png
-          python build/headless-test/click_text.py "Create New World"
+          # Confirm world creation from the bottom-center button.
+          xdotool mousemove 640 550 click 1
 
           READY=0
           for i in $(seq 1 180); do
