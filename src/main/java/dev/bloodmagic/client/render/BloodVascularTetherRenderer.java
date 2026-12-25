@@ -177,7 +177,7 @@ public final class BloodVascularTetherRenderer {
             for (int strand = 0; strand < 3; strand++) {
                 drawTentacleCoil(quads, matrix, path.centers(), path.radii(), path.side(), path.up(),
                         time + hand * 3.0, phase + strand * 2.094,
-                        1.65 + strand * 0.32, strand == 0 ? 0.007 : 0.004,
+                        1.65 + strand * 0.32, strand == 0 ? 0.0055 : 0.0032,
                         strand == 0 ? 205 : 118, strand == 0 ? 9 : 5,
                         strand == 0 ? 29 : 18, 245);
             }
@@ -194,7 +194,7 @@ public final class BloodVascularTetherRenderer {
                 Vec3d fork = root.add(radial.multiply(0.048 + (branch % 2) * 0.018))
                         .add(path.up().multiply(0.018 * Math.sin(angle)));
                 drawVessel(quads, matrix, root, fork, path.side(), path.up(),
-                        0.0042, time, angle, 156, 7, 24, 232, 6);
+                        0.0033, time, angle, 156, 7, 24, 232, 6);
             }
         }
     }
@@ -219,82 +219,54 @@ public final class BloodVascularTetherRenderer {
         lateral = lateral.normalize();
         Vec3d vertical = forward.crossProduct(lateral).normalize();
 
-        // The reference has a broad, tapered, sharply faceted Minecraft-style
-        // appendage, not a smooth hose. Keep its silhouette angular and chunky.
-        final int steps = 21;
-        final int sides = 8;
+        // A lean, organic segmented limb: subtle facets keep the Minecraft identity
+        // without the oversized gauntlet silhouette. Vessel coils follow this live path.
+        final int steps = 30;
+        final int sides = 10;
         Vec3d[][] rings = new Vec3d[steps + 1][sides];
         Vec3d[] centers = new Vec3d[steps + 1];
         double[] radii = new double[steps + 1];
         for (int i = 0; i <= steps; i++) {
             double t = (double)i / steps;
             double envelope = Math.sin(Math.PI * t);
-            double bend = Math.sin(t * 5.8 - time * 0.075 + phase) * 0.30 * envelope
-                    + Math.sin(t * 9.0 + time * 0.045 + phase * 1.7) * 0.12 * envelope;
-            double lift = Math.cos(t * 4.4 + time * 0.06 + phase) * 0.18 * envelope
-                    + Math.sin(t * 12.0 - time * 0.07 + phase * 1.3) * 0.07 * envelope;
+            double bend = Math.sin(t * 5.8 - time * 0.075 + phase) * 0.22 * envelope
+                    + Math.sin(t * 9.0 + time * 0.045 + phase * 1.7) * 0.075 * envelope;
+            double lift = Math.cos(t * 4.4 + time * 0.06 + phase) * 0.13 * envelope
+                    + Math.sin(t * 12.0 - time * 0.07 + phase * 1.3) * 0.045 * envelope;
             Vec3d center = start.lerp(end, t)
-                    .add(lateral.multiply(bend + 0.10 * (1.0 - t)))
-                    .add(vertical.multiply(lift - 0.025));
+                    .add(lateral.multiply(bend + 0.065 * (1.0 - t)))
+                    .add(vertical.multiply(lift - 0.018));
             centers[i] = center;
-            double radius = (0.082 * Math.pow(1.0 - t, 0.76) + 0.009)
+            double radius = (0.061 * Math.pow(1.0 - t, 0.70) + 0.0065)
                     * (1.0 + 0.045 * Math.sin(time * 0.22 - t * 11.0));
             radii[i] = radius;
             for (int j = 0; j < sides; j++) {
-                double angle = j * Math.PI * 2.0 / sides + 0.10 * Math.sin(t * 7.0);
-                // Slightly irregular hexagonal cross-section creates large planar facets.
-                double facet = 1.0 + 0.10 * Math.cos(j * Math.PI + t * 8.0);
+                double angle = j * Math.PI * 2.0 / sides + 0.04 * Math.sin(t * 7.0);
+                // Softly irregular cross-section: enough planar breaks for a block-built model.
+                double facet = 1.0 + 0.055 * Math.cos(j * Math.PI + t * 8.0);
                 rings[i][j] = center.add(lateral.multiply(Math.cos(angle) * radius * facet))
                         .add(vertical.multiply(Math.sin(angle) * radius * facet));
             }
         }
 
-        // Large, readable color planes: deep wine red, dried-blood red and
-        // cool iron gray. Broad alternating panels mimic the reference texture.
+        // Alternating near-black and burgundy panels read as short segmented plates,
+        // but they are part of the narrow mesh rather than raised armor chunks.
         for (int i = 0; i < steps; i++) {
             double t = (double)i / steps;
             for (int j = 0; j < sides; j++) {
                 int n = (j + 1) % sides;
                 double wave = 0.5 + 0.5 * Math.sin(time * 0.17 - t * 10.0 + j * 1.25);
-                int r, g, bl;
-                int panel = (j + (int)(t * 5.0)) % 8;
+                int red, green, blue;
+                int panel = (j + (int)(t * 7.0)) % 8;
                 if (panel == 0 || panel == 4) {
-                    r = (int)(23 + wave * 18); g = (int)(5 + wave * 7); bl = (int)(15 + wave * 12);
+                    red = (int)(10 + wave * 10); green = (int)(3 + wave * 3); blue = (int)(8 + wave * 7);
                 } else if (panel == 1 || panel == 5) {
-                    r = (int)(92 + wave * 38); g = (int)(5 + wave * 8); bl = (int)(25 + wave * 16);
+                    red = (int)(76 + wave * 42); green = (int)(4 + wave * 7); blue = (int)(20 + wave * 15);
                 } else {
-                    r = (int)(54 + wave * 40); g = (int)(3 + wave * 7); bl = (int)(19 + wave * 13);
+                    red = (int)(35 + wave * 34); green = (int)(3 + wave * 5); blue = (int)(13 + wave * 10);
                 }
                 quad(out, matrix, rings[i][j], rings[i][n], rings[i + 1][n], rings[i + 1][j],
-                        r, g, bl, 255);
-            }
-        }
-
-        // Raised, broad armor plates sit on top of the faceted body.
-        for (int segment = 1; segment < 9; segment++) {
-            int index = Math.min(steps - 1, segment * 2);
-            double t = (double)index / steps;
-            for (int j = 0; j < sides; j++) {
-                int n = (j + 1) % sides;
-                Vec3d outward = lateral.multiply(Math.cos(j * Math.PI * 2.0 / sides))
-                        .add(vertical.multiply(Math.sin(j * Math.PI * 2.0 / sides)));
-                Vec3d lift = outward.multiply(0.009 * (1.0 - t * 0.35));
-                quad(out, matrix, rings[index][j].add(lift), rings[index][n].add(lift),
-                        rings[index + 1][n].add(lift), rings[index + 1][j].add(lift),
-                        103, 8, 29, 245);
-            }
-            // Short, blocky side ridges rather than needle-like spikes.
-            if (segment < 8) {
-                for (int flank : new int[]{-1, 1}) {
-                    Vec3d radial = lateral.multiply(flank * 0.82).add(vertical.multiply(0.28));
-                    Vec3d root = centers[index].add(radial.multiply(radii[index] * 0.72));
-                    Vec3d tip = root.add(radial.multiply(0.045 * (1.0 - t * 0.45)))
-                            .subtract(forward.multiply(0.035));
-                    Vec3d wideA = root.add(vertical.multiply(0.018));
-                    Vec3d wideB = root.subtract(vertical.multiply(0.018));
-                    quad(out, matrix, wideA, tip, wideB, root.subtract(forward.multiply(0.018)),
-                            48, 3, 14, 255);
-                }
+                        red, green, blue, 255);
             }
         }
 
@@ -306,7 +278,7 @@ public final class BloodVascularTetherRenderer {
             Vec3d glint = centers[index].add(lateral.multiply(radii[index] * 0.78))
                     .add(vertical.multiply(radii[index] * 0.24));
             drawBlob(out, matrix, glint, lateral, vertical, forward,
-                    0.008, time + i);
+                    0.0055, time + i);
         }
         return new TentaclePath(centers, radii, lateral, vertical);
     }
