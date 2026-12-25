@@ -28,6 +28,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
@@ -81,6 +82,9 @@ public final class BloodMagicClient implements ClientModInitializer {
                 }
             }
             boolean graspDown = client.player != null && client.currentScreen == null && bloodGraspKey.isPressed();
+            if (graspDown && !bloodGrasping && client.player != null) {
+                client.player.swingHand(Hand.MAIN_HAND);
+            }
             if (graspDown != bloodGrasping) {
                 bloodGrasping = graspDown;
                 if (ClientPlayNetworking.canSend(BloodGraspPayload.ID)) {
