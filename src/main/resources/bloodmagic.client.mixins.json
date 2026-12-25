@@ -4,7 +4,8 @@
   "package": "dev.bloodmagic.mixin.client",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "HeldItemRendererMixin",\n    "PlayerEntityRendererMixin"
+    "HeldItemRendererMixin",
+    "PlayerEntityRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
