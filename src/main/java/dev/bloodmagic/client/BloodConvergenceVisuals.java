@@ -21,10 +21,7 @@ public final class BloodConvergenceVisuals {
         boolean charging = BloodMagicClient.isChargingAbility();
         if (charging) drawConvergence(client, player);
         else if (wasCharging) releaseBurst(client, player);
-        if (BloodMagicClient.isBloodGrasping()) {
-            drawGraspHands(client, player);
-            drawTendrilHuggingParticles(client, player);
-        }
+        if (BloodMagicClient.isBloodGrasping()) drawTendrilHuggingParticles(client, player);
         wasCharging = charging;
     }
 
