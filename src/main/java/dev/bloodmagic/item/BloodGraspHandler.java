@@ -2,55 +2,155 @@ package dev.bloodmagic.item;
 
 import dev.bloodmagic.registry.ModParticles;
 import dev.bloodmagic.registry.ModSounds;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.math.Vec3d;
 
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.UUID;
+
 /**
- * A stylized, non-anatomical blood-magic grab. The villager is suspended in
- * a crimson aura; no body parts or anatomical damage are simulated.
+ * Server-authoritative sustained blood grasp. A captured villager is suspended
+ * in front of its captor by a visible crimson tether and is released safely
+ * when the key is released or the capture becomes invalid.
  */
 public final class BloodGraspHandler {
+    private static final double RANGE = 6.0;
+    private static final double AIM_DOT = 0.82;
+    private static final double HOLD_DISTANCE = 1.45;
+    private static final Map<UUID, Capture> CAPTURES = new HashMap<>();
+
+    private record Capture(UUID targetId, ServerWorld world) {}
+
     private BloodGraspHandler() {}
 
     public static void grasp(ServerPlayerEntity player) {
-        if (player.isSpectator() || player.isCreative()) return;
+        if (player.isSpectator() || player.isCreative() || !player.isAlive()) return;
+        Capture existing = CAPTURES.get(player.getUuid());
+        if (existing != null) return;
+
         ServerWorld world = player.getServerWorld();
+        Vec3d eye = player.getEyePos();
         Vec3d look = player.getRotationVec(1.0F).normalize();
         VillagerEntity target = world.getEntitiesByClass(VillagerEntity.class,
-                player.getBoundingBox().expand(6.0),
-                villager -> villager.isAlive() && !villager.isRemoved()
-                        && villager.getBoundingBox().getCenter().subtract(player.getEyePos()).length() <= 6.0
-                        && villager.getBoundingBox().getCenter().subtract(player.getEyePos()).normalize().dotProduct(look) > 0.82)
+                        player.getBoundingBox().expand(RANGE),
+                        villager -> villager.isAlive() && !villager.isRemoved()
+                                && !isCaptured(villager.getUuid())
+                                && villager.getBoundingBox().getCenter().subtract(eye).length() <= RANGE
+                                && villager.getBoundingBox().getCenter().subtract(eye).normalize().dotProduct(look) > AIM_DOT)
                 .stream()
-                .min((a, b) -> Double.compare(
-                        a.squaredDistanceTo(player), b.squaredDistanceTo(player)))
+                .min((a, b) -> Double.compare(a.squaredDistanceTo(player), b.squaredDistanceTo(player)))
                 .orElse(null);
-        if (target == null) return;
 
-        target.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 50, 1, false, true, true));
-        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 8, false, false, true));
-        target.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 60, 0, false, false, true));
-        target.setVelocity(0.0, 0.16, 0.0);
-        target.velocityModified = true;
-
-        for (int i = 0; i < 28; i++) {
-            double angle = i * Math.PI * 2.0 / 28.0;
-            double x = target.getX() + Math.cos(angle) * 0.65;
-            double z = target.getZ() + Math.sin(angle) * 0.65;
-            world.spawnParticles(ModParticles.BLOOD_MOTE, x, target.getY() + 0.8, z,
-                    2, 0.04, 0.08, 0.04, 0.025);
+        if (target == null) {
+            player.sendMessage(net.minecraft.text.Text.literal("Перед тобой нет цели для кровавого захвата."), true);
+            return;
         }
+
+        CAPTURES.put(player.getUuid(), new Capture(target.getUuid(), world));
+        target.setNoGravity(true);
+        target.getNavigation().stop();
+        target.setVelocity(Vec3d.ZERO);
+        target.velocityModified = true;
         world.playSound(null, target.getX(), target.getY(), target.getZ(),
-                ModSounds.BLOOD_RELEASE, SoundCategory.PLAYERS, 1.0F, 0.48F);
-        player.sendMessage(net.minecraft.text.Text.literal("Кровавые путы схватили цель."), true);
+                ModSounds.BLOOD_RELEASE, SoundCategory.PLAYERS, 0.9F, 0.52F);
+        player.sendMessage(net.minecraft.text.Text.literal("Кровавые путы сомкнулись. Отпусти H, чтобы освободить жителя."), true);
+        holdTarget(player, target, world, true);
     }
 
     public static void release(ServerPlayerEntity player) {
+        Capture capture = CAPTURES.remove(player.getUuid());
+        if (capture == null) return;
+        VillagerEntity target = findTarget(capture);
+        if (target != null) {
+            target.setNoGravity(false);
+            target.setVelocity(Vec3d.ZERO);
+            target.velocityModified = true;
+            capture.world().playSound(null, target.getX(), target.getY(), target.getZ(),
+                    ModSounds.BLOOD_RELEASE, SoundCategory.PLAYERS, 0.65F, 0.82F);
+        }
         player.sendMessage(net.minecraft.text.Text.literal("Кровавый захват отпущен."), true);
+    }
+
+    /** Called once per server tick to keep every captured target suspended. */
+    public static void tick(MinecraftServer server) {
+        Iterator<Map.Entry<UUID, Capture>> iterator = CAPTURES.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<UUID, Capture> entry = iterator.next();
+            ServerPlayerEntity player = server.getPlayerManager().getPlayer(entry.getKey());
+            Capture capture = entry.getValue();
+            VillagerEntity target = findTarget(capture);
+            if (player == null || !player.isAlive() || player.isRemoved()
+                    || player.isSpectator() || player.isCreative()
+                    || player.getServerWorld() != capture.world()
+                    || target == null || !target.isAlive()) {
+                if (target != null) {
+                    target.setNoGravity(false);
+                    target.setVelocity(Vec3d.ZERO);
+                    target.velocityModified = true;
+                }
+                iterator.remove();
+                continue;
+            }
+            holdTarget(player, target, capture.world(), false);
+        }
+    }
+
+    /** Release any target owned by a player who disconnects. */
+    public static void onDisconnect(ServerPlayerEntity player) {
+        release(player);
+    }
+
+    private static void holdTarget(ServerPlayerEntity player, VillagerEntity target,
+                                   ServerWorld world, boolean burst) {
+        Vec3d look = player.getRotationVec(1.0F).normalize();
+        Vec3d anchor = player.getEyePos().add(look.multiply(HOLD_DISTANCE))
+                .add(0.0, -0.38, 0.0);
+        target.getNavigation().stop();
+        target.setNoGravity(true);
+        target.setVelocity(Vec3d.ZERO);
+        target.setPosition(anchor.x - target.getWidth() * 0.5, anchor.y, anchor.z - target.getWidth() * 0.5);
+        target.setYaw(player.getYaw());
+        target.setBodyYaw(player.getYaw());
+        target.setHeadYaw(player.getYaw());
+        target.velocityModified = true;
+
+        // A segmented stream of motes forms the tether between the caster and target.
+        Vec3d hand = player.getEyePos().add(look.multiply(0.42)).add(0.0, -0.28, 0.0);
+        Vec3d delta = anchor.add(0.0, 0.45, 0.0).subtract(hand);
+        int segments = burst ? 12 : 5;
+        for (int i = 0; i <= segments; i++) {
+            Vec3d point = hand.add(delta.multiply((double) i / segments));
+            world.spawnParticles(ModParticles.BLOOD_MOTE,
+                    point.x, point.y, point.z, 1, 0.025, 0.025, 0.025, 0.004);
+        }
+        if (burst) {
+            for (int i = 0; i < 24; i++) {
+                double angle = i * Math.PI * 2.0 / 24.0;
+                world.spawnParticles(ModParticles.BLOOD_MOTE,
+                        target.getX() + Math.cos(angle) * 0.48,
+                        target.getY() + 0.9,
+                        target.getZ() + Math.sin(angle) * 0.48,
+                        1, 0.025, 0.08, 0.025, 0.012);
+            }
+        } else if (target.age % 4 == 0) {
+            world.spawnParticles(ModParticles.BLOOD_MOTE,
+                    target.getX(), target.getY() + 0.95, target.getZ(),
+                    2, 0.18, 0.35, 0.18, 0.012);
+        }
+    }
+
+    private static boolean isCaptured(UUID targetId) {
+        return CAPTURES.values().stream().anyMatch(capture -> capture.targetId().equals(targetId));
+    }
+
+    private static VillagerEntity findTarget(Capture capture) {
+        if (capture.world().getEntity(capture.targetId()) instanceof VillagerEntity villager) return villager;
+        return null;
     }
 }
