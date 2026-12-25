@@ -91,7 +91,9 @@ public final class BloodAbilityCaster {
             world.spawnEntity(glob);
         }
         world.spawnParticles(ModParticles.BLOOD_MOTE, origin.x, origin.y, origin.z,
-                44, 0.24, 0.20, 0.24, 0.12);
+                14, 0.11, 0.09, 0.11, 0.045);
+        world.spawnParticles(ModParticles.BLOOD_VAPOR, origin.x, origin.y, origin.z,
+                5, 0.07, 0.06, 0.07, 0.008);
     }
 
     private static void castWave(PlayerEntity player, ServerWorld world, float charge) {
@@ -108,12 +110,12 @@ public final class BloodAbilityCaster {
             double t = step / 24.0;
             Vec3d center = origin.add(look.multiply(reach * t));
             double radius = halfWidth * t + 0.06;
-            for (int strand = 0; strand < 12; strand++) {
+            if (step % 2 == 0) for (int strand = 0; strand < 5; strand++) {
                 double angle = strand * Math.PI * 2.0 / 12.0 + player.age * 0.18;
                 Vec3d point = center.add(side.multiply(Math.cos(angle) * radius))
                         .add(up.multiply(Math.sin(angle) * radius));
                 world.spawnParticles(ModParticles.BLOOD_MOTE, point.x, point.y, point.z,
-                        2, 0.025, 0.025, 0.025, 0.008);
+                        1, 0.012, 0.012, 0.012, 0.003);
             }
             world.spawnParticles(ModParticles.BLOOD_MOTE, center.x, center.y, center.z,
                     3, 0.10, 0.10, 0.10, 0.012);
@@ -133,6 +135,6 @@ public final class BloodAbilityCaster {
                     50, 0, false, true, true));
         }
         world.spawnParticles(ModParticles.BLOOD_MOTE, origin.x, origin.y, origin.z,
-                42, 0.24, 0.20, 0.24, 0.06);
+                18, 0.14, 0.12, 0.14, 0.035);
     }
 }
