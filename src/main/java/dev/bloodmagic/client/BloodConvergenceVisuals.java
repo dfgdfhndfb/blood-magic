@@ -57,7 +57,7 @@ public final class BloodConvergenceVisuals {
         }
     }
 
-    /** Motes cling to the tendril skin and travel toward the extraction point. */
+    /** Blood comets orbit the vascular tendril in a tightening helix and dive into the host. */
     private static void drawTendrilHuggingParticles(MinecraftClient client, ClientPlayerEntity player) {
         Vec3d eye = player.getCameraPosVec(1.0F);
         Vec3d look = player.getRotationVec(1.0F).normalize();
@@ -70,6 +70,7 @@ public final class BloodConvergenceVisuals {
                 .min((a, b) -> Double.compare(a.squaredDistanceTo(player), b.squaredDistanceTo(player)))
                 .orElse(null);
         if (target == null) return;
+
         Vec3d right = look.crossProduct(new Vec3d(0, 1, 0));
         if (right.lengthSquared() < 0.001) right = new Vec3d(1, 0, 0);
         right = right.normalize();
@@ -82,27 +83,65 @@ public final class BloodConvergenceVisuals {
         if (side.lengthSquared() < 0.001) side = direction.crossProduct(new Vec3d(1, 0, 0));
         side = side.normalize();
         Vec3d up = direction.crossProduct(side).normalize();
-        double time = player.age * 0.22;
-        for (int i = 0; i < 5; i++) {
-            double t = ((player.age * 0.075 + i * 0.19) % 0.88) + 0.06;
-            double angle = time * 1.6 + i * 2.399;
-            double radius = 0.025 + 0.018 * Math.sin(t * Math.PI);
+
+        double time = player.age;
+        double phase = time * 0.22;
+        // Three bright comet heads travel down the tether. Their tails are laid
+        // along the same helical orbit, so they read as falling stars wrapping
+        // around one continuous blood vessel rather than a loose particle cloud.
+        for (int comet = 0; comet < 3; comet++) {
+            double t = ((time * 0.052 + comet * 0.31) % 0.90) + 0.045;
+            double angle = phase * 1.7 - t * Math.PI * 8.0 + comet * 2.094;
+            double radius = 0.082 + 0.018 * Math.sin(t * Math.PI);
+            Vec3d radial = side.multiply(Math.cos(angle)).add(up.multiply(Math.sin(angle)));
+            Vec3d tangent = side.multiply(-Math.sin(angle)).add(up.multiply(Math.cos(angle)));
+            Vec3d head = source.lerp(destination, t).add(radial.multiply(radius));
+            Vec3d velocity = direction.multiply(0.052)
+                    .add(tangent.multiply(0.018))
+                    .add(radial.multiply(0.004));
+            client.world.addParticle(ModParticles.BLOOD_MOTE, head.x, head.y, head.z,
+                    velocity.x, velocity.y, velocity.z);
+
+            // Four fading sparks form a tapered crimson tail behind each head.
+            for (int tail = 1; tail <= 4; tail++) {
+                double tailT = Math.max(0.025, t - tail * 0.012);
+                double tailAngle = angle + tail * 0.19;
+                double tailRadius = radius * (1.0 - tail * 0.045);
+                Vec3d tailRadial = side.multiply(Math.cos(tailAngle)).add(up.multiply(Math.sin(tailAngle)));
+                Vec3d mote = source.lerp(destination, tailT).add(tailRadial.multiply(tailRadius));
+                Vec3d drift = direction.multiply(0.025 - tail * 0.003)
+                        .add(tangent.multiply(0.006));
+                client.world.addParticle(ModParticles.BLOOD_MOTE, mote.x, mote.y, mote.z,
+                        drift.x, drift.y, drift.z);
+            }
+        }
+
+        // A second, dimmer helical filament traces the complete spiral and
+        // visually binds the comets to the surface of the tendril.
+        for (int strand = 0; strand < 2; strand++) {
+            double t = ((time * 0.018 + strand * 0.47) % 0.94) + 0.03;
+            double angle = phase * 1.35 - t * Math.PI * 10.0 + strand * Math.PI;
+            double radius = 0.105 + 0.012 * Math.sin(t * Math.PI * 2.0);
             Vec3d point = source.lerp(destination, t)
                     .add(side.multiply(Math.cos(angle) * radius))
                     .add(up.multiply(Math.sin(angle) * radius));
-            Vec3d velocity = direction.multiply(0.018 + (i % 3) * 0.006)
-                    .add(side.multiply(-Math.sin(angle) * 0.004))
-                    .add(up.multiply(Math.cos(angle) * 0.004));
+            Vec3d tangent = side.multiply(-Math.sin(angle)).add(up.multiply(Math.cos(angle)));
+            Vec3d velocity = direction.multiply(0.012).add(tangent.multiply(0.009));
             client.world.addParticle(ModParticles.BLOOD_MOTE, point.x, point.y, point.z,
                     velocity.x, velocity.y, velocity.z);
         }
-        for (int i = 0; i < 3; i++) {
-            double angle = time * 2.0 + i * Math.PI * 2.0 / 3.0;
-            Vec3d point = destination.add(side.multiply(Math.cos(angle) * 0.055))
-                    .add(up.multiply(Math.sin(angle) * 0.055));
+
+        // At the point of attachment the spiral contracts into a small vortex.
+        for (int i = 0; i < 4; i++) {
+            double angle = phase * 2.4 + i * Math.PI * 0.5;
+            double radius = 0.045 + 0.018 * Math.sin(time * 0.18 + i);
+            Vec3d point = destination.add(side.multiply(Math.cos(angle) * radius))
+                    .add(up.multiply(Math.sin(angle) * radius));
+            Vec3d velocity = side.multiply(-Math.sin(angle) * 0.018)
+                    .add(up.multiply(Math.cos(angle) * 0.018))
+                    .subtract(direction.multiply(0.012));
             client.world.addParticle(ModParticles.BLOOD_MOTE, point.x, point.y, point.z,
-                    -side.x * Math.sin(angle) * 0.012, -0.006,
-                    -side.z * Math.sin(angle) * 0.012);
+                    velocity.x, velocity.y, velocity.z);
         }
     }
 
