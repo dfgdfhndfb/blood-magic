@@ -73,7 +73,7 @@ public final class BloodVascularTetherRenderer {
         drawEssenceTether(quads, matrix, cameraRelativeSource, cameraRelativeTarget,
                 cameraRelativeBase, target.getWidth(), target.getHeight(),
                 right, up, look, time, progress);
-        if (progress >= 0.52F) {
+        if (progress >= 0.52F && !BloodMagicClient.isBloodGraspRelicTarget()) {
             Vec3d chest = client.player.getPos().add(look.multiply(0.36))
                     .add(0.0, client.player.getHeight() * 0.66, 0.0).subtract(camera);
             drawAssimilatingBody(quads, matrix, cameraRelativeBase, chest,
