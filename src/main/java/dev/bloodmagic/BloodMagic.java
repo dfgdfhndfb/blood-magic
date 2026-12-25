@@ -12,14 +12,15 @@ import dev.bloodmagic.registry.ModItems;
 import dev.bloodmagic.registry.ModParticles;
 import dev.bloodmagic.registry.ModSounds;
 import dev.bloodmagic.entity.BloodThrallEntity;
+import dev.bloodmagic.entity.BloodDoubleEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.passive.VillagerEntity;
-import net.minecraft.village.VillagerProfession;
-import net.minecraft.village.VillagerType;
+
+
+
+
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.Vec3d;
 
@@ -94,15 +95,13 @@ public final class BloodMagic implements ModInitializer {
                     ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
                     Vec3d look = player.getRotationVec(1.0F).normalize();
                     Vec3d spawn = player.getPos().add(look.multiply(2.8));
-                    VillagerEntity villager = EntityType.VILLAGER.create(player.getServerWorld());
-                    if (villager == null) return 0;
-                    villager.setVillagerData(villager.getVillagerData()
-                            .withType(VillagerType.PLAINS)
-                            .withProfession(VillagerProfession.NONE));
-                    villager.refreshPositionAndAngles(spawn.x, spawn.y, spawn.z, player.getYaw(), 0.0F);
-                    player.getServerWorld().spawnEntity(villager);
-                    LOGGER.info("Headless test scenario spawned unemployed plains villager {} for {}. Press H to grasp.",
-                            villager.getUuid(), player.getName().getString());
+                    BloodDoubleEntity doubleEntity = ModEntities.BLOOD_DOUBLE.create(player.getServerWorld());
+                    if (doubleEntity == null) return 0;
+                    doubleEntity.refreshPositionAndAngles(spawn.x, spawn.y, spawn.z, player.getYaw(), 0.0F);
+                    doubleEntity.forceRelicReadyForTest();
+                    player.getServerWorld().spawnEntity(doubleEntity);
+                    LOGGER.info("Headless test scenario spawned ready Blood Double {} for {}. Hold H to extract its relic.",
+                            doubleEntity.getUuid(), player.getName().getString());
                     return 1;
                 })));
         LOGGER.info("Blood Magic headless test command enabled.");
