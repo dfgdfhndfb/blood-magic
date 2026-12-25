@@ -66,7 +66,7 @@ public final class BloodVascularTetherRenderer {
         double pulse = 0.82 + 0.18 * Math.sin(time * 0.34);
 
         // A dense, irregular blood mass replaces the visual silhouette of the hand.
-        drawBlob(quads, matrix, cameraRelativeSource, right, up, look, 0.115 * pulse, time);
+        drawBlob(quads, matrix, cameraRelativeSource, right, up, look, 0.135 * pulse, time);
 
         Vec3d axis = cameraRelativeRelic.subtract(cameraRelativeSource);
         double distance = axis.length();
@@ -85,7 +85,7 @@ public final class BloodVascularTetherRenderer {
                     .add(up.multiply(Math.sin(angle) * spread));
             Vec3d endOffset = side.multiply(Math.cos(angle * 1.7 + time * 0.025) * 0.12)
                     .add(binormal.multiply(Math.sin(angle * 1.7 + time * 0.025) * 0.12));
-            double radius = strand % 3 == 0 ? 0.014 : strand % 3 == 1 ? 0.009 : 0.0055;
+            double radius = strand % 3 == 0 ? 0.023 : strand % 3 == 1 ? 0.015 : 0.0075;
             int red = strand % 3 == 0 ? 168 : strand % 3 == 1 ? 135 : 105;
             int green = strand % 3 == 0 ? 8 : 5;
             int blue = strand % 3 == 2 ? 24 : 14;
