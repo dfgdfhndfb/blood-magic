@@ -33,7 +33,7 @@ public final class BloodGlobEntity extends ThrownItemEntity {
         age++;
         if (getWorld().isClient && !isRemoved()) {
             double pulse = 0.12 + (Math.sin(age * 0.58) + 1.0) * 0.055;
-            for (int i = 0; i < 5; i++) {
+            if (age % 2 == 0) for (int i = 0; i < 2; i++) {
                 double angle = age * 0.48 + i * Math.PI * 2.0 / 5.0;
                 getWorld().addParticle(ModParticles.BLOOD_MOTE,
                         getX() + Math.cos(angle) * pulse,
@@ -60,7 +60,7 @@ public final class BloodGlobEntity extends ThrownItemEntity {
             }
             if (getWorld() instanceof ServerWorld server) {
                 server.spawnParticles(ModParticles.BLOOD_MOTE, getX(), getY(), getZ(),
-                        22, 0.16, 0.16, 0.16, 0.10);
+                        9, 0.085, 0.075, 0.085, 0.045);
             }
             discard();
         }
