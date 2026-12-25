@@ -17,6 +17,9 @@ import dev.bloodmagic.item.BloodAbilityState;
 import dev.bloodmagic.network.SelectBloodAbilityPayload;
 import dev.bloodmagic.network.CastBloodAbilityPayload;
 import dev.bloodmagic.network.BloodGraspPayload;
+import dev.bloodmagic.network.BloodTentacleLashPayload;
+import dev.bloodmagic.network.BloodTentacleStatePayload;
+import dev.bloodmagic.client.particle.BloodVaporParticle;
 import dev.bloodmagic.registry.ModEntities;
 import dev.bloodmagic.registry.ModParticles;
 import dev.bloodmagic.registry.ModSounds;
@@ -39,7 +42,11 @@ public final class BloodMagicClient implements ClientModInitializer {
     private static KeyBinding abilityWheelKey;
     private static KeyBinding castAbilityKey;
     private static KeyBinding bloodGraspKey;
+    private static KeyBinding tentacleLashKey;
     private static boolean bloodGrasping;
+    private static volatile boolean tentacleFormActive;
+    private static int tentacleLashTicks;
+    private static int summonImpactTicks;
     private static boolean chargingAbility;
     private static int abilityChargeTicks;
     private static volatile int selectedAbility = BloodAbilityState.MODE_GLOBS;
@@ -59,6 +66,7 @@ public final class BloodMagicClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.BLOOD_THRALL, BloodThrallRenderer::new);
         EntityRendererRegistry.register(ModEntities.BLOOD_DOUBLE, VillagerEntityRenderer::new);
         ParticleFactoryRegistry.getInstance().register(ModParticles.BLOOD_MOTE, BloodMoteParticle.Factory::new);
+        ParticleFactoryRegistry.getInstance().register(ModParticles.BLOOD_VAPOR, BloodVaporParticle.Factory::new);
         BloodConvergenceVisuals.register();
         BloodVascularTetherRenderer.register();
 
@@ -70,12 +78,18 @@ public final class BloodMagicClient implements ClientModInitializer {
                 "key.bloodmagic.cast_ability", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.bloodmagic"));
         bloodGraspKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.bloodmagic.blood_grasp", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H, "category.bloodmagic"));
+        tentacleLashKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.bloodmagic.tentacle_lash", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, "category.bloodmagic"));
 
         ClientPlayNetworking.registerGlobalReceiver(SelectBloodAbilityPayload.ID, (payload, context) ->
                 context.client().execute(() -> setSelectedAbility(payload.mode())));
+        ClientPlayNetworking.registerGlobalReceiver(BloodTentacleStatePayload.ID, (payload, context) ->
+                context.client().execute(() -> tentacleFormActive = payload.active()));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             BloodMagicRuntime.getInstance().tickClient(1.0);
+            if (tentacleLashTicks > 0) tentacleLashTicks--;
+            if (summonImpactTicks > 0) summonImpactTicks--;
             while (openGrimoireKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new BloodMagicScreen());
                 else if (client.currentScreen instanceof BloodMagicScreen) client.setScreen(null);
@@ -83,6 +97,14 @@ public final class BloodMagicClient implements ClientModInitializer {
             while (abilityWheelKey.wasPressed()) {
                 if (client.player != null && client.currentScreen == null && !chargingAbility) {
                     client.setScreen(new AbilityWheelScreen());
+                }
+            }
+            while (tentacleLashKey.wasPressed()) {
+                if (client.player != null && client.currentScreen == null && tentacleFormActive
+                        && ClientPlayNetworking.canSend(BloodTentacleLashPayload.ID)) {
+                    tentacleLashTicks = 9;
+                    client.player.swingHand(Hand.MAIN_HAND);
+                    ClientPlayNetworking.send(new BloodTentacleLashPayload(18));
                 }
             }
             boolean graspDown = client.player != null && client.currentScreen == null && bloodGraspKey.isPressed();
@@ -108,6 +130,7 @@ public final class BloodMagicClient implements ClientModInitializer {
                 chargingAbility = false;
                 if (client.player != null && abilityChargeTicks > 0
                         && ClientPlayNetworking.canSend(CastBloodAbilityPayload.ID)) {
+                    if (selectedAbility == BloodAbilityState.MODE_THRALL) summonImpactTicks = 11;
                     ClientPlayNetworking.send(new CastBloodAbilityPayload(abilityChargeTicks));
                 }
             }
@@ -118,10 +141,15 @@ public final class BloodMagicClient implements ClientModInitializer {
     public static int getSelectedAbility() { return selectedAbility; }
     public static boolean isChargingAbility() { return chargingAbility; }
     public static boolean isBloodGrasping() { return bloodGrasping; }
+    public static boolean isTentacleFormActive() { return tentacleFormActive; }
+    public static int getTentacleLashTicks() { return tentacleLashTicks; }
+    public static boolean isSummonImpactAnimation() { return summonImpactTicks > 0; }
+    public static float getSummonImpactProgress() { return 1.0F - Math.min(11, summonImpactTicks) / 11.0F; }
     public static int getAbilityChargeTicks() { return abilityChargeTicks; }
 
     public static void setSelectedAbility(int mode) {
-        selectedAbility = mode == BloodAbilityState.MODE_THRALL ? BloodAbilityState.MODE_THRALL
+        selectedAbility = mode == BloodAbilityState.MODE_TENTACLES ? BloodAbilityState.MODE_TENTACLES
+                : mode == BloodAbilityState.MODE_THRALL ? BloodAbilityState.MODE_THRALL
                 : mode == BloodAbilityState.MODE_WAVE ? BloodAbilityState.MODE_WAVE : BloodAbilityState.MODE_GLOBS;
     }
 

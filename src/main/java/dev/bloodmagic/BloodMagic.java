@@ -4,9 +4,13 @@ import dev.bloodmagic.engine.core.BloodMagicRuntime;
 import dev.bloodmagic.item.BloodAbilityState;
 import dev.bloodmagic.item.BloodAbilityCaster;
 import dev.bloodmagic.item.BloodGraspHandler;
+import dev.bloodmagic.item.BloodMutationManager;
+import dev.bloodmagic.item.BloodTentacleAbility;
 import dev.bloodmagic.network.CastBloodAbilityPayload;
 import dev.bloodmagic.network.BloodGraspPayload;
 import dev.bloodmagic.network.SelectBloodAbilityPayload;
+import dev.bloodmagic.network.BloodTentacleLashPayload;
+import dev.bloodmagic.network.BloodTentacleStatePayload;
 import dev.bloodmagic.registry.ModEntities;
 import dev.bloodmagic.registry.ModItems;
 import dev.bloodmagic.registry.ModParticles;
@@ -22,6 +26,7 @@ import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.block.Blocks;
@@ -53,6 +58,8 @@ public final class BloodMagic implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(SelectBloodAbilityPayload.ID, SelectBloodAbilityPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(CastBloodAbilityPayload.ID, CastBloodAbilityPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(BloodGraspPayload.ID, BloodGraspPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(BloodTentacleStatePayload.ID, BloodTentacleStatePayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(BloodTentacleLashPayload.ID, BloodTentacleLashPayload.CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(SelectBloodAbilityPayload.ID, (payload, context) ->
                 context.server().execute(() -> {
@@ -68,6 +75,10 @@ public final class BloodMagic implements ModInitializer {
                     else BloodGraspHandler.release(context.player());
                 }));
 
+        ServerPlayNetworking.registerGlobalReceiver(BloodTentacleLashPayload.ID, (payload, context) ->
+                context.server().execute(() ->
+                        BloodTentacleAbility.lash(context.player(), Math.max(0, Math.min(36, payload.chargeTicks())))));
+
         ServerPlayNetworking.registerGlobalReceiver(CastBloodAbilityPayload.ID, (payload, context) ->
                 context.server().execute(() -> {
                     int charge = Math.max(0, Math.min(36, payload.chargeTicks()));
@@ -77,6 +88,7 @@ public final class BloodMagic implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             int mode = BloodAbilityState.getMode(handler.player);
             ServerPlayNetworking.send(handler.player, new SelectBloodAbilityPayload(mode));
+            BloodTentacleAbility.sync(handler.player);
             // The CI scenario is spawned automatically; no cheats or client-side command are needed.
             if (Boolean.getBoolean("bloodmagic.testMode")) {
                 server.execute(() -> {
@@ -114,6 +126,12 @@ public final class BloodMagic implements ModInitializer {
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
                 BloodGraspHandler.onDisconnect(handler.player));
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
+            if (damageSource.getAttacker() instanceof ServerPlayerEntity player
+                    && !(entity instanceof net.minecraft.entity.player.PlayerEntity)) {
+                BloodMutationManager.absorb(player, entity, damageSource);
+            }
+        });
         LOGGER.info("Blood Magic initialized with persistent player ability selection.");
     }
 }

@@ -5,6 +5,7 @@ import dev.bloodmagic.entity.BloodThrallEntity;
 import dev.bloodmagic.registry.ModEntities;
 import dev.bloodmagic.registry.ModParticles;
 import dev.bloodmagic.registry.ModSounds;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -27,7 +28,9 @@ public final class BloodAbilityCaster {
         int charged = Math.max(0, Math.min(36, chargedTicks));
         float charge = charged / 36.0F;
         int mode = BloodAbilityState.getMode(player);
-        if (mode == BloodAbilityState.MODE_THRALL) {
+        if (mode == BloodAbilityState.MODE_TENTACLES) {
+            if (player instanceof ServerPlayerEntity serverPlayer) BloodTentacleAbility.toggle(serverPlayer);
+        } else if (mode == BloodAbilityState.MODE_THRALL) {
             summonThralls(player, (ServerWorld) world, charged);
         } else if (mode == BloodAbilityState.MODE_WAVE) {
             castWave(player, (ServerWorld) world, charge);
@@ -36,7 +39,9 @@ public final class BloodAbilityCaster {
         }
         world.playSound(null, player.getX(), player.getY(), player.getZ(),
                 ModSounds.ABILITY_CAST, SoundCategory.PLAYERS, 1.0F,
-                mode == BloodAbilityState.MODE_THRALL ? 0.58F : mode == BloodAbilityState.MODE_WAVE ? 0.68F : 0.92F);
+                mode == BloodAbilityState.MODE_TENTACLES ? 0.52F
+                        : mode == BloodAbilityState.MODE_THRALL ? 0.58F
+                        : mode == BloodAbilityState.MODE_WAVE ? 0.68F : 0.92F);
     }
 
     private static void summonThralls(PlayerEntity player, ServerWorld world, int charged) {
