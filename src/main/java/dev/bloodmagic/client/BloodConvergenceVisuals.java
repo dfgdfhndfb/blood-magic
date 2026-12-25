@@ -21,7 +21,10 @@ public final class BloodConvergenceVisuals {
         boolean charging = BloodMagicClient.isChargingAbility();
         if (charging) drawConvergence(client, player);
         else if (wasCharging) releaseBurst(client, player);
-        if (BloodMagicClient.isBloodGrasping()) drawGraspHands(client, player);
+        if (BloodMagicClient.isBloodGrasping()) {
+            drawGraspHands(client, player);
+            drawTendrilHuggingParticles(client, player);
+        }
         wasCharging = charging;
     }
 
@@ -54,6 +57,55 @@ public final class BloodConvergenceVisuals {
                         palm.y + Math.sin(angle) * radius,
                         palm.z + Math.sin(angle) * radius * 0.5, 0, 0.018, 0);
             }
+        }
+    }
+
+    /** Motes cling to the tendril skin and travel toward the extraction point. */
+    private static void drawTendrilHuggingParticles(MinecraftClient client, ClientPlayerEntity player) {
+        Vec3d eye = player.getCameraPosVec(1.0F);
+        Vec3d look = player.getRotationVec(1.0F).normalize();
+        var target = client.world.getEntitiesByClass(dev.bloodmagic.entity.BloodDoubleEntity.class,
+                        player.getBoundingBox().expand(8.0),
+                        entity -> entity.isAlive()
+                                && entity.getBoundingBox().getCenter().subtract(eye).length() < 8.0
+                                && entity.getBoundingBox().getCenter().subtract(eye).normalize().dotProduct(look) > 0.58)
+                .stream()
+                .min((a, b) -> Double.compare(a.squaredDistanceTo(player), b.squaredDistanceTo(player)))
+                .orElse(null);
+        if (target == null) return;
+        Vec3d right = look.crossProduct(new Vec3d(0, 1, 0));
+        if (right.lengthSquared() < 0.001) right = new Vec3d(1, 0, 0);
+        right = right.normalize();
+        Vec3d source = eye.add(look.multiply(0.53)).add(right.multiply(0.27)).add(0, -0.34, 0);
+        Vec3d destination = target.getPos().add(0, target.getHeight() * 0.57, 0);
+        Vec3d axis = destination.subtract(source);
+        if (axis.lengthSquared() < 0.01) return;
+        Vec3d direction = axis.normalize();
+        Vec3d side = direction.crossProduct(new Vec3d(0, 1, 0));
+        if (side.lengthSquared() < 0.001) side = direction.crossProduct(new Vec3d(1, 0, 0));
+        side = side.normalize();
+        Vec3d up = direction.crossProduct(side).normalize();
+        double time = player.age * 0.22;
+        for (int i = 0; i < 5; i++) {
+            double t = ((player.age * 0.075 + i * 0.19) % 0.88) + 0.06;
+            double angle = time * 1.6 + i * 2.399;
+            double radius = 0.025 + 0.018 * Math.sin(t * Math.PI);
+            Vec3d point = source.lerp(destination, t)
+                    .add(side.multiply(Math.cos(angle) * radius))
+                    .add(up.multiply(Math.sin(angle) * radius));
+            Vec3d velocity = direction.multiply(0.018 + (i % 3) * 0.006)
+                    .add(side.multiply(-Math.sin(angle) * 0.004))
+                    .add(up.multiply(Math.cos(angle) * 0.004));
+            client.world.addParticle(ModParticles.BLOOD_MOTE, point.x, point.y, point.z,
+                    velocity.x, velocity.y, velocity.z);
+        }
+        for (int i = 0; i < 3; i++) {
+            double angle = time * 2.0 + i * Math.PI * 2.0 / 3.0;
+            Vec3d point = destination.add(side.multiply(Math.cos(angle) * 0.055))
+                    .add(up.multiply(Math.sin(angle) * 0.055));
+            client.world.addParticle(ModParticles.BLOOD_MOTE, point.x, point.y, point.z,
+                    -side.x * Math.sin(angle) * 0.012, -0.006,
+                    -side.z * Math.sin(angle) * 0.012);
         }
     }
 
