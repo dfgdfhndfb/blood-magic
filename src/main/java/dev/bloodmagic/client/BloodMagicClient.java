@@ -112,6 +112,7 @@ public final class BloodMagicClient implements ClientModInitializer {
 
     public static int getSelectedAbility() { return selectedAbility; }
     public static boolean isChargingAbility() { return chargingAbility; }
+    public static boolean isBloodGrasping() { return bloodGrasping; }
     public static int getAbilityChargeTicks() { return abilityChargeTicks; }
 
     public static void setSelectedAbility(int mode) {
