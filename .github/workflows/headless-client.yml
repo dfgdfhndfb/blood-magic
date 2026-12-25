@@ -27,57 +27,56 @@ jobs:
       - name: Install virtual display and software renderer
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb mesa-utils imagemagick
+          sudo apt-get install -y xvfb mesa-utils imagemagick libflite1 libopenal1
 
       - name: Launch Minecraft client with software rendering
         shell: bash
         run: |
-          set -uo pipefail
+          set -euo pipefail
           mkdir -p build/headless-test
-          export LIBGL_ALWAYS_SOFTWARE=1
-          export MESA_LOADER_DRIVER_OVERRIDE=llvmpipe
-          export GALLIUM_DRIVER=llvmpipe
 
           xvfb-run -a -s "-screen 0 1280x720x24" bash -c '
+            set -euo pipefail
             export LIBGL_ALWAYS_SOFTWARE=1
             export MESA_LOADER_DRIVER_OVERRIDE=llvmpipe
             export GALLIUM_DRIVER=llvmpipe
-            gradle runClient --no-daemon
-          ' > build/headless-test/client-console.log 2>&1 &
-          CLIENT_PID=$!
+            export ALSOFT_DRIVERS=null
 
-          cleanup() {
-            kill "$CLIENT_PID" 2>/dev/null || true
-            wait "$CLIENT_PID" 2>/dev/null || true
-          }
-          trap cleanup EXIT
+            gradle runClient --no-daemon > build/headless-test/client-console.log 2>&1 &
+            CLIENT_PID=$!
+            cleanup() {
+              kill "$CLIENT_PID" 2>/dev/null || true
+              wait "$CLIENT_PID" 2>/dev/null || true
+            }
+            trap cleanup EXIT
 
-          LOG="run/logs/latest.log"
-          READY=0
-          for i in $(seq 1 240); do
-            if grep -q "Blood Magic initialized with persistent player ability selection" "$LOG" 2>/dev/null; then
-              READY=1
-              break
+            LOG="run/logs/latest.log"
+            READY=0
+            for i in $(seq 1 240); do
+              if grep -q "Blood Magic initialized with persistent player ability selection" "$LOG" 2>/dev/null; then
+                READY=1
+                break
+              fi
+              if ! kill -0 "$CLIENT_PID" 2>/dev/null; then
+                echo "Minecraft client exited before mod initialization."
+                break
+              fi
+              sleep 2
+            done
+
+            if [ "$READY" -ne 1 ]; then
+              echo "Client did not reach Blood Magic initialization."
+              tail -n 160 build/headless-test/client-console.log || true
+              tail -n 160 "$LOG" 2>/dev/null || true
+              exit 1
             fi
-            if ! kill -0 "$CLIENT_PID" 2>/dev/null; then
-              echo "Minecraft client exited before mod initialization."
-              break
-            fi
-            sleep 2
-          done
 
-          if [ "$READY" -ne 1 ]; then
-            echo "Client did not reach Blood Magic initialization."
-            tail -n 160 build/headless-test/client-console.log || true
-            tail -n 160 "$LOG" 2>/dev/null || true
-            exit 1
-          fi
-
-          echo "Blood Magic initialized in the launched Minecraft client."
-          sleep 8
-          import -window root build/headless-test/client-title-screen.png
-          test -s build/headless-test/client-title-screen.png
-          echo "Captured software-rendered client screenshot."
+            echo "Blood Magic initialized in the launched Minecraft client."
+            sleep 8
+            import -window root build/headless-test/client-title-screen.png
+            test -s build/headless-test/client-title-screen.png
+            echo "Captured software-rendered client screenshot."
+          '
 
       - name: Upload client logs and screenshot
         if: always()
