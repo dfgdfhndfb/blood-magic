@@ -23,7 +23,6 @@ public final class BloodDoubleEntity extends VillagerEntity {
         super.tick();
         if (!getWorld().isClient && !relicReady && getWorld().getTime() >= nextRelicTick) {
             relicReady = true;
-            markDirty();
         }
     }
 
@@ -34,7 +33,6 @@ public final class BloodDoubleEntity extends VillagerEntity {
 
     public void forceRelicReadyForTest() {
         relicReady = true;
-        markDirty();
     }
 
     public boolean extractRelic() {
