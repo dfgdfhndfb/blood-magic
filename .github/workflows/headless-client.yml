@@ -149,13 +149,8 @@ jobs:
           sleep 4
           grep -q "Headless test scenario spawned villager" run/logs/latest.log
 
-          # Click the game viewport to grab mouse focus, then send H to the focused window.
-          xdotool mousemove --sync 640 360 click 1
-          sleep 0.5
-          FOCUSED_WINDOW=$(xdotool getwindowfocus)
-          echo "Focused Minecraft window: $FOCUSED_WINDOW ($(xdotool getwindowname "$FOCUSED_WINDOW"))"
-          scrot build/headless-test/before-h.png
-          xdotool keydown --window "$FOCUSED_WINDOW" h
+          # Chat submission returns focus to the game; hold the actual H key.
+          xdotool keydown h
           sleep 2
           if ! grep -q "Blood grasp engaged:" run/logs/latest.log; then
             echo "H was pressed but server did not confirm a villager capture."
@@ -165,7 +160,7 @@ jobs:
           sleep 4
           scrot build/headless-test/blood-grasp-in-world.png
           test -s build/headless-test/blood-grasp-in-world.png
-          xdotool keyup --window "$FOCUSED_WINDOW" h
+          xdotool keyup h
           sleep 2
 
           echo "PASS: integrated world loaded, test villager spawned, BloodGraspHandler engaged, and in-world frame captured."
