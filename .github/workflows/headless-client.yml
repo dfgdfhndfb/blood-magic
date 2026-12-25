@@ -147,23 +147,23 @@ jobs:
           xdotool type --clearmodifiers "/bloodmagic_test"
           xdotool key Return
           sleep 4
-          grep -q "Headless test scenario spawned unemployed plains villager" run/logs/latest.log
+          grep -q "Headless test scenario spawned ready Blood Double" run/logs/latest.log
 
           # Chat submission returns focus to the game; hold the actual H key.
           scrot build/headless-test/before-h.png
           xdotool keydown h
-          sleep 6
+          sleep 4
           scrot build/headless-test/blood-grasp-in-world.png
           test -s build/headless-test/blood-grasp-in-world.png
           xdotool keyup h
           sleep 2
-          if ! grep -q "Blood grasp engaged:" run/logs/latest.log; then
+          if ! grep -q "Blood relic extracted:" run/logs/latest.log; then
             echo "H was sent, but the server did not confirm capture. Diagnostic log:"
             tail -n 100 run/logs/latest.log
             exit 1
           fi
 
-          echo "PASS: integrated world loaded, test villager spawned, BloodGraspHandler engaged, and in-world frame captured."
+          echo "PASS: integrated world loaded, Blood Double spawned, H extracted its relic, and an in-world frame was captured."
           BASH
 
           xvfb-run -a -s "-screen 0 1280x720x24" bash build/headless-test/run-client-test.sh
