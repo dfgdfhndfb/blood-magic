@@ -21,7 +21,7 @@ public final class BloodThrallRenderer extends MobEntityRenderer<BloodThrallEnti
 
     private BloodThrallRenderer(EntityRendererFactory.Context context,
                                 BloodModelDefinition definition, BloodTextureMaterial material) {
-        super(context, new BloodThrallModel(context.getPart(BloodThrallModelLayer.LAYER)), 0.34F);
+        super(context, new BloodThrallModel(context.getPart(BloodThrallModelLayer.LAYER)), 0.50F);
         if (definition == null) throw new IllegalStateException("Blood biomass model was not registered");
         this.material = material;
         this.addFeature(new BloodThrallGlowFeature(this, material));

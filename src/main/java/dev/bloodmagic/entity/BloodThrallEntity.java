@@ -35,11 +35,11 @@ public final class BloodThrallEntity extends TameableEntity {
 
     public static DefaultAttributeContainer.Builder createBloodAttributes() {
         return PathAwareEntity.createMobAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 38.0)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.31)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 7.0)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 28.0)
-                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.35);
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 72.0)
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.34)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 6.0)
+                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 32.0)
+                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.68);
     }
 
     @Override
@@ -83,10 +83,10 @@ public final class BloodThrallEntity extends TameableEntity {
     @Override public boolean canAttackWithOwner(LivingEntity target, LivingEntity owner) {
         return target != owner && super.canAttackWithOwner(target, owner);
     }
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_WARDEN_HEARTBEAT; }
+    @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_SLIME_SQUISH; }
     @Override protected SoundEvent getHurtSound(net.minecraft.entity.damage.DamageSource source) {
-        return SoundEvents.ENTITY_HUSK_HURT;
+        return SoundEvents.ENTITY_SLIME_HURT;
     }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.ENTITY_RAVAGER_DEATH; }
+    @Override protected SoundEvent getDeathSound() { return SoundEvents.ENTITY_SLIME_DEATH; }
     @Override protected float getSoundVolume() { return 0.35F; }
 }
