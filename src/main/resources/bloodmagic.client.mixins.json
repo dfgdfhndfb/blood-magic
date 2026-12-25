@@ -6,7 +6,8 @@
   "client": [
     "HeldItemRendererMixin",
     "PlayerEntityRendererMixin",
-    "LivingEntityRendererMixin"
+    "LivingEntityRendererMixin",
+    "ModelPartAssimilationMixin"
   ],
   "injectors": {
     "defaultRequire": 1

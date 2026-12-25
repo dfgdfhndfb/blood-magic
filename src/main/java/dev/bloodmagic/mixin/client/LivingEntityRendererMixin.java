@@ -1,6 +1,7 @@
 package dev.bloodmagic.mixin.client;
 
 import dev.bloodmagic.client.BloodMagicClient;
+import dev.bloodmagic.client.render.BloodAssimilationRenderer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.util.math.MatrixStack;
@@ -11,16 +12,23 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * During the final assimilation phase the vanilla mob model is replaced by
- * the custom red flesh fragments rendered by BloodVascularTetherRenderer.
+ * Opens a scoped capture while the selected mob is rendered. Individual
+ * ModelParts are replaced in-place by BloodAssimilationRenderer, so the
+ * target can never disappear before its replacement geometry is submitted.
  */
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin {
-    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
-    private void bloodmagic$replaceVictimWithFlesh(LivingEntity entity, float yaw, float tickDelta,
+    @Inject(method = "render", at = @At("HEAD"))
+    private void bloodmagic$beginAssimilation(LivingEntity entity, float yaw, float tickDelta,
             MatrixStack matrices, VertexConsumerProvider vertices, int light, CallbackInfo ci) {
         if (BloodMagicClient.isBloodGraspTarget(entity)) {
-            ci.cancel();
+            BloodAssimilationRenderer.begin(entity, tickDelta, vertices, light);
         }
+    }
+
+    @Inject(method = "render", at = @At("RETURN"))
+    private void bloodmagic$endAssimilation(LivingEntity entity, float yaw, float tickDelta,
+            MatrixStack matrices, VertexConsumerProvider vertices, int light, CallbackInfo ci) {
+        BloodAssimilationRenderer.end(entity);
     }
 }

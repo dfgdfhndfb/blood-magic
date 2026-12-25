@@ -157,8 +157,8 @@ jobs:
           test -s build/headless-test/blood-grasp-in-world.png
           # Capture the final red-body-fragment phase just before full assimilation completes.
           sleep 1.45
-          scrot build/headless-test/blood-body-fragments-flying-into-player.png
-          test -s build/headless-test/blood-body-fragments-flying-into-player.png
+          scrot build/headless-test/blood-relic-extraction-visual.png
+          test -s build/headless-test/blood-relic-extraction-visual.png
           sleep 0.55
           xdotool keyup h
           sleep 2
@@ -175,9 +175,15 @@ jobs:
           # spawns an iron golem directly in the player's crosshair for a generic essence siphon.
           sleep 1
           xdotool keydown h
-          sleep 3.4
-          scrot build/headless-test/iron-golem-essence-siphon.png
-          test -s build/headless-test/iron-golem-essence-siphon.png
+          # Capture the real per-model-part liquefaction while the ordinary mob is still alive.
+          sleep 2.05
+          scrot build/headless-test/iron-golem-body-parts-separating.png
+          test -s build/headless-test/iron-golem-body-parts-separating.png
+          sleep 0.55
+          scrot build/headless-test/blood-body-parts-flying-into-player.png
+          test -s build/headless-test/blood-body-parts-flying-into-player.png
+          # Finish the 60-tick assimilation only after both animation frames were captured.
+          sleep 0.65
           xdotool keyup h
           sleep 2
           if ! grep -q "Blood body assimilated:.*entity=minecraft:iron_golem.*removed=true memory=true" run/logs/latest.log; then

@@ -74,12 +74,6 @@ public final class BloodVascularTetherRenderer {
         drawEssenceTether(quads, matrix, cameraRelativeSource, cameraRelativeTarget,
                 cameraRelativeBase, target.getWidth(), target.getHeight(),
                 right, up, look, time, progress);
-        if (progress >= 0.52F && !BloodMagicClient.isBloodGraspRelicTarget()) {
-            Vec3d chest = client.player.getPos().add(look.multiply(0.36))
-                    .add(0.0, client.player.getHeight() * 0.66, 0.0).subtract(camera);
-            drawAssimilatingBody(quads, matrix, cameraRelativeBase, chest,
-                    target.getWidth(), target.getHeight(), right, up, look, time, progress);
-        }
     }
 
 
@@ -123,7 +117,7 @@ public final class BloodVascularTetherRenderer {
                     .add(viewSide.multiply(Math.cos(angle) * 0.065))
                     .add(viewUp.multiply(Math.sin(angle) * 0.055));
             TentaclePath path = drawLivingTentacle(out, matrix, spreadStart, bitePoint,
-                    viewSide, viewUp, time + strand * 1.4, angle + 0.8);
+                    viewSide, viewUp, time + strand * 1.4, angle + 0.8, 1.70);
             drawBlob(out, matrix, bitePoint, bodySide, bodyUp, bodyDepth,
                     0.11 + pulse * 0.025, time + strand * 2.0);
             drawTentacleCoil(out, matrix, path.centers(), path.radii(), path.side(), path.up(),
@@ -446,6 +440,12 @@ public final class BloodVascularTetherRenderer {
     private static TentaclePath drawLivingTentacle(VertexConsumer out, Matrix4f matrix,
                                            Vec3d start, Vec3d end, Vec3d side, Vec3d up,
                                            double time, double phase) {
+        return drawLivingTentacle(out, matrix, start, end, side, up, time, phase, 1.0);
+    }
+
+    private static TentaclePath drawLivingTentacle(VertexConsumer out, Matrix4f matrix,
+                                           Vec3d start, Vec3d end, Vec3d side, Vec3d up,
+                                           double time, double phase, double thicknessScale) {
         Vec3d axis = end.subtract(start);
         if (axis.lengthSquared() < 0.0001) {
             Vec3d fallback = up.lengthSquared() > 0.0001 ? up.normalize() : new Vec3d(0, 1, 0);
@@ -477,7 +477,8 @@ public final class BloodVascularTetherRenderer {
 
             double shoulderBulge = 0.075 * Math.exp(-Math.pow((t - 0.13) / 0.18, 2.0));
             double pulse = 1.0 + 0.085 * Math.sin(time * 0.30 - t * 13.0 + phase);
-            double radius = (0.145 * Math.pow(1.0 - t, 0.66) + 0.070 + shoulderBulge) * pulse;
+            double radius = (0.145 * Math.pow(1.0 - t, 0.66) + 0.070 + shoulderBulge)
+                    * pulse * thicknessScale;
             radii[i] = radius;
 
             for (int j = 0; j < sides; j++) {
@@ -510,7 +511,7 @@ public final class BloodVascularTetherRenderer {
         // not separate cables strapped to an arm.
         for (int fiber = 0; fiber < 5; fiber++) {
             drawMeatFiber(out, matrix, centers, radii, lateral, vertical,
-                    time + fiber * 1.7, phase + fiber * (Math.PI * 2.0 / 5.0));
+                    time + fiber * 1.7, phase + fiber * (Math.PI * 2.0 / 5.0), thicknessScale);
         }
 
         // Irregular fatty knots break the clean tube silhouette and make the mass lumpy.
@@ -532,7 +533,8 @@ public final class BloodVascularTetherRenderer {
     /** One thick strand of muscle, braided into the central fleshy trunk. */
     private static void drawMeatFiber(VertexConsumer out, Matrix4f matrix,
                                       Vec3d[] centers, double[] bodyRadii,
-                                      Vec3d side, Vec3d up, double time, double phase) {
+                                      Vec3d side, Vec3d up, double time, double phase,
+                                      double thicknessScale) {
         Vec3d[][] rings = new Vec3d[centers.length][8];
         Vec3d previousCenter = null;
         for (int i = 0; i < centers.length; i++) {
@@ -543,7 +545,8 @@ public final class BloodVascularTetherRenderer {
             Vec3d center = centers[i].add(radial.multiply(bodyRadii[i] * 0.72 * envelope));
             double radius = (0.041 + 0.015 * Math.sin(phase * 2.0 + t * 13.0))
                     * (0.40 + 0.60 * envelope)
-                    * (1.0 + 0.09 * Math.sin(time * 0.33 - t * 18.0 + phase));
+                    * (1.0 + 0.09 * Math.sin(time * 0.33 - t * 18.0 + phase))
+                    * thicknessScale;
             for (int j = 0; j < 8; j++) {
                 double a = j * Math.PI * 2.0 / 8.0;
                 double ripple = 1.0 + 0.09 * Math.sin(a * 3.0 + t * 23.0 + phase);
