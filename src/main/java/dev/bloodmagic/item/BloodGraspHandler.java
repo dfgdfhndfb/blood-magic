@@ -70,7 +70,11 @@ public final class BloodGraspHandler {
         player.sendMessage(Text.literal(kind == CaptureKind.RELIC
                 ? "Кровавые руки сомкнулись на двойнике. Удерживай H, чтобы извлечь артефакт."
                 : "Кровь вцепилась в цель. Удерживай H, чтобы вытянуть её эссенцию."), true);
-        holdTarget(player, mob, world, true);
+        if (kind == CaptureKind.RELIC) {
+            holdTarget(player, mob, world, true);
+        } else {
+            holdEssenceTarget(player, mob, world, capture.originalPosition(), 0, ESSENCE_TICKS);
+        }
     }
 
     public static void release(ServerPlayerEntity player) {
@@ -95,16 +99,26 @@ public final class BloodGraspHandler {
                 iterator.remove();
                 continue;
             }
-            holdTarget(player, target, capture.world(), false);
             int progress = capture.progress() + 1;
             int duration = capture.kind() == CaptureKind.RELIC ? RELIC_TICKS : ESSENCE_TICKS;
+            if (capture.kind() == CaptureKind.RELIC) {
+                holdTarget(player, target, capture.world(), false);
+            } else {
+                holdEssenceTarget(player, target, capture.world(), capture.originalPosition(), progress, duration);
+                if (progress == 8 || progress == 24 || progress == 40) {
+                    biteEssence(player, target, capture.world(), progress == 8 ? 1 : progress == 24 ? 2 : 3);
+                }
+            }
+
             if (progress >= duration) {
                 if (capture.kind() == CaptureKind.RELIC && target instanceof BloodDoubleEntity bloodDouble) {
                     extractRelic(player, bloodDouble, capture.world());
+                    releaseTarget(target, capture, false);
                 } else if (capture.kind() == CaptureKind.ESSENCE) {
-                    extractEssence(player, target, capture.world());
+                    absorbBody(player, target, capture.world());
+                    releaseTarget(target, capture, false);
+                    target.discard();
                 }
-                releaseTarget(target, capture, false);
                 iterator.remove();
                 if (capture.kind() == CaptureKind.RELIC) prepareTestEssenceTarget(player, capture.world());
             } else {
@@ -112,8 +126,16 @@ public final class BloodGraspHandler {
                         capture.originalNoGravity(), capture.originalAiDisabled(), capture.originalPosition(),
                         capture.originalYaw(), capture.originalPitch()));
                 if (progress % 10 == 0) {
-                    String label = capture.kind() == CaptureKind.RELIC
-                            ? "Извлечение артефакта" : "Извлечение эссенции";
+                    String label;
+                    if (capture.kind() == CaptureKind.RELIC) {
+                        label = "Извлечение артефакта";
+                    } else if (progress < 24) {
+                        label = "Биомасса вгрызается";
+                    } else if (progress < 42) {
+                        label = "Заражение распространяется";
+                    } else {
+                        label = "Тело втягивается в тебя";
+                    }
                     player.sendMessage(Text.literal(label + ": " + (progress * 100 / duration) + "%"), true);
                 }
             }
@@ -139,21 +161,75 @@ public final class BloodGraspHandler {
         player.sendMessage(Text.literal("Артефакт извлечён. Кровавый двойник пережил извлечение."), true);
     }
 
-    private static void extractEssence(ServerPlayerEntity player, MobEntity target, ServerWorld world) {
+    /** The final phase consumes the complete body instead of leaving a weakened animal behind. */
+    private static void absorbBody(ServerPlayerEntity player, MobEntity target, ServerWorld world) {
         String name = BloodMutationManager.extractEssence(player, target);
         if (name == null) {
-            player.sendMessage(Text.literal("Эссенцию этого существа невозможно извлечь."), true);
+            player.sendMessage(Text.literal("Биомассу этого существа невозможно поглотить."), true);
             return;
         }
-        target.setHealth(Math.max(1.0F, target.getHealth() * 0.62F));
-        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 20 * 8, 1, false, true, true));
-        target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 20 * 8, 0, false, true, true));
+        Vec3d center = target.getPos().add(0.0, target.getHeight() * 0.52, 0.0);
         world.spawnParticles(ModParticles.BLOOD_MOTE,
-                target.getX(), target.getBodyY(0.58), target.getZ(), 12, 0.16, 0.20, 0.16, 0.028);
+                center.x, center.y, center.z, 30, 0.30, 0.42, 0.30, 0.075);
         world.spawnParticles(ModParticles.BLOOD_VAPOR,
-                target.getX(), target.getBodyY(0.58), target.getZ(), 3, 0.07, 0.10, 0.07, 0.006);
-        player.sendMessage(Text.literal("Эссенция извлечена: " + name
-                + ". Существо осталось живо, но ослабло."), true);
+                player.getX(), player.getBodyY(0.58), player.getZ(),
+                14, 0.22, 0.35, 0.22, 0.028);
+        world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                ModSounds.BLOOD_RELEASE, SoundCategory.PLAYERS, 1.20F, 0.44F);
+        player.sendMessage(Text.literal("Тело полностью поглощено: " + name
+                + ". Его биомасса и эссенция стали частью тебя."), true);
+    }
+
+    /** Holds the victim in place while the parasite bites, then draws its body into the player. */
+    private static void holdEssenceTarget(ServerPlayerEntity player, MobEntity target, ServerWorld world,
+                                          Vec3d originalPosition, int progress, int duration) {
+        target.getNavigation().stop();
+        target.setNoGravity(true);
+        target.setVelocity(Vec3d.ZERO);
+        target.velocityModified = true;
+
+        double phase = Math.max(0.0, Math.min(1.0, progress / (double) duration));
+        double pull = Math.max(0.0, Math.min(1.0, (phase - 0.56) / 0.44));
+        pull = pull * pull * (3.0 - 2.0 * pull);
+        Vec3d look = player.getRotationVec(1.0F).normalize();
+        Vec3d destination = player.getPos().add(look.multiply(0.58)).add(0.0, 0.16, 0.0);
+        Vec3d position = originalPosition.lerp(destination, pull);
+        double twitch = Math.sin((world.getTime() + target.age * 0.37) * 0.78)
+                * 0.045 * (1.0 - pull);
+        target.refreshPositionAndAngles(position.x, position.y + twitch, position.z,
+                player.getYaw(), 0.0F);
+        target.setBodyYaw(player.getYaw());
+        target.setHeadYaw(player.getYaw());
+        target.velocityModified = true;
+
+        // A few motes crawl around the infected body on every beat; the renderer draws the attached cords.
+        if (progress % 3 == 0) {
+            double angle = progress * 0.74;
+            double radius = target.getWidth() * (0.28 + pull * 0.08);
+            double x = target.getX() + Math.cos(angle) * radius;
+            double z = target.getZ() + Math.sin(angle) * radius;
+            world.spawnParticles(ModParticles.BLOOD_MOTE,
+                    x, target.getBodyY(0.46), z, 2, 0.045, 0.09, 0.045, 0.008);
+        }
+    }
+
+    /** Three deliberate bites punctuate the infection stage before full assimilation. */
+    private static void biteEssence(ServerPlayerEntity player, MobEntity target, ServerWorld world, int bite) {
+        float damage = bite == 1 ? 2.0F : bite == 2 ? 3.0F : 4.0F;
+        target.setHealth(Math.max(1.0F, target.getHealth() - damage));
+        Vec3d bitePoint = target.getPos().add(0.0, target.getHeight() * (0.48 + bite * 0.10), 0.0);
+        world.spawnParticles(ModParticles.BLOOD_MOTE,
+                bitePoint.x, bitePoint.y, bitePoint.z,
+                16 + bite * 3, 0.14, 0.18, 0.14, 0.045);
+        world.spawnParticles(ModParticles.BLOOD_VAPOR,
+                bitePoint.x, bitePoint.y, bitePoint.z, 5, 0.09, 0.12, 0.09, 0.012);
+        world.playSound(null, bitePoint.x, bitePoint.y, bitePoint.z,
+                ModSounds.BLOOD_RELEASE, SoundCategory.PLAYERS, 0.95F, 0.38F + bite * 0.08F);
+        player.sendMessage(Text.literal(switch (bite) {
+            case 1 -> "Биомасса впилась в добычу...";
+            case 2 -> "Паразитические отростки проникают глубже...";
+            default -> "Плоть цели начинает распадаться на кровавые волокна...";
+        }), true);
     }
 
     private static void holdTarget(ServerPlayerEntity player, MobEntity target, ServerWorld world, boolean burst) {
