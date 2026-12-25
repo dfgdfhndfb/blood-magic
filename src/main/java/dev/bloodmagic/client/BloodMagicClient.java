@@ -28,6 +28,7 @@ import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.render.entity.VillagerEntityRenderer;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -56,6 +57,7 @@ public final class BloodMagicClient implements ClientModInitializer {
                 0xFFFFFFFF, 0xFFFF6B82, 1.0F));
         EntityModelLayerRegistry.registerModelLayer(BloodThrallModelLayer.LAYER, BloodThrallModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.BLOOD_THRALL, BloodThrallRenderer::new);
+        EntityRendererRegistry.register(ModEntities.BLOOD_DOUBLE, VillagerEntityRenderer::new);
         ParticleFactoryRegistry.getInstance().register(ModParticles.BLOOD_MOTE, BloodMoteParticle.Factory::new);
         BloodConvergenceVisuals.register();
         BloodVascularTetherRenderer.register();
