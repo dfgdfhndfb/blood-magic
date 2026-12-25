@@ -96,8 +96,9 @@ jobs:
           sleep 15
 
           # Give the game window focus, dismiss the first-run welcome screen, then open Singleplayer.
-          WINDOW_ID=$(xdotool search --onlyvisible --class java | head -n 1)
-          xdotool windowactivate --sync "$WINDOW_ID"
+          WINDOW_ID=$(xdotool search --onlyvisible --name "Minecraft" | head -n 1)
+          echo "Minecraft X11 window: $WINDOW_ID"
+          xdotool windowfocus --sync "$WINDOW_ID"
           xdotool key Tab Tab Tab Tab Return
           sleep 5
           xdotool key Return
