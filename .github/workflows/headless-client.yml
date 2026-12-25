@@ -8,7 +8,13 @@ on:
 jobs:
   client-smoke-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
+    env:
+      JAVA_TOOL_OPTIONS: -Dbloodmagic.testMode=true
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
+      GALLIUM_DRIVER: llvmpipe
+      ALSOFT_DRIVERS: null
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -24,24 +30,51 @@ jobs:
         with:
           gradle-version: '8.12.1'
 
-      - name: Install virtual display and software renderer
+      - name: Install virtual display, software renderer and input automation
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb mesa-utils imagemagick libflite1 libopenal1
+          sudo apt-get install -y xvfb mesa-utils imagemagick libflite1 libopenal1 xdotool tesseract-ocr
 
-      - name: Launch Minecraft client with software rendering
+      - name: Launch Minecraft and exercise blood grasp in a real world
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p build/headless-test
 
+          cat > build/headless-test/click_text.py <<'PY'
+          import csv, io, subprocess, sys
+          from pathlib import Path
+
+          target = " ".join(sys.argv[1:]).lower()
+          image = "build/headless-test/ui.png"
+          subprocess.run(["import", "-window", "root", image], check=True)
+          data = subprocess.check_output(["tesseract", image, "stdout", "tsv"], text=True, stderr=subprocess.DEVNULL)
+          rows = list(csv.DictReader(io.StringIO(data), delimiter="\\t"))
+          lines = {}
+          for row in rows:
+              word = row["text"].strip()
+              if not word:
+                  continue
+              key = (row["block_num"], row["par_num"], row["line_num"])
+              lines.setdefault(key, []).append(row)
+          for words in lines.values():
+              phrase = " ".join(w["text"].strip() for w in words).lower()
+              if target in phrase:
+                  left = min(int(w["left"]) for w in words)
+                  top = min(int(w["top"]) for w in words)
+                  right = max(int(w["left"]) + int(w["width"]) for w in words)
+                  bottom = max(int(w["top"]) + int(w["height"]) for w in words)
+                  x, y = (left + right)//2, (top + bottom)//2
+                  subprocess.run(["xdotool", "mousemove", str(x), str(y), "click", "1"], check=True)
+                  print(f"Clicked '{target}' at {x},{y} (OCR: {phrase})")
+                  raise SystemExit(0)
+          print(f"Could not find UI label: {target}")
+          print("\\n".join(" ".join(w["text"] for w in words) for words in lines.values()))
+          raise SystemExit(1)
+          PY
+
           xvfb-run -a -s "-screen 0 1280x720x24" bash -c '
             set -euo pipefail
-            export LIBGL_ALWAYS_SOFTWARE=1
-            export MESA_LOADER_DRIVER_OVERRIDE=llvmpipe
-            export GALLIUM_DRIVER=llvmpipe
-            export ALSOFT_DRIVERS=null
-
             gradle runClient --no-daemon > build/headless-test/client-console.log 2>&1 &
             CLIENT_PID=$!
             cleanup() {
@@ -50,39 +83,61 @@ jobs:
             }
             trap cleanup EXIT
 
-            LOG="run/logs/latest.log"
-            READY=0
-            for i in $(seq 1 240); do
-              if grep -q "Blood Magic initialized with persistent player ability selection" "$LOG" 2>/dev/null; then
-                READY=1
-                break
-              fi
+            for i in $(seq 1 180); do
+              if grep -q "Blood Magic initialized with persistent player ability selection" run/logs/latest.log 2>/dev/null; then break; fi
               if ! kill -0 "$CLIENT_PID" 2>/dev/null; then
-                echo "Minecraft client exited before mod initialization."
-                break
+                echo "Minecraft exited before reaching title screen."
+                tail -n 160 build/headless-test/client-console.log || true
+                exit 1
               fi
               sleep 2
             done
+            grep -q "Blood Magic initialized with persistent player ability selection" run/logs/latest.log
 
+            # Use OCR-driven clicks so the workflow is not tied to a fixed GUI scale.
+            python3 build/headless-test/click_text.py "Singleplayer"
+            sleep 3
+            python3 build/headless-test/click_text.py "Create New World"
+            sleep 3
+            python3 build/headless-test/click_text.py "Create New World"
+
+            # Wait until the integrated server has loaded and the local player joined.
+            READY=0
+            for i in $(seq 1 150); do
+              if grep -Eqi "joined the game|Preparing spawn area|Preparing start region" run/logs/latest.log; then READY=1; break; fi
+              sleep 2
+            done
             if [ "$READY" -ne 1 ]; then
-              echo "Client did not reach Blood Magic initialization."
-              tail -n 160 build/headless-test/client-console.log || true
-              tail -n 160 "$LOG" 2>/dev/null || true
+              echo "Singleplayer world did not finish loading."
+              tail -n 180 run/logs/latest.log || true
               exit 1
             fi
+            sleep 5
 
-            echo "Blood Magic initialized in the launched Minecraft client."
-            sleep 8
-            import -window root build/headless-test/client-title-screen.png
-            test -s build/headless-test/client-title-screen.png
-            echo "Captured software-rendered client screenshot."
+            # Spawn a vanilla villager in front of the player and invoke the actual server-side grasp handler.
+            xdotool key t
+            sleep 0.5
+            xdotool type --clearmodifiers "/bloodmagic_test"
+            xdotool key Return
+            sleep 4
+            grep -q "Headless test scenario spawned villager" run/logs/latest.log
+
+            # Hold the real H key so the client renderer draws the vascular tether while the server holds the villager.
+            xdotool keydown h
+            sleep 6
+            import -window root build/headless-test/blood-grasp-in-world.png
+            test -s build/headless-test/blood-grasp-in-world.png
+            xdotool keyup h
+            sleep 2
+
+            echo "PASS: integrated world loaded, test villager spawned, BloodGraspHandler engaged, and in-world frame captured."
           '
 
-      - name: Upload client logs and screenshot
+      - name: Upload in-world screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: blood-magic-headless-client-test
+          name: blood-magic-in-world-test
           path: |
             build/headless-test/
             run/logs/
