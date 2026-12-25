@@ -100,6 +100,7 @@ public final class BloodMagic implements ModInitializer {
                     if (bloodDouble == null) throw new IllegalStateException("Could not create Blood Double test entity");
                     bloodDouble.refreshPositionAndAngles(spawn.x, floorY, spawn.z, player.getYaw(), 0.0F);
                     bloodDouble.forceRelicReadyForTest();
+                    bloodDouble.setAiDisabled(true);
                     boolean spawned = world.spawnEntity(bloodDouble);
                     LOGGER.info("Headless test scenario spawned ready Blood Double {} for {} at {} (spawned={}).",
                             bloodDouble.getUuid(), player.getName().getString(), bloodDouble.getPos(), spawned);
