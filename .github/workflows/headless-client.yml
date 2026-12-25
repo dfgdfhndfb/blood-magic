@@ -33,7 +33,7 @@ jobs:
       - name: Install virtual display, software renderer and input automation
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb mesa-utils imagemagick libflite1 libopenal1 xdotool tesseract-ocr
+          sudo apt-get install -y xvfb mesa-utils imagemagick libflite1 libopenal1 xdotool tesseract-ocr scrot
 
       - name: Launch Minecraft and exercise blood grasp in a real world
         shell: bash
@@ -47,7 +47,7 @@ jobs:
 
           target = " ".join(sys.argv[1:]).lower()
           image = "build/headless-test/ui.png"
-          subprocess.run(["import", "-window", "root", image], check=True)
+          subprocess.run(["scrot", image], check=True)
           data = subprocess.check_output(["tesseract", image, "stdout", "tsv"], text=True, stderr=subprocess.DEVNULL)
           rows = list(csv.DictReader(io.StringIO(data), delimiter="\t"))
           lines = {}
@@ -131,7 +131,7 @@ jobs:
             # Hold the real H key so the client renderer draws the vascular tether while the server holds the villager.
             xdotool keydown h
             sleep 6
-            import -window root build/headless-test/blood-grasp-in-world.png
+            scrot build/headless-test/blood-grasp-in-world.png
             test -s build/headless-test/blood-grasp-in-world.png
             xdotool keyup h
             sleep 2
