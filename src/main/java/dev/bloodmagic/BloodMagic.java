@@ -24,6 +24,9 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.block.Blocks;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Heightmap;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.Vec3d;
 import org.slf4j.Logger;
@@ -78,13 +81,27 @@ public final class BloodMagic implements ModInitializer {
             if (Boolean.getBoolean("bloodmagic.testMode")) {
                 server.execute(() -> {
                     ServerPlayerEntity player = handler.player;
+                    var world = player.getServerWorld();
+                    // The CI runner can spawn inside a cave. Build a tiny safe test dais on the surface.
+                    int floorY = world.getTopY(Heightmap.Type.MOTION_BLOCKING, player.getBlockX(), player.getBlockZ());
+                    int centerX = player.getBlockX();
+                    int centerZ = player.getBlockZ();
+                    for (int dx = -4; dx <= 4; dx++) {
+                        for (int dz = -4; dz <= 4; dz++) {
+                            world.setBlockState(new BlockPos(centerX + dx, floorY - 1, centerZ + dz), Blocks.STONE.getDefaultState());
+                            for (int dy = 0; dy <= 3; dy++) {
+                                world.setBlockState(new BlockPos(centerX + dx, floorY + dy, centerZ + dz), Blocks.AIR.getDefaultState());
+                            }
+                        }
+                    }
+                    player.refreshPositionAndAngles(centerX + 0.5, floorY, centerZ + 0.5, player.getYaw(), 0.0F);
                     Vec3d look = player.getRotationVec(1.0F).normalize();
                     Vec3d spawn = player.getPos().add(look.multiply(2.8));
-                    BloodDoubleEntity bloodDouble = ModEntities.BLOOD_DOUBLE.create(player.getServerWorld());
+                    BloodDoubleEntity bloodDouble = ModEntities.BLOOD_DOUBLE.create(world);
                     if (bloodDouble == null) throw new IllegalStateException("Could not create Blood Double test entity");
-                    bloodDouble.refreshPositionAndAngles(spawn.x, spawn.y, spawn.z, player.getYaw(), 0.0F);
+                    bloodDouble.refreshPositionAndAngles(spawn.x, floorY, spawn.z, player.getYaw(), 0.0F);
                     bloodDouble.forceRelicReadyForTest();
-                    player.getServerWorld().spawnEntity(bloodDouble);
+                    world.spawnEntity(bloodDouble);
                     LOGGER.info("Headless test scenario spawned ready Blood Double {} for {}.",
                             bloodDouble.getUuid(), player.getName().getString());
                 });
