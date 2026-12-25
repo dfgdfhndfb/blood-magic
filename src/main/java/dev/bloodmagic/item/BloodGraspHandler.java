@@ -52,6 +52,7 @@ public final class BloodGraspHandler {
         }
         CAPTURES.put(player.getUuid(), new Capture(target.getUuid(), world, 0));
         target.setNoGravity(true);
+        target.setAiDisabled(true);
         target.getNavigation().stop();
         target.setVelocity(Vec3d.ZERO);
         target.velocityModified = true;
@@ -144,6 +145,7 @@ public final class BloodGraspHandler {
 
     private static void releaseTarget(BloodDoubleEntity target) {
         target.setNoGravity(false);
+        target.setAiDisabled(false);
         target.setVelocity(Vec3d.ZERO);
         target.velocityModified = true;
     }
