@@ -18,6 +18,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.village.VillagerProfession;
+import net.minecraft.village.VillagerType;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.Vec3d;
 
@@ -94,10 +96,13 @@ public final class BloodMagic implements ModInitializer {
                     Vec3d spawn = player.getPos().add(look.multiply(2.8));
                     VillagerEntity villager = EntityType.VILLAGER.create(player.getServerWorld());
                     if (villager == null) return 0;
+                    villager.setVillagerData(villager.getVillagerData()
+                            .withType(VillagerType.PLAINS)
+                            .withProfession(VillagerProfession.NONE));
                     villager.refreshPositionAndAngles(spawn.x, spawn.y, spawn.z, player.getYaw(), 0.0F);
                     player.getServerWorld().spawnEntity(villager);
-                    BloodGraspHandler.grasp(player);
-                    LOGGER.info("Headless test scenario spawned villager {} for {}", villager.getUuid(), player.getName().getString());
+                    LOGGER.info("Headless test scenario spawned unemployed plains villager {} for {}. Press H to grasp.",
+                            villager.getUuid(), player.getName().getString());
                     return 1;
                 })));
         LOGGER.info("Blood Magic headless test command enabled.");
