@@ -163,11 +163,26 @@ jobs:
             tail -n 120 run/logs/latest.log
             exit 1
           fi
-          # Capture the completed state as a second genuine Minecraft-client frame.
+          # Capture the completed relic state as a genuine Minecraft-client frame.
           scrot build/headless-test/blood-relic-extracted.png
           test -s build/headless-test/blood-relic-extracted.png
 
-          echo "PASS: integrated world loaded, Blood Double spawned, H extracted the relic into inventory, the double survived, and both in-world frames were captured."
+          # After the special relic test, the server moves the Blood Double aside and
+          # spawns an iron golem directly in the player's crosshair for a generic essence siphon.
+          sleep 1
+          xdotool keydown h
+          sleep 3.4
+          scrot build/headless-test/iron-golem-essence-siphon.png
+          test -s build/headless-test/iron-golem-essence-siphon.png
+          xdotool keyup h
+          sleep 2
+          if ! grep -q "Blood essence extracted:.*entity=minecraft:iron_golem.*targetAlive=true memory=true" run/logs/latest.log; then
+            echo "H did not grant the Iron Golem essence while keeping the mob alive. Diagnostic log:"
+            tail -n 160 run/logs/latest.log
+            exit 1
+          fi
+
+          echo "PASS: Blood Double relic extraction worked and H siphoned an Iron Golem essence without killing the golem."
           BASH
 
           xvfb-run -a -s "-screen 0 1280x720x24" bash build/headless-test/run-client-test.sh
