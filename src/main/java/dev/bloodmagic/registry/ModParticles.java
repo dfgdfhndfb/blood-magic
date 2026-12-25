@@ -13,8 +13,13 @@ public final class ModParticles {
             Identifier.of(BloodMagic.MOD_ID, "blood_mote"),
             FabricParticleTypes.simple()
     );
+    public static final SimpleParticleType BLOOD_VAPOR = Registry.register(
+            Registries.PARTICLE_TYPE,
+            Identifier.of(BloodMagic.MOD_ID, "blood_vapor"),
+            FabricParticleTypes.simple()
+    );
     private ModParticles() {}
     public static void initialize() {
-        BloodMagic.LOGGER.info("Registered original Blood Magic particle types.");
+        BloodMagic.LOGGER.info("Registered original Blood Magic particles, including thin blood vapour.");
     }
 }

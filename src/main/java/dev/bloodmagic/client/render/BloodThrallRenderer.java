@@ -9,9 +9,8 @@ import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
 import net.minecraft.util.Identifier;
 
-/** Multi-pass renderer: textured body pass plus emissive blood fissures/eyes pass. */
+/** Wet, low silhouette with a restrained emissive blood-heart pass. */
 public final class BloodThrallRenderer extends MobEntityRenderer<BloodThrallEntity, BloodThrallModel> {
-    private final BloodModelDefinition definition;
     private final BloodTextureMaterial material;
 
     public BloodThrallRenderer(EntityRendererFactory.Context context) {
@@ -22,14 +21,11 @@ public final class BloodThrallRenderer extends MobEntityRenderer<BloodThrallEnti
 
     private BloodThrallRenderer(EntityRendererFactory.Context context,
                                 BloodModelDefinition definition, BloodTextureMaterial material) {
-        super(context, new BloodThrallModel(context.getPart(BloodThrallModelLayer.LAYER)),
-                definition == null ? 0.55F : definition.shadowRadius());
-        if (definition == null) throw new IllegalStateException("Blood Thrall model was not registered");
-        this.definition = definition;
+        super(context, new BloodThrallModel(context.getPart(BloodThrallModelLayer.LAYER)), 0.34F);
+        if (definition == null) throw new IllegalStateException("Blood biomass model was not registered");
         this.material = material;
         this.addFeature(new BloodThrallGlowFeature(this, material));
     }
 
     @Override public Identifier getTexture(BloodThrallEntity entity) { return material.albedo(); }
-
 }

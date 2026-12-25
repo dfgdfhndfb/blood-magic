@@ -63,7 +63,8 @@ public final class BloodMagic implements ModInitializer {
 
         ServerPlayNetworking.registerGlobalReceiver(SelectBloodAbilityPayload.ID, (payload, context) ->
                 context.server().execute(() -> {
-                    int mode = payload.mode() == BloodAbilityState.MODE_THRALL ? BloodAbilityState.MODE_THRALL
+                    int mode = payload.mode() == BloodAbilityState.MODE_TENTACLES ? BloodAbilityState.MODE_TENTACLES
+                            : payload.mode() == BloodAbilityState.MODE_THRALL ? BloodAbilityState.MODE_THRALL
                             : payload.mode() == BloodAbilityState.MODE_WAVE ? BloodAbilityState.MODE_WAVE : BloodAbilityState.MODE_GLOBS;
                     BloodAbilityState.setMode(context.player(), mode);
                     ServerPlayNetworking.send(context.player(), new SelectBloodAbilityPayload(mode));

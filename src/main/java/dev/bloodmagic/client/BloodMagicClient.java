@@ -56,7 +56,7 @@ public final class BloodMagicClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.BLOOD_GLOB, BloodGlobEntityRenderer::new);
         BloodMagicRuntime.getInstance().getModels().registerGeometry(BloodThrallGeometry.create());
         BloodMagicRuntime.getInstance().getModels().registerModel(
-                new BloodModelDefinition("blood_thrall", "blood_thrall", "blood_thrall", 0.62F, 1.0F));
+                new BloodModelDefinition("blood_thrall", "blood_thrall", "blood_thrall", 0.34F, 1.0F));
         BloodMagicRuntime.getInstance().getTextures().register(new BloodTextureMaterial(
                 "blood_thrall",
                 Identifier.of(BloodMagic.MOD_ID, "textures/entity/blood_thrall.png"),

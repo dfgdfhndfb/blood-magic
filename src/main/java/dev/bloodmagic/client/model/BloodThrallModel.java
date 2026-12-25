@@ -8,28 +8,21 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.TexturedModelData;
 
-/** Animated skeletal model baked from the shared Blood Model Engine geometry registry. */
+/** Animated puddle-ooze model baked from the shared Blood Model Engine geometry registry. */
 public final class BloodThrallModel extends SinglePartEntityModel<BloodThrallEntity> {
     private final ModelPart root;
-    private final ModelPart torso, head, jaw, shoulderLeft, shoulderRight, armLeft, armRight;
-    private final ModelPart clawLeft, clawRight, legLeft, legRight, chestCore, backSpikes;
+    private final ModelPart body, core, lobeLeft, lobeRight, feelerLeft, feelerRight, rearDrip;
 
     public BloodThrallModel(ModelPart root) {
-        super(RenderLayer::getEntityCutoutNoCull);
+        super(RenderLayer::getEntityTranslucent);
         this.root = root;
-        this.torso = root.getChild("torso");
-        this.head = torso.getChild("head");
-        this.jaw = head.getChild("jaw");
-        this.chestCore = torso.getChild("chest_core");
-        this.shoulderLeft = torso.getChild("shoulder_left");
-        this.shoulderRight = torso.getChild("shoulder_right");
-        this.armLeft = shoulderLeft.getChild("arm_left");
-        this.armRight = shoulderRight.getChild("arm_right");
-        this.clawLeft = armLeft.getChild("claw_left");
-        this.clawRight = armRight.getChild("claw_right");
-        this.legLeft = torso.getChild("leg_left");
-        this.legRight = torso.getChild("leg_right");
-        this.backSpikes = torso.getChild("back_spikes");
+        this.body = root.getChild("body");
+        this.core = body.getChild("core");
+        this.lobeLeft = body.getChild("lobe_left");
+        this.lobeRight = body.getChild("lobe_right");
+        this.feelerLeft = body.getChild("feeler_left");
+        this.feelerRight = body.getChild("feeler_right");
+        this.rearDrip = body.getChild("rear_drip");
     }
 
     @Override public ModelPart getPart() { return root; }
@@ -46,24 +39,23 @@ public final class BloodThrallModel extends SinglePartEntityModel<BloodThrallEnt
     @Override
     public void setAngles(BloodThrallEntity entity, float limbAngle, float limbDistance,
                           float animationProgress, float headYaw, float headPitch) {
-        float walk = Math.min(1.0F, limbDistance);
-        float swing = limbAngle * 0.72F;
-        float pulse = (float)Math.sin(animationProgress * 0.16F);
-        head.yaw = headYaw * 0.017453292F;
-        head.pitch = headPitch * 0.017453292F + pulse * 0.025F;
-        jaw.pitch = 0.08F + Math.max(0.0F, pulse) * 0.12F;
-        torso.yaw = pulse * 0.025F;
-        torso.pitch = 0.025F + walk * 0.035F;
-        chestCore.yaw = pulse * 0.10F;
-        chestCore.pitch = pulse * 0.06F;
-        shoulderLeft.roll = -0.08F - walk * 0.10F;
-        shoulderRight.roll = 0.08F + walk * 0.10F;
-        armLeft.pitch = (float)Math.cos(swing + Math.PI) * 0.72F * walk - 0.12F;
-        armRight.pitch = (float)Math.cos(swing) * 0.72F * walk - 0.12F;
-        clawLeft.pitch = -0.16F + pulse * 0.08F;
-        clawRight.pitch = -0.16F - pulse * 0.08F;
-        legLeft.pitch = (float)Math.cos(swing) * 0.82F * walk;
-        legRight.pitch = (float)Math.cos(swing + Math.PI) * 0.82F * walk;
-        backSpikes.yaw = pulse * 0.035F;
+        float movement = Math.min(1.0F, limbDistance);
+        float pulse = (float) Math.sin(animationProgress * 0.19F);
+        float ripple = (float) Math.sin(animationProgress * 0.31F + 0.8F);
+        body.yaw = pulse * 0.035F + (float)Math.sin(limbAngle * 0.25F) * movement * 0.06F;
+        body.roll = ripple * 0.035F;
+        body.pitch = 0.025F + movement * 0.055F + pulse * 0.018F;
+        core.yaw = -pulse * 0.16F;
+        core.pitch = 0.08F + ripple * 0.12F;
+        core.roll = pulse * 0.07F;
+        lobeLeft.pitch = -0.08F + ripple * 0.18F - movement * 0.06F;
+        lobeLeft.roll = -0.12F + pulse * 0.12F;
+        lobeRight.pitch = 0.07F - ripple * 0.16F + movement * 0.05F;
+        lobeRight.roll = 0.11F - pulse * 0.10F;
+        feelerLeft.yaw = -0.12F + (float)Math.sin(animationProgress * 0.23F) * 0.22F;
+        feelerLeft.roll = -0.12F + (float)Math.cos(animationProgress * 0.28F) * 0.20F;
+        feelerRight.yaw = 0.12F - (float)Math.sin(animationProgress * 0.23F + 1.4F) * 0.22F;
+        feelerRight.roll = 0.12F + (float)Math.cos(animationProgress * 0.28F + 1.2F) * 0.20F;
+        rearDrip.pitch = 0.08F + (float)Math.sin(animationProgress * 0.17F + 2.0F) * 0.12F;
     }
 }

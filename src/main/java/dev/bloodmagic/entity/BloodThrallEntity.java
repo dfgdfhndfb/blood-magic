@@ -26,7 +26,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
 import dev.bloodmagic.registry.ModParticles;
 
-/** Player-owned blood-forged thrall. It protects its summoner and follows across terrain. */
+/** Player-owned semi-liquid blood biomass. It slides close to the ground rather than walking. */
 public final class BloodThrallEntity extends TameableEntity {
     public BloodThrallEntity(EntityType<? extends BloodThrallEntity> type, World world) {
         super(type, world);
@@ -36,7 +36,7 @@ public final class BloodThrallEntity extends TameableEntity {
     public static DefaultAttributeContainer.Builder createBloodAttributes() {
         return PathAwareEntity.createMobAttributes()
                 .add(EntityAttributes.GENERIC_MAX_HEALTH, 38.0)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.29)
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.31)
                 .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 7.0)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 28.0)
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.35);
@@ -45,15 +45,20 @@ public final class BloodThrallEntity extends TameableEntity {
     @Override
     public void tick() {
         super.tick();
-        if (getWorld().isClient && age % 3 == 0) {
-            double phase = age * 0.13;
-            for (int i = 0; i < 2; i++) {
-                double angle = phase + i * Math.PI;
-                double x = getX() + Math.cos(angle) * 0.34;
-                double z = getZ() + Math.sin(angle) * 0.34;
-                double y = getY() + 1.10 + Math.sin(angle * 1.7) * 0.16;
-                getWorld().addParticle(ModParticles.BLOOD_MOTE, x, y, z,
-                        -Math.cos(angle) * 0.008, 0.012, -Math.sin(angle) * 0.008);
+        if (getWorld().isClient && !isRemoved()) {
+            if (age % 8 == 0) {
+                double x = getX() + (random.nextDouble() - 0.5) * 0.34;
+                double z = getZ() + (random.nextDouble() - 0.5) * 0.34;
+                getWorld().addParticle(ModParticles.BLOOD_VAPOR,
+                        x, getY() + 0.20 + random.nextDouble() * 0.13, z,
+                        (random.nextDouble() - 0.5) * 0.003, 0.008 + random.nextDouble() * 0.004,
+                        (random.nextDouble() - 0.5) * 0.003);
+            }
+            if (age % 13 == 0) {
+                double angle = age * 0.21;
+                getWorld().addParticle(ModParticles.BLOOD_MOTE,
+                        getX() + Math.cos(angle) * 0.26, getY() + 0.13,
+                        getZ() + Math.sin(angle) * 0.26, 0, 0.008, 0);
             }
         }
     }
@@ -66,7 +71,6 @@ public final class BloodThrallEntity extends TameableEntity {
         goalSelector.add(4, new WanderAroundFarGoal(this, 0.82));
         goalSelector.add(5, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         goalSelector.add(6, new LookAroundGoal(this));
-
         targetSelector.add(1, new TrackOwnerAttackerGoal(this));
         targetSelector.add(2, new AttackWithOwnerGoal(this));
         targetSelector.add(3, new RevengeGoal(this));
@@ -84,5 +88,5 @@ public final class BloodThrallEntity extends TameableEntity {
         return SoundEvents.ENTITY_HUSK_HURT;
     }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.ENTITY_RAVAGER_DEATH; }
-    @Override protected float getSoundVolume() { return 0.42F; }
+    @Override protected float getSoundVolume() { return 0.35F; }
 }

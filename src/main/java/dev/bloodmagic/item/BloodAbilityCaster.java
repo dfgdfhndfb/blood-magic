@@ -50,12 +50,12 @@ public final class BloodAbilityCaster {
                 thrall -> thrall.isAlive() && thrall.getOwner() == player).size();
         int amount = Math.min(3 - owned, 1 + charged / 18);
         if (amount <= 0) {
-            player.sendMessage(Text.literal("Кровавые прислужники уже достигли предела (3)."), true);
+            player.sendMessage(Text.literal("Кровавые биомассы уже достигли предела (3)."), true);
             return;
         }
         for (int i = 0; i < amount; i++) {
-            double angle = player.getYaw() * Math.PI / 180.0 + Math.PI + i * 0.9;
-            double distance = 1.25 + i * 0.35;
+            double angle = player.getYaw() * Math.PI / 180.0 + Math.PI + (i - (amount - 1) / 2.0) * 0.92;
+            double distance = 1.18 + i * 0.52;
             double x = player.getX() + Math.sin(angle) * distance;
             double z = player.getZ() + Math.cos(angle) * distance;
             BloodThrallEntity thrall = new BloodThrallEntity(ModEntities.BLOOD_THRALL, world);
@@ -65,8 +65,10 @@ public final class BloodAbilityCaster {
             thrall.setPersistent();
             thrall.setHealth(thrall.getMaxHealth());
             world.spawnEntity(thrall);
-            world.spawnParticles(ModParticles.BLOOD_MOTE, x, player.getY() + 1.0, z,
-                    34, 0.38, 0.65, 0.38, 0.075);
+            world.spawnParticles(ModParticles.BLOOD_MOTE, x, player.getY() + 0.08, z,
+                    26, 0.34, 0.10, 0.34, 0.055);
+            world.spawnParticles(ModParticles.BLOOD_VAPOR, x, player.getY() + 0.12, z,
+                    5, 0.18, 0.07, 0.18, 0.012);
         }
         world.playSound(null, player.getX(), player.getY(), player.getZ(),
                 ModSounds.BLOOD_RELEASE, SoundCategory.PLAYERS, 1.2F, 0.55F);

@@ -20,11 +20,11 @@ public final class ModEntities {
     public static final EntityType<BloodThrallEntity> BLOOD_THRALL = Registry.register(
             Registries.ENTITY_TYPE, Identifier.of(BloodMagic.MOD_ID, "blood_thrall"),
             FabricEntityTypeBuilder.<BloodThrallEntity>create(SpawnGroup.CREATURE, BloodThrallEntity::new)
-                    .dimensions(EntityDimensions.fixed(0.82F, 2.05F)).trackRangeBlocks(64).trackedUpdateRate(3).build());
+                    .dimensions(EntityDimensions.fixed(0.95F, 0.58F)).trackRangeBlocks(64).trackedUpdateRate(3).build());
     public static final EntityType<BloodDoubleEntity> BLOOD_DOUBLE = Registry.register(
             Registries.ENTITY_TYPE, Identifier.of(BloodMagic.MOD_ID, "blood_double"),
             FabricEntityTypeBuilder.<BloodDoubleEntity>create(SpawnGroup.CREATURE, BloodDoubleEntity::new)
                     .dimensions(EntityDimensions.fixed(0.6F, 1.95F)).trackRangeBlocks(64).trackedUpdateRate(3).build());
     private ModEntities() {}
-    public static void initialize() { BloodMagic.LOGGER.info("Registered projectiles, blood thralls and Blood Double."); }
+    public static void initialize() { BloodMagic.LOGGER.info("Registered projectiles, blood biomass and Blood Double."); }
 }
