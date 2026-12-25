@@ -119,6 +119,12 @@ public final class BloodGraspHandler {
                     if (absorbBody(player, target, capture.world())) {
                         releaseTarget(target, capture, false);
                         target.discard();
+                        String kind = net.minecraft.registry.Registries.ENTITY_TYPE.getId(target.getType()).getPath();
+                        dev.bloodmagic.BloodMagic.LOGGER.info(
+                                "Blood body assimilated: player={} entity=minecraft:{} removed={} memory={}",
+                                player.getName().getString(), kind, target.isRemoved(),
+                                BloodMutationManager.hasMemory(player, kind));
+                        prepareTestTentacleTarget(player, capture.world());
                     } else {
                         releaseTarget(target, capture, true);
                     }
@@ -285,6 +291,21 @@ public final class BloodGraspHandler {
     private static MobEntity findTarget(Capture capture) {
         Entity entity = capture.world().getEntity(capture.targetId());
         return entity instanceof MobEntity mob ? mob : null;
+    }
+
+    /** Test-only third phase: activate the tentacles and spawn a target for the real V-key combo. */
+    private static void prepareTestTentacleTarget(ServerPlayerEntity player, ServerWorld world) {
+        if (!Boolean.getBoolean("bloodmagic.testMode")) return;
+        var zombie = net.minecraft.entity.EntityType.ZOMBIE.create(world);
+        if (zombie == null) throw new IllegalStateException("Could not create tentacle combo test target");
+        Vec3d look = player.getRotationVec(1.0F).normalize();
+        Vec3d position = player.getPos().add(look.multiply(3.2));
+        zombie.refreshPositionAndAngles(position.x, position.y, position.z, player.getYaw(), 0.0F);
+        zombie.setAiDisabled(true);
+        if (!world.spawnEntity(zombie)) throw new IllegalStateException("Could not spawn tentacle combo test target");
+        BloodTentacleAbility.activateForTest(player);
+        dev.bloodmagic.BloodMagic.LOGGER.info(
+                "Headless test scenario spawned zombie tentacle combo target {}.", zombie.getUuid());
     }
 
     /** Test-only second phase: after relic extraction, present an Iron Golem for the generic siphon check. */
