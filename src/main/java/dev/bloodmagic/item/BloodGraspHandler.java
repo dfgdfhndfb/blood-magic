@@ -115,7 +115,7 @@ public final class BloodGraspHandler {
 
     private static void holdTarget(ServerPlayerEntity player, BloodDoubleEntity target, ServerWorld world, boolean burst) {
         Vec3d look = player.getRotationVec(1.0F).normalize();
-        Vec3d anchor = player.getEyePos().add(look.multiply(HOLD_DISTANCE)).add(0.0, -0.38, 0.0);
+        Vec3d anchor = player.getEyePos().add(look.multiply(HOLD_DISTANCE)).add(0.0, -1.0, 0.0);
         target.getNavigation().stop();
         target.setNoGravity(true);
         target.setVelocity(Vec3d.ZERO);
@@ -136,7 +136,7 @@ public final class BloodGraspHandler {
                     flow.x * 0.12, flow.y * 0.12, flow.z * 0.12, 0.012);
         }
         if (target.age % 5 == 0) {
-            world.spawnParticles(ModParticles.BLOOD_MOTE, target.getX(), target.getY() + 0.95,
+            world.spawnParticles(ModParticles.BLOOD_MOTE, target.getX(), target.getY() + 1.05,
                     target.getZ(), 2, 0.10, 0.12, 0.10, 0.006);
         }
     }
