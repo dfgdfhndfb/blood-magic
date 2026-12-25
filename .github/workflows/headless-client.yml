@@ -152,7 +152,9 @@ jobs:
           xdotool windowfocus --sync "$WINDOW_ID"
           xdotool mousemove --sync 640 360 click 1
           sleep 0.5
-          xdotool keydown h
+          echo "Focused window before H: $(xdotool getwindowfocus getwindowname)"
+          scrot build/headless-test/before-h.png
+          xdotool keydown --clearmodifiers h
           sleep 2
           if ! grep -q "Blood grasp engaged:" run/logs/latest.log; then
             echo "H was pressed but server did not confirm a villager capture."
