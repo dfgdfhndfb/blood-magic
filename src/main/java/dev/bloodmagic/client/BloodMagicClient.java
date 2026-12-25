@@ -46,6 +46,7 @@ public final class BloodMagicClient implements ClientModInitializer {
     private static boolean bloodGrasping;
     private static volatile boolean tentacleFormActive;
     private static int tentacleLashTicks;
+    private static int bloodGraspTicks;
     private static int summonImpactTicks;
     private static boolean chargingAbility;
     private static int abilityChargeTicks;
@@ -102,7 +103,8 @@ public final class BloodMagicClient implements ClientModInitializer {
             while (tentacleLashKey.wasPressed()) {
                 if (client.player != null && client.currentScreen == null && tentacleFormActive
                         && ClientPlayNetworking.canSend(BloodTentacleLashPayload.ID)) {
-                    tentacleLashTicks = 9;
+                    if (tentacleLashTicks > 0) continue;
+                    tentacleLashTicks = 18;
                     client.player.swingHand(Hand.MAIN_HAND);
                     ClientPlayNetworking.send(new BloodTentacleLashPayload(18));
                 }
@@ -113,11 +115,14 @@ public final class BloodMagicClient implements ClientModInitializer {
             }
             if (graspDown != bloodGrasping) {
                 bloodGrasping = graspDown;
+                if (graspDown) bloodGraspTicks = 0;
                 BloodMagic.LOGGER.info("Blood grasp key state changed: {}", graspDown);
                 if (ClientPlayNetworking.canSend(BloodGraspPayload.ID)) {
                     ClientPlayNetworking.send(new BloodGraspPayload(graspDown));
                 }
             }
+            if (graspDown) bloodGraspTicks = Math.min(60, bloodGraspTicks + 1);
+            else bloodGraspTicks = 0;
             boolean castDown = client.player != null && client.currentScreen == null && castAbilityKey.isPressed();
             if (castDown) {
                 if (!chargingAbility) {
@@ -143,6 +148,12 @@ public final class BloodMagicClient implements ClientModInitializer {
     public static boolean isBloodGrasping() { return bloodGrasping; }
     public static boolean isTentacleFormActive() { return tentacleFormActive; }
     public static int getTentacleLashTicks() { return tentacleLashTicks; }
+    public static boolean isTentacleLashing() { return tentacleLashTicks > 0; }
+    public static float getTentacleLashProgress() {
+        return 1.0F - Math.min(18, tentacleLashTicks) / 18.0F;
+    }
+    public static int getBloodGraspTicks() { return bloodGraspTicks; }
+    public static float getBloodGraspProgress() { return Math.min(1.0F, bloodGraspTicks / 60.0F); }
     public static boolean isSummonImpactAnimation() { return summonImpactTicks > 0; }
     public static float getSummonImpactProgress() { return 1.0F - Math.min(11, summonImpactTicks) / 11.0F; }
     public static int getAbilityChargeTicks() { return abilityChargeTicks; }
