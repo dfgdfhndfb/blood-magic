@@ -116,7 +116,7 @@ public final class BloodTentacleAbility {
         Vec3d origin = player.getEyePos().add(look.multiply(0.25));
         Box area = player.getBoundingBox().expand(reach, 2.2, reach);
         return world.getOtherEntities(player, area,
-                        entity -> entity instanceof MobEntity mob && mob.isAlive() && !mob.isAiDisabled())
+                        entity -> entity instanceof MobEntity mob && mob.isAlive())
                 .stream()
                 .map(entity -> (LivingEntity) entity)
                 .filter(target -> {
