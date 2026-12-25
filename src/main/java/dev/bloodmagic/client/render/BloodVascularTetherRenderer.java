@@ -61,14 +61,22 @@ public final class BloodVascularTetherRenderer {
         VertexConsumer quads = consumers.getBuffer(RenderLayer.getDebugQuads());
         Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
         double time = client.world.getTime() + tickDelta;
-        drawEssenceTether(quads, matrix, cameraRelativeSource, cameraRelativeTarget, right, up, look, time);
+        drawEssenceTether(quads, matrix, cameraRelativeSource, cameraRelativeTarget,
+                target.getPos().subtract(camera), target.getWidth(), target.getHeight(),
+                right, up, look, time, BloodMagicClient.getBloodGraspProgress());
     }
 
 
-    /** A thin living vessel draws essence from the selected creature into the player's palm. */
+    /**
+     * Parasite-style assimilation: the tendril reaches the victim, three biting
+     * nodes anchor into its body, and thick cords coil around it before the
+     * body's biomass is drawn back to the player's chest.
+     */
     private static void drawEssenceTether(VertexConsumer out, Matrix4f matrix,
-                                          Vec3d start, Vec3d end, Vec3d viewSide,
-                                          Vec3d viewUp, Vec3d look, double time) {
+                                          Vec3d start, Vec3d end, Vec3d targetBase,
+                                          double targetWidth, double targetHeight,
+                                          Vec3d viewSide, Vec3d viewUp, Vec3d look,
+                                          double time, double progress) {
         Vec3d axis = end.subtract(start);
         if (axis.lengthSquared() < 0.04) return;
         Vec3d forward = axis.normalize();
@@ -76,35 +84,73 @@ public final class BloodVascularTetherRenderer {
         if (side.lengthSquared() < 0.001) side = viewSide;
         side = side.normalize();
         Vec3d up = forward.crossProduct(side).normalize();
-        drawBlob(out, matrix, start, viewSide, viewUp, look, 0.036, time);
-        drawBlob(out, matrix, end, side, up, forward, 0.028, time + 2.0);
+        Vec3d bodyUp = new Vec3d(0, 1, 0);
+        Vec3d bodySide = viewSide.subtract(bodyUp.multiply(viewSide.dotProduct(bodyUp)));
+        if (bodySide.lengthSquared() < 0.001) bodySide = new Vec3d(1, 0, 0);
+        bodySide = bodySide.normalize();
+        Vec3d bodyDepth = bodySide.crossProduct(bodyUp).normalize();
 
-        Vec3d previous = null;
-        Vec3d[] previousVeins = new Vec3d[2];
-        for (int i = 0; i <= 44; i++) {
-            double t = i / 44.0;
-            double envelope = Math.sin(Math.PI * t);
-            Vec3d center = start.lerp(end, t)
-                    .add(side.multiply(Math.sin(t * 8.0 + time * 0.07) * 0.024 * envelope))
-                    .add(up.multiply(Math.cos(t * 6.0 - time * 0.055) * 0.017 * envelope));
-            if (previous != null) {
-                drawTubeSegment(out, matrix, previous, center, 0.012 * (1.0 - t) + 0.0045,
-                        148 + (int)(30 * (0.5 + 0.5 * Math.sin(time * 0.19 - t * 12.0))),
-                        5, 24, 236);
-            }
-            previous = center;
-            double angle = t * Math.PI * 4.0 + time * 0.10;
-            for (int strand = 0; strand < 2; strand++) {
-                double a = angle + strand * Math.PI;
-                Vec3d point = center.add(side.multiply(Math.cos(a) * 0.018))
-                        .add(up.multiply(Math.sin(a) * 0.018));
-                if (previousVeins[strand] != null) {
-                    drawTubeSegment(out, matrix, previousVeins[strand], point, 0.0026,
-                            strand == 0 ? 162 : 112, 7, strand == 0 ? 29 : 19, 218);
+        double bitePulse = 0.5 + 0.5 * Math.sin(time * 0.52 + progress * Math.PI * 8.0);
+        double cordRadius = 0.013 + progress * 0.006 + bitePulse * 0.003;
+        double bodyRadius = Math.max(0.28, targetWidth * 0.56) + 0.07 * bitePulse;
+        double bodyHeight = Math.max(0.75, targetHeight);
+
+        // Three thick cords snake from the player's hand and converge on different bite points.
+        for (int strand = 0; strand < 3; strand++) {
+            double angle = strand * Math.PI * 2.0 / 3.0 + time * 0.04;
+            double heightFactor = 0.30 + strand * 0.22;
+            Vec3d bitePoint = targetBase.add(bodySide.multiply(Math.cos(angle) * bodyRadius))
+                    .add(bodyDepth.multiply(Math.sin(angle) * bodyRadius))
+                    .add(bodyUp.multiply(bodyHeight * heightFactor));
+            Vec3d previous = null;
+            for (int i = 0; i <= 32; i++) {
+                double t = i / 32.0;
+                double envelope = Math.sin(Math.PI * t);
+                Vec3d center = start.lerp(bitePoint, t)
+                        .add(side.multiply(Math.sin(t * 7.0 + angle + time * 0.08) * 0.10 * envelope))
+                        .add(up.multiply(Math.cos(t * 6.0 - angle - time * 0.06) * 0.065 * envelope));
+                if (previous != null) {
+                    drawTubeSegment(out, matrix, previous, center,
+                            cordRadius * (0.82 + 0.18 * Math.sin(t * Math.PI)),
+                            112 + (int)(bitePulse * 48), 5, 24 + (int)(bitePulse * 12), 248);
                 }
-                previousVeins[strand] = point;
+                previous = center;
+            }
+            drawBlob(out, matrix, bitePoint, bodySide, bodyUp, bodyDepth,
+                    0.068 + bitePulse * 0.018, time + strand * 2.0);
+            Vec3d barbStart = bitePoint.subtract(bodySide.multiply(Math.cos(angle) * 0.07))
+                    .subtract(bodyDepth.multiply(Math.sin(angle) * 0.07));
+            drawVessel(out, matrix, barbStart, bitePoint, bodySide, bodyUp,
+                    0.012, time, angle, 180, 8, 28, 252, 7);
+        }
+
+        // A twisted three-strand cage bites around the torso and keeps the animal visibly infected.
+        for (int strand = 0; strand < 3; strand++) {
+            Vec3d previous = null;
+            double phase = strand * Math.PI * 2.0 / 3.0 + time * 0.035;
+            for (int i = 0; i <= 38; i++) {
+                double t = i / 38.0;
+                double angle = phase + t * Math.PI * 3.2;
+                double localRadius = bodyRadius * (0.92 + 0.08 * Math.sin(t * Math.PI * 4.0 + time * 0.12));
+                Vec3d point = targetBase
+                        .add(bodySide.multiply(Math.cos(angle) * localRadius))
+                        .add(bodyDepth.multiply(Math.sin(angle) * localRadius))
+                        .add(bodyUp.multiply(bodyHeight * (0.10 + t * 0.78)));
+                if (previous != null) {
+                    drawTubeSegment(out, matrix, previous, point,
+                            0.017 + bitePulse * 0.006,
+                            strand == 1 ? 178 : 130, 7, 28, 248);
+                }
+                previous = point;
             }
         }
+
+        // The heart-like parasite knot swells with each bite, then tightens as assimilation nears completion.
+        Vec3d heart = targetBase.add(bodyUp.multiply(bodyHeight * 0.54));
+        double heartScale = (0.085 + bitePulse * 0.025) * (1.0 + progress * 0.22);
+        drawBlob(out, matrix, heart, bodySide, bodyUp, bodyDepth, heartScale, time + 4.0);
+        drawBlob(out, matrix, start, viewSide, viewUp, look,
+                0.055 + progress * 0.035, time);
     }
 
     /** Both transformed arms are rebuilt against the live camera every frame. */
@@ -124,7 +170,9 @@ public final class BloodVascularTetherRenderer {
         VertexConsumer quads = consumers.getBuffer(RenderLayer.getDebugQuads());
         Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
         double time = client.world.getTime() + tickDelta;
-        double lash = BloodMagicClient.getTentacleLashTicks() / 9.0;
+        double attackProgress = BloodMagicClient.getTentacleLashProgress();
+        boolean attacking = BloodMagicClient.isTentacleLashing();
+        double lash = attacking ? Math.sin(Math.PI * Math.max(0.0, Math.min(1.0, attackProgress))) : 0.0;
         boolean firstPerson = client.options.getPerspective().isFirstPerson();
 
         double bodyYaw = Math.toRadians(client.player.getYaw());
@@ -163,6 +211,17 @@ public final class BloodVascularTetherRenderer {
                                 + lash * 0.34 + lashCurl, 0);
             }
 
+            if (attacking) {
+                double firstSweep = attackPulse(attackProgress, 0.02, 0.34);
+                double secondSweep = attackPulse(attackProgress, 0.34, 0.66);
+                double activeSweep = hand == 0 ? firstSweep : secondSweep;
+                double wrap = smoothStep(0.64, 0.84, attackProgress);
+                double slam = smoothStep(0.84, 1.0, attackProgress);
+                double cross = (hand == 0 ? 1.0 : -1.0) * activeSweep * 0.95;
+                tip = tip.add(localSide.multiply(cross - handSide * wrap * 0.62));
+                tip = tip.add(localUp.multiply(activeSweep * 0.28 - wrap * 0.42 - slam * 0.82));
+            }
+
             Vec3d relativeAnchor = anchor.subtract(camera);
             Vec3d relativeTip = tip.subtract(camera);
             double phase = hand == 0 ? 0.85 : 3.15;
@@ -197,6 +256,52 @@ public final class BloodVascularTetherRenderer {
                         .add(path.up().multiply(0.018 * Math.sin(angle)));
                 drawVessel(quads, matrix, root, fork, path.side(), path.up(),
                         0.0065, time, angle, 185, 12, 34, 238, 7);
+            }
+        }
+
+        if (attacking && attackProgress > 0.62F) {
+            LivingEntity grappleTarget = BloodTargeting.findTarget(client.world, client.player, 6.2, 0.58);
+            if (grappleTarget != null) {
+                drawGrappleWrap(quads, matrix, grappleTarget.getPos().subtract(camera),
+                        grappleTarget.getWidth(), grappleTarget.getHeight(), time, attackProgress);
+            }
+        }
+    }
+
+    private static double attackPulse(double progress, double start, double end) {
+        if (progress <= start || progress >= end) return 0.0;
+        double t = (progress - start) / (end - start);
+        return Math.sin(Math.PI * t);
+    }
+
+    private static double smoothStep(double start, double end, double value) {
+        double t = Math.max(0.0, Math.min(1.0, (value - start) / (end - start)));
+        return t * t * (3.0 - 2.0 * t);
+    }
+
+    /** Three thick spirals visibly cinch around the victim during the grapple finisher. */
+    private static void drawGrappleWrap(VertexConsumer out, Matrix4f matrix, Vec3d base,
+                                        double width, double height, double time, double progress) {
+        Vec3d up = new Vec3d(0.0, 1.0, 0.0);
+        Vec3d side = new Vec3d(1.0, 0.0, 0.0);
+        Vec3d depth = side.crossProduct(up).normalize();
+        double radius = Math.max(0.34, width * 0.66);
+        double cinch = 1.0 - smoothStep(0.84, 1.0, progress) * 0.28;
+        for (int strand = 0; strand < 3; strand++) {
+            Vec3d previous = null;
+            double phase = strand * Math.PI * 2.0 / 3.0 + time * 0.06;
+            for (int i = 0; i <= 34; i++) {
+                double t = i / 34.0;
+                double angle = phase + t * Math.PI * 3.1;
+                Vec3d point = base
+                        .add(side.multiply(Math.cos(angle) * radius * cinch))
+                        .add(depth.multiply(Math.sin(angle) * radius * cinch))
+                        .add(up.multiply(Math.max(0.3, height) * (0.08 + t * 0.82)));
+                if (previous != null) {
+                    drawTubeSegment(out, matrix, previous, point, 0.024,
+                            145 + strand * 16, 6, 29 + strand * 3, 250);
+                }
+                previous = point;
             }
         }
     }
