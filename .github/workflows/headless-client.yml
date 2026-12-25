@@ -150,18 +150,18 @@ jobs:
           grep -q "Headless test scenario spawned villager" run/logs/latest.log
 
           # Chat submission returns focus to the game; hold the actual H key.
+          scrot build/headless-test/before-h.png
           xdotool keydown h
-          sleep 2
-          if ! grep -q "Blood grasp engaged:" run/logs/latest.log; then
-            echo "H was pressed but server did not confirm a villager capture."
-            tail -n 100 run/logs/latest.log
-            exit 1
-          fi
-          sleep 4
+          sleep 6
           scrot build/headless-test/blood-grasp-in-world.png
           test -s build/headless-test/blood-grasp-in-world.png
           xdotool keyup h
           sleep 2
+          if ! grep -q "Blood grasp engaged:" run/logs/latest.log; then
+            echo "H was sent, but the server did not confirm capture. Diagnostic log:"
+            tail -n 100 run/logs/latest.log
+            exit 1
+          fi
 
           echo "PASS: integrated world loaded, test villager spawned, BloodGraspHandler engaged, and in-world frame captured."
           BASH
