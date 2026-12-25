@@ -240,10 +240,15 @@ public final class BloodVascularTetherRenderer {
 
     private static void quad(VertexConsumer out, Matrix4f matrix, Vec3d a, Vec3d b,
                              Vec3d c, Vec3d d, int red, int green, int blue, int alpha) {
+        // Emit both windings so the organic tubes remain solid from every camera angle.
         vertex(out, matrix, a, red, green, blue, alpha);
         vertex(out, matrix, b, red, green, blue, alpha);
         vertex(out, matrix, c, red, green, blue, alpha);
         vertex(out, matrix, d, red, green, blue, alpha);
+        vertex(out, matrix, d, red, green, blue, alpha);
+        vertex(out, matrix, c, red, green, blue, alpha);
+        vertex(out, matrix, b, red, green, blue, alpha);
+        vertex(out, matrix, a, red, green, blue, alpha);
     }
 
     private static void vertex(VertexConsumer out, Matrix4f matrix, Vec3d p,
