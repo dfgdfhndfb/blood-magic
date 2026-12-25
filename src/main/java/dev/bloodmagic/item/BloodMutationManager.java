@@ -121,7 +121,7 @@ public final class BloodMutationManager {
 
     private static void drawAbsorption(ServerWorld world, LivingEntity victim, ServerPlayerEntity player) {
         Vec3d start = victim.getPos().add(0.0, victim.getHeight() * 0.58, 0.0);
-        Vec3d end = player.getPos().add(0.0, player.getHeight() * 0.72, 0.0);
+        Vec3d end = player.getPos().add(0.0, player.getHeight() * 0.68, 0.0);
         Vec3d axis = end.subtract(start);
         if (axis.lengthSquared() < 0.01) return;
         Vec3d direction = axis.normalize();
@@ -129,16 +129,32 @@ public final class BloodMutationManager {
         if (side.lengthSquared() < 0.001) side = new Vec3d(1, 0, 0);
         side = side.normalize();
         Vec3d up = direction.crossProduct(side).normalize();
-        for (int i = 1; i <= 13; i++) {
-            double t = i / 14.0;
-            double angle = t * Math.PI * 8.0 + world.getTime() * 0.1;
-            Vec3d point = start.lerp(end, t)
-                    .add(side.multiply(Math.cos(angle) * 0.12))
-                    .add(up.multiply(Math.sin(angle) * 0.12));
-            world.spawnParticles(ModParticles.BLOOD_MOTE, point.x, point.y, point.z,
-                    2, 0.025, 0.025, 0.025, 0.012);
+
+        // Three uneven spirals peel the victim's biomass away and stream it into the player's chest.
+        for (int strand = 0; strand < 3; strand++) {
+            double phase = strand * Math.PI * 2.0 / 3.0 + world.getTime() * 0.18;
+            for (int i = 1; i <= 18; i++) {
+                double t = i / 19.0;
+                double angle = phase + t * Math.PI * 6.5;
+                double radius = 0.16 * (1.0 - t) + 0.025;
+                Vec3d point = start.lerp(end, t)
+                        .add(side.multiply(Math.cos(angle) * radius))
+                        .add(up.multiply(Math.sin(angle) * radius));
+                Vec3d velocity = direction.multiply(0.10 + t * 0.08)
+                        .add(side.multiply(-Math.sin(angle) * 0.018))
+                        .add(up.multiply(Math.cos(angle) * 0.018));
+                // count=0 emits one particle with the supplied directional velocity.
+                world.spawnParticles(ModParticles.BLOOD_MOTE,
+                        point.x, point.y, point.z, 0,
+                        velocity.x, velocity.y, velocity.z, 1.0);
+            }
         }
-        world.spawnParticles(ModParticles.BLOOD_VAPOR, start.x, start.y, start.z,
-                3, 0.12, 0.12, 0.12, 0.015);
+
+        world.spawnParticles(ModParticles.BLOOD_MOTE,
+                start.x, start.y, start.z, 24, 0.20, 0.25, 0.20, 0.055);
+        world.spawnParticles(ModParticles.BLOOD_VAPOR,
+                start.x, start.y, start.z, 8, 0.14, 0.18, 0.14, 0.018);
+        world.spawnParticles(ModParticles.BLOOD_MOTE,
+                end.x, end.y, end.z, 12, 0.10, 0.15, 0.10, 0.04);
     }
 }
