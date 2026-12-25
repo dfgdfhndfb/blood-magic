@@ -65,10 +65,10 @@ public final class BloodAbilityCaster {
             thrall.setPersistent();
             thrall.setHealth(thrall.getMaxHealth());
             world.spawnEntity(thrall);
-            world.spawnParticles(ModParticles.BLOOD_MOTE, x, player.getY() + 0.08, z,
-                    26, 0.34, 0.10, 0.34, 0.055);
-            world.spawnParticles(ModParticles.BLOOD_VAPOR, x, player.getY() + 0.12, z,
-                    5, 0.18, 0.07, 0.18, 0.012);
+            world.spawnParticles(ModParticles.BLOOD_MOTE, x, player.getY() + 0.05, z,
+                    12, 0.18, 0.07, 0.18, 0.028);
+            world.spawnParticles(ModParticles.BLOOD_VAPOR, x, player.getY() + 0.10, z,
+                    3, 0.10, 0.05, 0.10, 0.006);
         }
         world.playSound(null, player.getX(), player.getY(), player.getZ(),
                 ModSounds.BLOOD_RELEASE, SoundCategory.PLAYERS, 1.2F, 0.55F);
@@ -126,7 +126,7 @@ public final class BloodAbilityCaster {
             double distance = toTarget.length();
             if (distance > reach || distance < 0.01
                     || toTarget.normalize().dotProduct(look) < 0.88 - charge * 0.12) continue;
-            target.damage(world.getDamageSources().magic(), 3.0F + charge * 5.0F);
+            target.damage(world.getDamageSources().playerAttack(player), 3.0F + charge * 5.0F);
             target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS,
                     80 + (int)(charge * 80), 1, false, true, true));
             target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS,

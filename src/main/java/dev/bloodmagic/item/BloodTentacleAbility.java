@@ -75,6 +75,7 @@ public final class BloodTentacleAbility {
                 || BloodMutationManager.hasMemory(player, "drowned");
         boolean blast = BloodMutationManager.hasMemory(player, "creeper");
         boolean boar = BloodMutationManager.hasMemory(player, "pig");
+        boolean titan = BloodMutationManager.hasMemory(player, "iron_golem");
 
         Vec3d look = player.getRotationVec(1.0F).normalize();
         Vec3d origin = player.getEyePos().add(look.multiply(0.35));
@@ -107,12 +108,13 @@ public final class BloodTentacleAbility {
             return;
         }
 
-        float damage = 6.0F + Math.min(24, chargedTicks) * 0.18F + (boar ? 2.0F : 0.0F);
+        float damage = 6.0F + Math.min(24, chargedTicks) * 0.18F
+                + (boar ? 2.0F : 0.0F) + (titan ? 2.5F : 0.0F);
         LivingEntity primary = targets.getFirst();
         for (int i = 0; i < targets.size(); i++) {
             LivingEntity target = targets.get(i);
             float localDamage = damage * (i == 0 ? 1.0F : boneAim ? 0.72F : 0.55F);
-            if (target.damage(world.getDamageSources().magic(), localDamage)) {
+            if (target.damage(world.getDamageSources().playerAttack(player), localDamage)) {
                 target.addVelocity(look.x * 0.42, 0.16 + look.y * 0.28, look.z * 0.42);
                 target.velocityModified = true;
                 if (venom) target.addStatusEffect(
@@ -125,7 +127,7 @@ public final class BloodTentacleAbility {
                     for (var nearby : world.getOtherEntities(player, target.getBoundingBox().expand(1.65),
                             e -> e instanceof LivingEntity living && living.isAlive() && e != target)) {
                         LivingEntity splash = (LivingEntity) nearby;
-                        splash.damage(world.getDamageSources().magic(), 2.5F);
+                        splash.damage(world.getDamageSources().playerAttack(player), 2.5F);
                     }
                     world.spawnParticles(ModParticles.BLOOD_MOTE,
                             target.getX(), target.getY() + 0.45, target.getZ(),

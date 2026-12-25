@@ -51,7 +51,7 @@ public final class BloodGlobEntity extends ThrownItemEntity {
             if (hitResult instanceof EntityHitResult entityHit) {
                 Entity hit = entityHit.getEntity();
                 if (hit instanceof LivingEntity target && target != getOwner() && target.isAlive()) {
-                    target.damage(getDamageSources().magic(), 3.0F);
+                    target.damage(getDamageSources().thrown(this, getOwner()), 3.0F);
                     target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 90, 1, false, true, true));
                     target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 55, 0, false, true, true));
                     getWorld().playSound(null, getX(), getY(), getZ(), ModSounds.BLOOD_RELEASE,

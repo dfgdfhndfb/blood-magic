@@ -1,7 +1,8 @@
 package dev.bloodmagic.client.render;
 
 import dev.bloodmagic.client.BloodMagicClient;
-import dev.bloodmagic.entity.BloodDoubleEntity;
+import dev.bloodmagic.item.BloodTargeting;
+import net.minecraft.entity.LivingEntity;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
@@ -38,14 +39,7 @@ public final class BloodVascularTetherRenderer {
         Vec3d camera = context.camera().getPos();
         Vec3d eye = client.player.getCameraPosVec(tickDelta);
         Vec3d look = client.player.getRotationVec(tickDelta).normalize();
-        BloodDoubleEntity target = client.world.getEntitiesByClass(BloodDoubleEntity.class,
-                        client.player.getBoundingBox().expand(8.0),
-                        entity -> entity.isAlive()
-                                && entity.getBoundingBox().getCenter().subtract(eye).length() < 8.0
-                                && entity.getBoundingBox().getCenter().subtract(eye).normalize().dotProduct(look) > 0.58)
-                .stream()
-                .min((a, b) -> Double.compare(a.squaredDistanceTo(client.player), b.squaredDistanceTo(client.player)))
-                .orElse(null);
+        LivingEntity target = BloodTargeting.findTarget(client.world, client.player, 8.0, 0.72);
         if (target == null) return;
 
         Vec3d right = look.crossProduct(new Vec3d(0, 1, 0));
@@ -59,90 +53,59 @@ public final class BloodVascularTetherRenderer {
         Vec3d source = firstPerson
                 ? eye.add(look.multiply(0.53)).add(right.multiply(0.27)).add(0, -0.34, 0)
                 : client.player.getPos().add(look.multiply(0.34)).add(right.multiply(0.30)).add(0, 1.05, 0);
-        Vec3d relic = target.getPos().add(0, target.getHeight() * 0.57, 0);
+        Vec3d targetPoint = target.getPos().add(0.0, target.getHeight() * 0.58, 0.0);
         Vec3d cameraRelativeSource = source.subtract(camera);
-        Vec3d cameraRelativeRelic = relic.subtract(camera);
-
+        Vec3d cameraRelativeTarget = targetPoint.subtract(camera);
         VertexConsumerProvider consumers = context.consumers();
         if (consumers == null) return;
         VertexConsumer quads = consumers.getBuffer(RenderLayer.getDebugQuads());
         Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
         double time = client.world.getTime() + tickDelta;
-        double pulse = 0.82 + 0.18 * Math.sin(time * 0.34);
-
-        // A dense, irregular blood mass replaces the visual silhouette of the hand.
-        drawBlob(quads, matrix, cameraRelativeSource, right, up, look, 0.075 * pulse, time);
-
-        Vec3d axis = cameraRelativeRelic.subtract(cameraRelativeSource);
-        double distance = axis.length();
-        if (distance < 0.08) return;
-        Vec3d direction = axis.normalize();
-        Vec3d side = direction.crossProduct(new Vec3d(0, 1, 0));
-        if (side.lengthSquared() < 0.001) side = direction.crossProduct(new Vec3d(1, 0, 0));
-        side = side.normalize();
-        Vec3d binormal = direction.crossProduct(side).normalize();
-
-        // A thick, tapering strike-tendril forms the main silhouette.
-        drawMainTendril(quads, matrix, cameraRelativeSource, cameraRelativeRelic, side, binormal, time);
-
-        // A separate living, plated blood tentacle grows out of the player's arm.
-        // It is deliberately independent from the vascular tether below.
-        TentaclePath tentaclePath = drawLivingTentacle(quads, matrix, cameraRelativeSource,
-                cameraRelativeRelic, side, binormal, time);
-
-        // Original arteries and veins now use the exact animated centerline
-        // of the thick appendage. They cannot remain straight when it bends.
-        for (int strand = 0; strand < 5; strand++) {
-            drawTentacleCoil(quads, matrix, tentaclePath.centers(), tentaclePath.radii(),
-                    tentaclePath.side(), tentaclePath.up(), time,
-                    strand * (Math.PI * 2.0 / 5.0), 2.1 + (strand % 2) * 0.45,
-                    strand % 2 == 0 ? 0.009 : 0.006,
-                    strand % 2 == 0 ? 194 : 112, strand % 2 == 0 ? 15 : 5,
-                    strand % 2 == 0 ? 34 : 19, 250);
-        }
-        // Branching capillaries sprout directly from the curved main body.
-        for (int branch = 0; branch < 14; branch++) {
-            double t = 0.12 + (branch / 14.0) * 0.76;
-            double scaled = t * (tentaclePath.centers().length - 1);
-            int index = Math.min(tentaclePath.centers().length - 2, (int)scaled);
-            double local = scaled - index;
-            Vec3d rootCenter = tentaclePath.centers()[index].lerp(
-                    tentaclePath.centers()[index + 1], local);
-            double bodyRadius = tentaclePath.radii()[index] * (1.0 - local)
-                    + tentaclePath.radii()[index + 1] * local;
-            double angle = branch * 2.399963;
-            Vec3d radial = tentaclePath.side().multiply(Math.cos(angle))
-                    .add(tentaclePath.up().multiply(Math.sin(angle)));
-            Vec3d root = rootCenter.add(radial.multiply(bodyRadius * 0.82));
-            Vec3d fork = root.add(radial.multiply(0.055 + (branch % 3) * 0.012))
-                    .add(tentaclePath.up().multiply(Math.sin(angle * 1.7) * 0.025));
-            Vec3d tip = fork.add(radial.multiply(0.035)).subtract(
-                    cameraRelativeRelic.subtract(cameraRelativeSource).normalize().multiply(0.035));
-            drawVessel(quads, matrix, root, fork, tentaclePath.side(), tentaclePath.up(),
-                    0.0048, time, angle, 155, 8, 25, 235, 7);
-            drawVessel(quads, matrix, fork, tip, tentaclePath.side(), tentaclePath.up(),
-                    0.0032, time, angle + 1.1, 105, 4, 17, 220, 5);
-        }
-
-        // The extraction point is not a dangling string endpoint: vessels
-        // wrap around a compact, contracting vascular rosette on the chest.
-        for (int ring = 0; ring < 3; ring++) {
-            double radius = 0.065 - ring * 0.014 + Math.sin(time * 0.32 + ring) * 0.008;
-            Vec3d previous = null;
-            for (int i = 0; i <= 28; i++) {
-                double a = i * Math.PI * 2.0 / 28.0 + time * (0.035 + ring * 0.012);
-                Vec3d point = cameraRelativeRelic
-                        .add(side.multiply(Math.cos(a) * radius))
-                        .add(binormal.multiply(Math.sin(a) * radius));
-                if (previous != null) drawTubeSegment(quads, matrix, previous, point, 0.006,
-                        205, 12 + ring * 5, 26, 235);
-                previous = point;
-            }
-        }
-        drawBlob(quads, matrix, cameraRelativeRelic, side, binormal, direction,
-                0.028 * (0.85 + 0.15 * Math.sin(time * 0.48)), time + 4.0);
+        drawEssenceTether(quads, matrix, cameraRelativeSource, cameraRelativeTarget, right, up, look, time);
     }
 
+
+    /** A thin living vessel draws essence from the selected creature into the player's palm. */
+    private static void drawEssenceTether(VertexConsumer out, Matrix4f matrix,
+                                          Vec3d start, Vec3d end, Vec3d viewSide,
+                                          Vec3d viewUp, Vec3d look, double time) {
+        Vec3d axis = end.subtract(start);
+        if (axis.lengthSquared() < 0.04) return;
+        Vec3d forward = axis.normalize();
+        Vec3d side = forward.crossProduct(new Vec3d(0, 1, 0));
+        if (side.lengthSquared() < 0.001) side = viewSide;
+        side = side.normalize();
+        Vec3d up = forward.crossProduct(side).normalize();
+        drawBlob(out, matrix, start, viewSide, viewUp, look, 0.036, time);
+        drawBlob(out, matrix, end, side, up, forward, 0.028, time + 2.0);
+
+        Vec3d previous = null;
+        Vec3d[] previousVeins = new Vec3d[2];
+        for (int i = 0; i <= 44; i++) {
+            double t = i / 44.0;
+            double envelope = Math.sin(Math.PI * t);
+            Vec3d center = start.lerp(end, t)
+                    .add(side.multiply(Math.sin(t * 8.0 + time * 0.07) * 0.024 * envelope))
+                    .add(up.multiply(Math.cos(t * 6.0 - time * 0.055) * 0.017 * envelope));
+            if (previous != null) {
+                drawTubeSegment(out, matrix, previous, center, 0.012 * (1.0 - t) + 0.0045,
+                        148 + (int)(30 * (0.5 + 0.5 * Math.sin(time * 0.19 - t * 12.0))),
+                        5, 24, 236);
+            }
+            previous = center;
+            double angle = t * Math.PI * 4.0 + time * 0.10;
+            for (int strand = 0; strand < 2; strand++) {
+                double a = angle + strand * Math.PI;
+                Vec3d point = center.add(side.multiply(Math.cos(a) * 0.018))
+                        .add(up.multiply(Math.sin(a) * 0.018));
+                if (previousVeins[strand] != null) {
+                    drawTubeSegment(out, matrix, previousVeins[strand], point, 0.0026,
+                            strand == 0 ? 162 : 112, 7, strand == 0 ? 29 : 19, 218);
+                }
+                previousVeins[strand] = point;
+            }
+        }
+    }
 
     /** Both transformed arms are rebuilt against the live camera every frame. */
     private static void renderAbilityTentacles(WorldRenderContext context, MinecraftClient client) {
@@ -176,28 +139,28 @@ public final class BloodVascularTetherRenderer {
             Vec3d localUp;
             if (firstPerson) {
                 // The roots are placed just beyond each first-person wrist and follow view yaw/pitch.
-                anchor = eye.add(look.multiply(0.48)).add(right.multiply(handSide * 0.31))
-                        .add(viewUp.multiply(-0.33));
+                anchor = eye.add(look.multiply(0.38)).add(right.multiply(handSide * 0.25))
+                        .add(viewUp.multiply(-0.29));
                 localSide = right;
                 localUp = viewUp;
                 double wave = Math.sin(time * 0.135 + hand * Math.PI) * 0.24;
                 double lashCurl = Math.sin(time * 0.28 + hand * 2.0) * 0.12;
-                tip = anchor.add(look.multiply(2.85 + lash * 0.95))
-                        .add(right.multiply(handSide * (0.46 + wave)))
-                        .add(viewUp.multiply(-0.02 + Math.cos(time * 0.11 + hand) * 0.18
-                                + lash * 0.42 + lashCurl));
+                tip = anchor.add(look.multiply(2.35 + lash * 0.75))
+                        .add(right.multiply(handSide * (0.35 + wave * 0.82)))
+                        .add(viewUp.multiply(-0.08 + Math.cos(time * 0.11 + hand) * 0.15
+                                + lash * 0.32 + lashCurl));
             } else {
                 // In third person the roots remain attached to the player's shoulder/forearm line.
-                anchor = client.player.getPos().add(bodyForward.multiply(0.20))
-                        .add(bodyRight.multiply(handSide * 0.31)).add(0, 1.02, 0);
+                anchor = client.player.getPos().add(bodyForward.multiply(0.12))
+                        .add(bodyRight.multiply(handSide * 0.28)).add(0, 1.30, 0);
                 localSide = bodyRight;
                 localUp = worldUp;
                 double wave = Math.sin(time * 0.135 + hand * Math.PI) * 0.26;
                 double lashCurl = Math.sin(time * 0.28 + hand * 2.0) * 0.13;
-                tip = anchor.add(look.multiply(3.0 + lash * 1.0))
-                        .add(bodyRight.multiply(handSide * (0.58 + wave)))
-                        .add(0, -0.12 + Math.cos(time * 0.11 + hand) * 0.24
-                                + lash * 0.45 + lashCurl, 0);
+                tip = anchor.add(look.multiply(2.55 + lash * 0.82))
+                        .add(bodyRight.multiply(handSide * (0.45 + wave * 0.82)))
+                        .add(0, -0.10 + Math.cos(time * 0.11 + hand) * 0.19
+                                + lash * 0.34 + lashCurl, 0);
             }
 
             Vec3d relativeAnchor = anchor.subtract(camera);
@@ -206,18 +169,20 @@ public final class BloodVascularTetherRenderer {
             TentaclePath path = drawLivingTentacle(quads, matrix, relativeAnchor, relativeTip,
                     localSide, localUp, time + hand * 4.0, phase);
             drawBlob(quads, matrix, relativeAnchor, localSide, localUp, look,
-                    0.092 + lash * 0.018, time + hand);
+                    0.036 + lash * 0.008, time + hand);
+            drawBlob(quads, matrix, relativeTip, localSide, localUp, look,
+                    0.020 + lash * 0.008, time + hand + 1.0);
 
             // Thick artery, two thinner veins and branching capillaries wrap each arm.
             for (int strand = 0; strand < 3; strand++) {
                 drawTentacleCoil(quads, matrix, path.centers(), path.radii(), path.side(), path.up(),
                         time + hand * 3.0, phase + strand * 2.094,
-                        2.4 + strand * 0.42, strand == 0 ? 0.010 : 0.006,
+                        1.65 + strand * 0.32, strand == 0 ? 0.007 : 0.004,
                         strand == 0 ? 205 : 118, strand == 0 ? 9 : 5,
                         strand == 0 ? 29 : 18, 245);
             }
-            for (int branch = 0; branch < 7; branch++) {
-                double t = 0.18 + branch * 0.10;
+            for (int branch = 0; branch < 5; branch++) {
+                double t = 0.18 + branch * 0.145;
                 double scaled = t * (path.centers().length - 1);
                 int index = Math.min(path.centers().length - 2, (int)scaled);
                 double local = scaled - index;
@@ -256,8 +221,8 @@ public final class BloodVascularTetherRenderer {
 
         // The reference has a broad, tapered, sharply faceted Minecraft-style
         // appendage, not a smooth hose. Keep its silhouette angular and chunky.
-        final int steps = 17;
-        final int sides = 6;
+        final int steps = 21;
+        final int sides = 8;
         Vec3d[][] rings = new Vec3d[steps + 1][sides];
         Vec3d[] centers = new Vec3d[steps + 1];
         double[] radii = new double[steps + 1];
@@ -272,7 +237,7 @@ public final class BloodVascularTetherRenderer {
                     .add(lateral.multiply(bend + 0.10 * (1.0 - t)))
                     .add(vertical.multiply(lift - 0.025));
             centers[i] = center;
-            double radius = (0.125 * Math.pow(1.0 - t, 0.78) + 0.012)
+            double radius = (0.082 * Math.pow(1.0 - t, 0.76) + 0.009)
                     * (1.0 + 0.045 * Math.sin(time * 0.22 - t * 11.0));
             radii[i] = radius;
             for (int j = 0; j < sides; j++) {
@@ -292,13 +257,13 @@ public final class BloodVascularTetherRenderer {
                 int n = (j + 1) % sides;
                 double wave = 0.5 + 0.5 * Math.sin(time * 0.17 - t * 10.0 + j * 1.25);
                 int r, g, bl;
-                int panel = (j + (int)(t * 5.0)) % 6;
-                if (panel == 0 || panel == 3) {
-                    r = (int)(12 + wave * 17); g = (int)(12 + wave * 14); bl = (int)(17 + wave * 18);
-                } else if (panel == 1 || panel == 4) {
-                    r = (int)(72 + wave * 58); g = (int)(3 + wave * 12); bl = (int)(18 + wave * 24);
+                int panel = (j + (int)(t * 5.0)) % 8;
+                if (panel == 0 || panel == 4) {
+                    r = (int)(23 + wave * 18); g = (int)(5 + wave * 7); bl = (int)(15 + wave * 12);
+                } else if (panel == 1 || panel == 5) {
+                    r = (int)(92 + wave * 38); g = (int)(5 + wave * 8); bl = (int)(25 + wave * 16);
                 } else {
-                    r = (int)(35 + wave * 38); g = (int)(2 + wave * 8); bl = (int)(11 + wave * 17);
+                    r = (int)(54 + wave * 40); g = (int)(3 + wave * 7); bl = (int)(19 + wave * 13);
                 }
                 quad(out, matrix, rings[i][j], rings[i][n], rings[i + 1][n], rings[i + 1][j],
                         r, g, bl, 255);
@@ -311,12 +276,12 @@ public final class BloodVascularTetherRenderer {
             double t = (double)index / steps;
             for (int j = 0; j < sides; j++) {
                 int n = (j + 1) % sides;
-                Vec3d outward = lateral.multiply(Math.cos(j * Math.PI / 3.0))
-                        .add(vertical.multiply(Math.sin(j * Math.PI / 3.0)));
+                Vec3d outward = lateral.multiply(Math.cos(j * Math.PI * 2.0 / sides))
+                        .add(vertical.multiply(Math.sin(j * Math.PI * 2.0 / sides)));
                 Vec3d lift = outward.multiply(0.009 * (1.0 - t * 0.35));
                 quad(out, matrix, rings[index][j].add(lift), rings[index][n].add(lift),
                         rings[index + 1][n].add(lift), rings[index + 1][j].add(lift),
-                        83, 5, 20, 255);
+                        103, 8, 29, 245);
             }
             // Short, blocky side ridges rather than needle-like spikes.
             if (segment < 8) {

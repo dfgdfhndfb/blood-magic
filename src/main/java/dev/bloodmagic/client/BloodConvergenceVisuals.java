@@ -2,6 +2,7 @@ package dev.bloodmagic.client;
 
 import dev.bloodmagic.registry.ModParticles;
 import dev.bloodmagic.item.BloodAbilityState;
+import dev.bloodmagic.item.BloodTargeting;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -62,14 +63,7 @@ public final class BloodConvergenceVisuals {
     private static void drawTendrilHuggingParticles(MinecraftClient client, ClientPlayerEntity player) {
         Vec3d eye = player.getCameraPosVec(1.0F);
         Vec3d look = player.getRotationVec(1.0F).normalize();
-        var target = client.world.getEntitiesByClass(dev.bloodmagic.entity.BloodDoubleEntity.class,
-                        player.getBoundingBox().expand(8.0),
-                        entity -> entity.isAlive()
-                                && entity.getBoundingBox().getCenter().subtract(eye).length() < 8.0
-                                && entity.getBoundingBox().getCenter().subtract(eye).normalize().dotProduct(look) > 0.58)
-                .stream()
-                .min((a, b) -> Double.compare(a.squaredDistanceTo(player), b.squaredDistanceTo(player)))
-                .orElse(null);
+        var target = BloodTargeting.findTarget(client.world, player, 8.0, 0.72);
         if (target == null) return;
 
         Vec3d right = look.crossProduct(new Vec3d(0, 1, 0));
