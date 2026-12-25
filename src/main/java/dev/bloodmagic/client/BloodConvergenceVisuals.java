@@ -1,6 +1,7 @@
 package dev.bloodmagic.client;
 
 import dev.bloodmagic.registry.ModParticles;
+import dev.bloodmagic.item.BloodAbilityState;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -147,6 +148,10 @@ public final class BloodConvergenceVisuals {
 
     private static void drawConvergence(MinecraftClient client, ClientPlayerEntity player) {
         Vec3d camera = client.gameRenderer.getCamera().getPos();
+        if (BloodMagicClient.getSelectedAbility() == BloodAbilityState.MODE_THRALL) {
+            drawSummonCharging(client, player);
+            return;
+        }
         double yaw = Math.toRadians(player.getYaw());
         Vec3d right = new Vec3d(Math.cos(yaw), 0, Math.sin(yaw));
         Vec3d forward = new Vec3d(-Math.sin(yaw), 0, Math.cos(yaw));
@@ -221,7 +226,83 @@ public final class BloodConvergenceVisuals {
         }
     }
 
+    /** Hands spread wide while a dense blood knot forms, then all motion pulls toward the ground. */
+    private static void drawSummonCharging(MinecraftClient client, ClientPlayerEntity player) {
+        Vec3d camera = client.gameRenderer.getCamera().getPos();
+        Vec3d look = player.getRotationVec(1.0F).normalize();
+        Vec3d right = look.crossProduct(new Vec3d(0, 1, 0));
+        if (right.lengthSquared() < 0.001) right = new Vec3d(1, 0, 0);
+        right = right.normalize();
+        double charge = Math.max(0.0, Math.min(1.0, BloodMagicClient.getAbilityChargeTicks() / 36.0));
+        double time = player.age * 0.23;
+        for (int side : new int[]{-1, 1}) {
+            Vec3d palm = camera.add(look.multiply(0.58 + charge * 0.12))
+                    .add(right.multiply(side * (0.32 + charge * 0.22))).add(0, -0.34, 0);
+            for (int strand = 0; strand < 5; strand++) {
+                double phase = time * 1.1 + strand * Math.PI * 2.0 / 5.0 + side * 0.7;
+                for (int segment = 0; segment < 4; segment++) {
+                    double t = segment / 3.0;
+                    double radius = 0.10 + charge * 0.035;
+                    Vec3d point = palm.add(right.multiply(Math.cos(phase + t * 1.8) * radius * t))
+                            .add(0, Math.sin(phase + t * 2.2) * 0.035, 0)
+                            .add(look.multiply(Math.sin(phase + t * 1.8) * radius * 0.30));
+                    client.world.addParticle(ModParticles.BLOOD_MOTE, point.x, point.y, point.z,
+                            -right.x * side * 0.008, 0.008 + charge * 0.014, -right.z * side * 0.008);
+                }
+            }
+        }
+
+        Vec3d core = camera.add(look.multiply(0.94 + charge * 0.12)).add(0, -0.33, 0);
+        double coreRadius = 0.20 - charge * 0.10;
+        int motes = 5 + (int)(charge * 13.0);
+        for (int i = 0; i < motes; i++) {
+            double angle = time * (1.2 + charge) + i * Math.PI * 2.0 / motes;
+            Vec3d point = core.add(right.multiply(Math.cos(angle) * coreRadius))
+                    .add(0, Math.sin(angle * 1.3) * coreRadius * 0.60, 0)
+                    .add(look.multiply(Math.sin(angle) * coreRadius * 0.42));
+            Vec3d inward = core.subtract(point).normalize().multiply(0.025 + charge * 0.035);
+            client.world.addParticle(ModParticles.BLOOD_MOTE, point.x, point.y, point.z,
+                    inward.x, inward.y + 0.006, inward.z);
+        }
+        if (player.age % 2 == 0) {
+            client.world.addParticle(ModParticles.BLOOD_VAPOR, core.x, core.y - 0.06, core.z,
+                    0, 0.008, 0);
+        }
+    }
+
+    /** Ground-level ring and low vapor plume mark the moment the biomasses push out of the floor. */
+    private static void releaseSummonBurst(MinecraftClient client, ClientPlayerEntity player) {
+        Vec3d floor = player.getPos().add(0.0, 0.08, 0.0);
+        for (int ring = 0; ring < 2; ring++) {
+            double radius = ring == 0 ? 0.60 : 1.05;
+            for (int i = 0; i < 40; i++) {
+                double angle = i * Math.PI * 2.0 / 40.0 + ring * 0.06;
+                double x = floor.x + Math.cos(angle) * radius;
+                double z = floor.z + Math.sin(angle) * radius;
+                client.world.addParticle(ModParticles.BLOOD_MOTE, x, floor.y, z,
+                        Math.cos(angle) * 0.035, 0.018 + ring * 0.009, Math.sin(angle) * 0.035);
+            }
+        }
+        for (int i = 0; i < 7; i++) {
+            double angle = i * Math.PI * 2.0 / 7.0;
+            Vec3d point = floor.add(Math.cos(angle) * 0.38, 0.12, Math.sin(angle) * 0.38);
+            client.world.addParticle(ModParticles.BLOOD_VAPOR, point.x, point.y, point.z,
+                    Math.cos(angle) * 0.004, 0.016, Math.sin(angle) * 0.004);
+        }
+        Vec3d center = floor.add(0, 0.10, 0);
+        for (int i = 0; i < 24; i++) {
+            double angle = i * Math.PI * 2.0 / 24.0;
+            client.world.addParticle(ModParticles.BLOOD_MOTE,
+                    center.x + Math.cos(angle) * 0.20, center.y, center.z + Math.sin(angle) * 0.20,
+                    Math.cos(angle) * 0.012, 0.047, Math.sin(angle) * 0.012);
+        }
+    }
+
     private static void releaseBurst(MinecraftClient client, ClientPlayerEntity player) {
+        if (BloodMagicClient.getSelectedAbility() == BloodAbilityState.MODE_THRALL) {
+            releaseSummonBurst(client, player);
+            return;
+        }
         Vec3d camera = client.gameRenderer.getCamera().getPos();
         Vec3d forward = player.getRotationVec(1.0F).normalize();
         Vec3d right = forward.crossProduct(new Vec3d(0, 1, 0)).normalize();
