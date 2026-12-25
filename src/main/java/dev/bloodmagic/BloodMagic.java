@@ -64,7 +64,12 @@ public final class BloodMagic implements ModInitializer {
             ServerPlayNetworking.send(handler.player, new SelectBloodAbilityPayload(mode));
         });
 
-        ServerTickEvents.END_SERVER_TICK.register(server -> {\n            BloodMagicRuntime.getInstance().tickServer();\n            BloodGraspHandler.tick(server);\n        });\n        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->\n                BloodGraspHandler.onDisconnect(handler.player));
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            BloodMagicRuntime.getInstance().tickServer();
+            BloodGraspHandler.tick(server);
+        });
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+                BloodGraspHandler.onDisconnect(handler.player));
         LOGGER.info("Blood Magic initialized with persistent player ability selection.");
     }
 }
