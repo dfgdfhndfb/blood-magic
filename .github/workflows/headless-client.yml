@@ -93,6 +93,8 @@ jobs:
               sleep 2
             done
             grep -q "Blood Magic initialized with persistent player ability selection" run/logs/latest.log
+            # The initializer runs before the first fully rendered title frame; allow LWJGL to finish opening the window.
+            sleep 15
 
             # Use OCR-driven clicks so the workflow is not tied to a fixed GUI scale.
             python3 build/headless-test/click_text.py "Singleplayer"
