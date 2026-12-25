@@ -158,8 +158,11 @@ jobs:
             tail -n 120 run/logs/latest.log
             exit 1
           fi
+          # Capture the completed state as a second genuine Minecraft-client frame.
+          scrot build/headless-test/blood-relic-extracted.png
+          test -s build/headless-test/blood-relic-extracted.png
 
-          echo "PASS: integrated world loaded, Blood Double spawned, H extracted the relic into inventory, the double survived, and an in-world frame was captured."
+          echo "PASS: integrated world loaded, Blood Double spawned, H extracted the relic into inventory, the double survived, and both in-world frames were captured."
           BASH
 
           xvfb-run -a -s "-screen 0 1280x720x24" bash build/headless-test/run-client-test.sh
