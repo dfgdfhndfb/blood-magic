@@ -149,6 +149,9 @@ jobs:
           sleep 4
           grep -q "Headless test scenario spawned villager" run/logs/latest.log
 
+          xdotool windowfocus --sync "$WINDOW_ID"
+          xdotool mousemove --sync 640 360 click 1
+          sleep 0.5
           xdotool keydown h
           sleep 2
           if ! grep -q "Blood grasp engaged:" run/logs/latest.log; then
