@@ -122,7 +122,7 @@ jobs:
 
           READY=0
           for i in $(seq 1 180); do
-            if grep -Eqi "joined the game|Preparing spawn area|Preparing start region|logged in with entity id" run/logs/latest.log; then READY=1; break; fi
+            if grep -q "joined the game" run/logs/latest.log; then READY=1; break; fi
             sleep 2
           done
           if [ "$READY" -ne 1 ]; then
@@ -132,6 +132,7 @@ jobs:
             tesseract build/headless-test/ui.png stdout 2>/dev/null || true
             exit 1
           fi
+          sleep 5
           # Dismiss vanilla first-world movement tutorial before taking the ability screenshot.
           xdotool keydown w
           sleep 0.4
