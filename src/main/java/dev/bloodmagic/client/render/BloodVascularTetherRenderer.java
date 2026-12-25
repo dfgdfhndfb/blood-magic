@@ -81,8 +81,8 @@ public final class BloodVascularTetherRenderer {
         drawMainTendril(quads, matrix, cameraRelativeSource, cameraRelativeRelic, side, binormal, time);
 
         // Eight primary arteries/veins erupt from the same palm knot.
-        for (int strand = 0; strand < 8; strand++) {
-            double angle = strand * Math.PI * 2.0 / 8.0;
+        for (int strand = 0; strand < 5; strand++) {
+            double angle = strand * Math.PI * 2.0 / 5.0;
             double spread = 0.075 + (strand % 3) * 0.028;
             Vec3d offset = right.multiply(Math.cos(angle) * spread)
                     .add(up.multiply(Math.sin(angle) * spread));
@@ -98,8 +98,8 @@ public final class BloodVascularTetherRenderer {
 
         // Fine capillaries branch off the arteries, split again, and converge
         // on a single pulsing puncture point inside the Blood Double.
-        for (int branch = 0; branch < 18; branch++) {
-            double t = 0.20 + (branch % 9) * 0.075;
+        for (int branch = 0; branch < 10; branch++) {
+            double t = 0.20 + (branch % 5) * 0.12;
             double angle = branch * 2.399963;
             Vec3d root = cameraRelativeSource.lerp(cameraRelativeRelic, t)
                     .add(side.multiply(Math.cos(angle) * 0.045))
@@ -199,10 +199,10 @@ public final class BloodVascularTetherRenderer {
             double envelope = Math.sin(Math.PI * Math.pow(t, 0.72));
             double wave = Math.sin(t * 17.0 + time * 0.16 + phase);
             Vec3d center = start.lerp(end, t)
-                    .add(tangentSide.multiply(Math.cos(phase) * Math.sin(Math.PI * t) * 0.22
-                            + Math.sin(t * 12.0 + phase) * 0.045 * envelope))
-                    .add(tangentUp.multiply(Math.sin(phase) * Math.sin(Math.PI * t) * 0.18
-                            + Math.cos(t * 10.0 + phase) * 0.04 * envelope));
+                    .add(tangentSide.multiply(Math.cos(phase) * Math.sin(Math.PI * t) * 0.065
+                            + Math.sin(t * 12.0 + phase) * 0.018 * envelope))
+                    .add(tangentUp.multiply(Math.sin(phase) * Math.sin(Math.PI * t) * 0.055
+                            + Math.cos(t * 10.0 + phase) * 0.016 * envelope));
             double localRadius = radius * (0.68 + 0.32 * envelope) * (1.0 + 0.12 * wave)
                     * (0.92 + 0.08 * Math.sin(time * 0.38 + phase));
             Vec3d[] ring = new Vec3d[TUBE_SIDES];
