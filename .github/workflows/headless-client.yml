@@ -95,9 +95,13 @@ jobs:
           test "$READY" -eq 1
           sleep 15
 
-          # Fixed 1280x720 GUI coordinates: title -> world list -> create-world screen.
-          xdotool mousemove 640 356 click 1
-          sleep 4
+          # Give the game window focus, dismiss the first-run welcome screen, then open Singleplayer.
+          WINDOW_ID=$(xdotool search --onlyvisible --class java | head -n 1)
+          xdotool windowactivate --sync "$WINDOW_ID"
+          xdotool key Tab Tab Tab Tab Return
+          sleep 5
+          xdotool key Return
+          sleep 5
           scrot build/headless-test/world-list.png
           xdotool mousemove 640 650 click 1
           sleep 4
