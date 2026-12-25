@@ -104,15 +104,21 @@ jobs:
           sleep 5
           scrot build/headless-test/main-menu.png
           # Minecraft menu buttons are centered at stable coordinates in the 1280x720 virtual display.
-          xdotool mousemove 640 356 click 1
-          sleep 5
+          xdotool mousemove --sync 640 356
+          xdotool click --repeat 2 --delay 250 1
+          sleep 3
           scrot build/headless-test/world-list.png
+          echo "World-list screen OCR:"
+          tesseract build/headless-test/world-list.png stdout 2>/dev/null || true
           # Create New World in the bottom action row of the Select World screen.
-          xdotool mousemove 640 550 click 1
+          xdotool mousemove --sync 530 570
+          xdotool click 1
           sleep 5
           scrot build/headless-test/world-settings.png
+          echo "World-settings screen OCR:"
+          tesseract build/headless-test/world-settings.png stdout 2>/dev/null || true
           # Confirm world creation from the bottom-center button.
-          xdotool mousemove 640 550 click 1
+          xdotool mousemove --sync 640 570 click 1
 
           READY=0
           for i in $(seq 1 180); do
