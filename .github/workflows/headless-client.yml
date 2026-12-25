@@ -176,13 +176,32 @@ jobs:
           test -s build/headless-test/iron-golem-essence-siphon.png
           xdotool keyup h
           sleep 2
-          if ! grep -q "Blood essence extracted:.*entity=minecraft:iron_golem.*targetAlive=true memory=true" run/logs/latest.log; then
-            echo "H did not grant the Iron Golem essence while keeping the mob alive. Diagnostic log:"
+          if ! grep -q "Blood body assimilated:.*entity=minecraft:iron_golem.*removed=true memory=true" run/logs/latest.log; then
+            echo "H did not completely assimilate the Iron Golem and grant its memory. Diagnostic log:"
             tail -n 160 run/logs/latest.log
             exit 1
           fi
 
-          echo "PASS: Blood Double relic extraction worked and H siphoned an Iron Golem essence without killing the golem."
+          # The absorption finale activates the tentacle form and spawns a zombie
+          # directly in front of the player. Send the actual V key and verify the
+          # server resolves the third-stage grapple slam.
+          sleep 2
+          if ! grep -q "Headless test scenario spawned zombie tentacle combo target" run/logs/latest.log; then
+            echo "The tentacle combo test target was not spawned."
+            tail -n 120 run/logs/latest.log
+            exit 1
+          fi
+          xdotool key v
+          sleep 1.2
+          scrot build/headless-test/tentacle-combo-in-world.png
+          test -s build/headless-test/tentacle-combo-in-world.png
+          if ! grep -q "Blood tentacle grapple slam:" run/logs/latest.log; then
+            echo "The V key was sent, but the server did not complete the tentacle grapple slam."
+            tail -n 160 run/logs/latest.log
+            exit 1
+          fi
+
+          echo "PASS: relic extraction worked, H fully assimilated an Iron Golem, and V completed the tentacle grapple slam."
           BASH
 
           xvfb-run -a -s "-screen 0 1280x720x24" bash build/headless-test/run-client-test.sh
