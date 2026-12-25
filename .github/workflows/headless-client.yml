@@ -132,7 +132,14 @@ jobs:
             tesseract build/headless-test/ui.png stdout 2>/dev/null || true
             exit 1
           fi
-          sleep 8
+          # Dismiss vanilla first-world movement tutorial before taking the ability screenshot.
+          xdotool keydown w
+          sleep 0.4
+          xdotool keyup w
+          xdotool keydown a
+          sleep 0.3
+          xdotool keyup a
+          sleep 2
 
           xdotool key t
           sleep 0.5
@@ -142,7 +149,13 @@ jobs:
           grep -q "Headless test scenario spawned villager" run/logs/latest.log
 
           xdotool keydown h
-          sleep 6
+          sleep 2
+          if ! grep -q "Blood grasp engaged:" run/logs/latest.log; then
+            echo "H was pressed but server did not confirm a villager capture."
+            tail -n 100 run/logs/latest.log
+            exit 1
+          fi
+          sleep 4
           scrot build/headless-test/blood-grasp-in-world.png
           test -s build/headless-test/blood-grasp-in-world.png
           xdotool keyup h
