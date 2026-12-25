@@ -96,6 +96,10 @@ jobs:
             # The initializer runs before the first fully rendered title frame; allow LWJGL to finish opening the window.
             sleep 15
 
+            # Dismiss Minecraft's first-launch accessibility welcome screen when present.
+            python3 build/headless-test/click_text.py "Continue" || true
+            sleep 3
+
             # Use OCR-driven clicks so the workflow is not tied to a fixed GUI scale.
             python3 build/headless-test/click_text.py "Singleplayer"
             sleep 3
