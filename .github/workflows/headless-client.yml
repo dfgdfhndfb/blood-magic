@@ -149,6 +149,9 @@ jobs:
           sleep 4
           grep -q "Headless test scenario spawned villager" run/logs/latest.log
 
+          # Minecraft may recreate its X11 window when the world opens; reacquire it now.
+          WINDOW_ID=$(xdotool search --onlyvisible --name "Minecraft" | tail -n 1)
+          echo "In-world Minecraft X11 window: $WINDOW_ID"
           xdotool windowfocus --sync "$WINDOW_ID"
           xdotool mousemove --sync 640 360 click 1
           sleep 0.5
