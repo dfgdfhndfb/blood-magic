@@ -139,8 +139,8 @@ public final class BloodVascularTetherRenderer {
             Vec3d localUp;
             if (firstPerson) {
                 // The roots are placed just beyond each first-person wrist and follow view yaw/pitch.
-                anchor = eye.add(look.multiply(0.38)).add(right.multiply(handSide * 0.25))
-                        .add(viewUp.multiply(-0.29));
+                anchor = eye.add(look.multiply(0.34)).add(right.multiply(handSide * 0.34))
+                        .add(viewUp.multiply(-0.43));
                 localSide = right;
                 localUp = viewUp;
                 double wave = Math.sin(time * 0.135 + hand * Math.PI) * 0.24;
@@ -151,8 +151,8 @@ public final class BloodVascularTetherRenderer {
                                 + lash * 0.32 + lashCurl));
             } else {
                 // In third person the roots remain attached to the player's shoulder/forearm line.
-                anchor = client.player.getPos().add(bodyForward.multiply(0.12))
-                        .add(bodyRight.multiply(handSide * 0.28)).add(0, 1.30, 0);
+                anchor = client.player.getPos().add(bodyForward.multiply(0.10))
+                        .add(bodyRight.multiply(handSide * 0.31)).add(0, 1.34, 0);
                 localSide = bodyRight;
                 localUp = worldUp;
                 double wave = Math.sin(time * 0.135 + hand * Math.PI) * 0.26;
@@ -168,16 +168,18 @@ public final class BloodVascularTetherRenderer {
             double phase = hand == 0 ? 0.85 : 3.15;
             TentaclePath path = drawLivingTentacle(quads, matrix, relativeAnchor, relativeTip,
                     localSide, localUp, time + hand * 4.0, phase);
+            // A swollen fleshy shoulder/wrist mass hides the seam where the tendril
+            // grows out of the player's arm. The tip ends in a smaller meat knot.
             drawBlob(quads, matrix, relativeAnchor, localSide, localUp, look,
-                    0.036 + lash * 0.008, time + hand);
+                    0.19 + lash * 0.025, time + hand);
             drawBlob(quads, matrix, relativeTip, localSide, localUp, look,
-                    0.020 + lash * 0.008, time + hand + 1.0);
+                    0.085 + lash * 0.018, time + hand + 1.0);
 
             // Thick artery, two thinner veins and branching capillaries wrap each arm.
             for (int strand = 0; strand < 3; strand++) {
                 drawTentacleCoil(quads, matrix, path.centers(), path.radii(), path.side(), path.up(),
                         time + hand * 3.0, phase + strand * 2.094,
-                        1.65 + strand * 0.32, strand == 0 ? 0.0055 : 0.0032,
+                        1.65 + strand * 0.32, strand == 0 ? 0.012 : 0.007,
                         strand == 0 ? 205 : 118, strand == 0 ? 9 : 5,
                         strand == 0 ? 29 : 18, 245);
             }
@@ -194,7 +196,7 @@ public final class BloodVascularTetherRenderer {
                 Vec3d fork = root.add(radial.multiply(0.048 + (branch % 2) * 0.018))
                         .add(path.up().multiply(0.018 * Math.sin(angle)));
                 drawVessel(quads, matrix, root, fork, path.side(), path.up(),
-                        0.0033, time, angle, 156, 7, 24, 232, 6);
+                        0.0065, time, angle, 185, 12, 34, 238, 7);
             }
         }
     }
@@ -210,6 +212,11 @@ public final class BloodVascularTetherRenderer {
         return drawLivingTentacle(out, matrix, start, end, side, up, time, 0.0);
     }
 
+    /**
+     * A heavy, wet, fused bundle of living meat. The central flesh tube carries
+     * five thick muscle cords which braid around it, overlap, and merge back
+     * into the same limb at the shoulder and tip.
+     */
     private static TentaclePath drawLivingTentacle(VertexConsumer out, Matrix4f matrix,
                                            Vec3d start, Vec3d end, Vec3d side, Vec3d up,
                                            double time, double phase) {
@@ -219,68 +226,111 @@ public final class BloodVascularTetherRenderer {
         lateral = lateral.normalize();
         Vec3d vertical = forward.crossProduct(lateral).normalize();
 
-        // A lean, organic segmented limb: subtle facets keep the Minecraft identity
-        // without the oversized gauntlet silhouette. Vessel coils follow this live path.
-        final int steps = 30;
-        final int sides = 10;
+        final int steps = 38;
+        final int sides = 14;
         Vec3d[][] rings = new Vec3d[steps + 1][sides];
         Vec3d[] centers = new Vec3d[steps + 1];
         double[] radii = new double[steps + 1];
+
         for (int i = 0; i <= steps; i++) {
             double t = (double)i / steps;
             double envelope = Math.sin(Math.PI * t);
-            double bend = Math.sin(t * 5.8 - time * 0.075 + phase) * 0.22 * envelope
-                    + Math.sin(t * 9.0 + time * 0.045 + phase * 1.7) * 0.075 * envelope;
-            double lift = Math.cos(t * 4.4 + time * 0.06 + phase) * 0.13 * envelope
-                    + Math.sin(t * 12.0 - time * 0.07 + phase * 1.3) * 0.045 * envelope;
+            double bend = Math.sin(t * 5.1 - time * 0.065 + phase) * 0.34 * envelope
+                    + Math.sin(t * 8.7 + time * 0.047 + phase * 1.6) * 0.15 * envelope;
+            double lift = Math.cos(t * 4.2 + time * 0.052 + phase) * 0.20 * envelope
+                    + Math.sin(t * 11.0 - time * 0.061 + phase * 1.2) * 0.085 * envelope;
             Vec3d center = start.lerp(end, t)
-                    .add(lateral.multiply(bend + 0.065 * (1.0 - t)))
-                    .add(vertical.multiply(lift - 0.018));
+                    .add(lateral.multiply(bend + 0.095 * (1.0 - t)))
+                    .add(vertical.multiply(lift - 0.025));
             centers[i] = center;
-            double radius = (0.061 * Math.pow(1.0 - t, 0.70) + 0.0065)
-                    * (1.0 + 0.045 * Math.sin(time * 0.22 - t * 11.0));
+
+            double shoulderBulge = 0.075 * Math.exp(-Math.pow((t - 0.13) / 0.18, 2.0));
+            double pulse = 1.0 + 0.085 * Math.sin(time * 0.30 - t * 13.0 + phase);
+            double radius = (0.145 * Math.pow(1.0 - t, 0.66) + 0.070 + shoulderBulge) * pulse;
             radii[i] = radius;
+
             for (int j = 0; j < sides; j++) {
-                double angle = j * Math.PI * 2.0 / sides + 0.04 * Math.sin(t * 7.0);
-                // Softly irregular cross-section: enough planar breaks for a block-built model.
-                double facet = 1.0 + 0.055 * Math.cos(j * Math.PI + t * 8.0);
-                rings[i][j] = center.add(lateral.multiply(Math.cos(angle) * radius * facet))
-                        .add(vertical.multiply(Math.sin(angle) * radius * facet));
+                double angle = j * Math.PI * 2.0 / sides;
+                double muscleRipple = 1.0
+                        + 0.075 * Math.sin(angle * 3.0 + t * 15.0 + time * 0.11 + phase)
+                        + 0.035 * Math.cos(angle * 5.0 - t * 22.0);
+                rings[i][j] = center.add(lateral.multiply(Math.cos(angle) * radius * muscleRipple))
+                        .add(vertical.multiply(Math.sin(angle) * radius * muscleRipple));
             }
         }
 
-        // Alternating near-black and burgundy panels read as short segmented plates,
-        // but they are part of the narrow mesh rather than raised armor chunks.
+        // Deep burgundy core with living marbling and wet crimson highlights.
         for (int i = 0; i < steps; i++) {
             double t = (double)i / steps;
             for (int j = 0; j < sides; j++) {
-                int n = (j + 1) % sides;
-                double wave = 0.5 + 0.5 * Math.sin(time * 0.17 - t * 10.0 + j * 1.25);
-                int red, green, blue;
-                int panel = (j + (int)(t * 7.0)) % 8;
-                if (panel == 0 || panel == 4) {
-                    red = (int)(10 + wave * 10); green = (int)(3 + wave * 3); blue = (int)(8 + wave * 7);
-                } else if (panel == 1 || panel == 5) {
-                    red = (int)(76 + wave * 42); green = (int)(4 + wave * 7); blue = (int)(20 + wave * 15);
-                } else {
-                    red = (int)(35 + wave * 34); green = (int)(3 + wave * 5); blue = (int)(13 + wave * 10);
-                }
-                quad(out, matrix, rings[i][j], rings[i][n], rings[i + 1][n], rings[i + 1][j],
-                        red, green, blue, 255);
+                int next = (j + 1) % sides;
+                double marble = 0.5 + 0.5 * Math.sin(j * 2.15 + t * 24.0 - time * 0.12 + phase);
+                double wet = Math.max(0.0, Math.sin(j * 1.55 - t * 17.0 + time * 0.10 + phase));
+                int red = 72 + (int)(marble * 54.0) + (int)(wet * 34.0);
+                int green = 3 + (int)(marble * 7.0) + (int)(wet * 7.0);
+                int blue = 13 + (int)(marble * 17.0) + (int)(wet * 14.0);
+                quad(out, matrix, rings[i][j], rings[i][next], rings[i + 1][next], rings[i + 1][j],
+                        Math.min(190, red), green, blue, 255);
             }
         }
 
-        // Small metallic glints travel across the plates, like the shifting
-        // highlights in the reference, without turning the whole limb glossy.
-        for (int i = 0; i < 6; i++) {
-            double t = (time * 0.035 + i / 6.0) % 1.0;
-            int index = Math.min(steps, (int)(t * steps));
-            Vec3d glint = centers[index].add(lateral.multiply(radii[index] * 0.78))
-                    .add(vertical.multiply(radii[index] * 0.24));
-            drawBlob(out, matrix, glint, lateral, vertical, forward,
-                    0.0055, time + i);
+        // Five thick muscle cords wind around the trunk. Because they overlap the
+        // core and converge at both ends, the silhouette reads as fused minced flesh,
+        // not separate cables strapped to an arm.
+        for (int fiber = 0; fiber < 5; fiber++) {
+            drawMeatFiber(out, matrix, centers, radii, lateral, vertical,
+                    time + fiber * 1.7, phase + fiber * (Math.PI * 2.0 / 5.0));
+        }
+
+        // Irregular fatty knots break the clean tube silhouette and make the mass lumpy.
+        for (int knot = 0; knot < 4; knot++) {
+            double t = 0.12 + knot * 0.22;
+            int index = Math.min(steps - 1, (int)(t * steps));
+            Vec3d center = centers[index];
+            double radius = radii[index] * (0.35 + 0.06 * Math.sin(time * 0.25 + knot));
+            double angle = phase + knot * 2.37;
+            Vec3d radial = lateral.multiply(Math.cos(angle)).add(vertical.multiply(Math.sin(angle)));
+            drawEllipsoid(out, matrix, center.add(radial.multiply(radii[index] * 0.62)),
+                    lateral, vertical, forward,
+                    radius * 0.86, radius * 0.72, radius * 0.78,
+                    128 + knot * 7, 7, 26 + knot * 3, 252, time + knot);
         }
         return new TentaclePath(centers, radii, lateral, vertical);
+    }
+
+    /** One thick strand of muscle, braided into the central fleshy trunk. */
+    private static void drawMeatFiber(VertexConsumer out, Matrix4f matrix,
+                                      Vec3d[] centers, double[] bodyRadii,
+                                      Vec3d side, Vec3d up, double time, double phase) {
+        Vec3d[][] rings = new Vec3d[centers.length][8];
+        Vec3d previousCenter = null;
+        for (int i = 0; i < centers.length; i++) {
+            double t = (double)i / (centers.length - 1);
+            double envelope = Math.pow(Math.sin(Math.PI * t), 0.72);
+            double angle = phase + t * Math.PI * 3.35 + Math.sin(t * 8.0 + time * 0.06) * 0.28;
+            Vec3d radial = side.multiply(Math.cos(angle)).add(up.multiply(Math.sin(angle)));
+            Vec3d center = centers[i].add(radial.multiply(bodyRadii[i] * 0.72 * envelope));
+            double radius = (0.041 + 0.015 * Math.sin(phase * 2.0 + t * 13.0))
+                    * (0.40 + 0.60 * envelope)
+                    * (1.0 + 0.09 * Math.sin(time * 0.33 - t * 18.0 + phase));
+            for (int j = 0; j < 8; j++) {
+                double a = j * Math.PI * 2.0 / 8.0;
+                double ripple = 1.0 + 0.09 * Math.sin(a * 3.0 + t * 23.0 + phase);
+                rings[i][j] = center.add(side.multiply(Math.cos(a) * radius * ripple))
+                        .add(up.multiply(Math.sin(a) * radius * ripple));
+            }
+            if (i > 0) {
+                for (int j = 0; j < 8; j++) {
+                    int next = (j + 1) % 8;
+                    double wet = Math.max(0.0, Math.sin(j * 1.7 + t * 20.0 + time * 0.12 + phase));
+                    quad(out, matrix, rings[i - 1][j], rings[i - 1][next],
+                            rings[i][next], rings[i][j],
+                            104 + (int)(wet * 72.0), 5 + (int)(wet * 9.0),
+                            20 + (int)(wet * 24.0), 255);
+                }
+            }
+            previousCenter = center;
+        }
     }
 
     private record TentaclePath(Vec3d[] centers, double[] radii, Vec3d side, Vec3d up) {}
