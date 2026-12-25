@@ -197,7 +197,7 @@ public final class BloodGraspHandler {
         double pull = Math.max(0.0, Math.min(1.0, (phase - 0.56) / 0.44));
         pull = pull * pull * (3.0 - 2.0 * pull);
         Vec3d look = player.getRotationVec(1.0F).normalize();
-        Vec3d destination = player.getPos().add(look.multiply(0.58)).add(0.0, 0.16, 0.0);
+        Vec3d destination = player.getPos().add(look.multiply(0.78)).add(0.0, 0.35, 0.0);
         Vec3d position = originalPosition.lerp(destination, pull);
         double twitch = Math.sin((world.getTime() + target.age * 0.37) * 0.78)
                 * 0.045 * (1.0 - pull);
