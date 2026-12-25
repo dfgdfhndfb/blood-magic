@@ -142,28 +142,30 @@ jobs:
           xdotool keyup a
           sleep 2
 
-          xdotool key t
-          sleep 0.5
-          xdotool type --clearmodifiers "/bloodmagic_test"
-          xdotool key Return
-          sleep 4
-          grep -q "Headless test scenario spawned ready Blood Double" run/logs/latest.log
-
-          # Chat submission returns focus to the game; hold the actual H key.
+          # CI test mode automatically creates a ready Blood Double on player join.
+          READY=0
+          for i in $(seq 1 30); do
+            if grep -q "Headless test scenario spawned ready Blood Double" run/logs/latest.log; then READY=1; break; fi
+            sleep 1
+          done
+          test "$READY" -eq 1
+          sleep 2
           scrot build/headless-test/before-h.png
+          # Hold the real H key for longer than the 40-tick extraction channel.
           xdotool keydown h
-          sleep 4
+          sleep 1.2
           scrot build/headless-test/blood-grasp-in-world.png
           test -s build/headless-test/blood-grasp-in-world.png
+          sleep 2
           xdotool keyup h
           sleep 2
-          if ! grep -q "Blood relic extracted:" run/logs/latest.log; then
-            echo "H was sent, but the server did not confirm capture. Diagnostic log:"
-            tail -n 100 run/logs/latest.log
+          if ! grep -q "Blood relic extracted:.*remainingAlive=true relicInInventory=true" run/logs/latest.log; then
+            echo "H was sent, but the server did not confirm a surviving Blood Double and relic in inventory. Diagnostic log:"
+            tail -n 120 run/logs/latest.log
             exit 1
           fi
 
-          echo "PASS: integrated world loaded, Blood Double spawned, H extracted its relic, and an in-world frame was captured."
+          echo "PASS: integrated world loaded, Blood Double spawned, H extracted the relic into inventory, the double survived, and an in-world frame was captured."
           BASH
 
           xvfb-run -a -s "-screen 0 1280x720x24" bash build/headless-test/run-client-test.sh
