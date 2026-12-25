@@ -48,6 +48,10 @@ public final class BloodGraspHandler {
                 .orElse(null);
 
         if (target == null) {
+            dev.bloodmagic.BloodMagic.LOGGER.warn("Blood grasp found no target: player={} pos={} yaw={} pitch={} nearbyVillagers={}",
+                    player.getName().getString(), player.getPos(), player.getYaw(), player.getPitch(),
+                    world.getEntitiesByClass(VillagerEntity.class, player.getBoundingBox().expand(RANGE), v -> v.isAlive())
+                            .stream().map(v -> v.getUuid() + "@" + v.getPos()).toList());
             player.sendMessage(net.minecraft.text.Text.literal("Перед тобой нет цели для кровавого захвата."), true);
             return;
         }
