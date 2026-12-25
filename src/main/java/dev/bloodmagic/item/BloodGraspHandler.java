@@ -37,7 +37,7 @@ public final class BloodGraspHandler {
     private BloodGraspHandler() {}
 
     public static void grasp(ServerPlayerEntity player) {
-        if (player.isSpectator() || player.isCreative() || !player.isAlive()
+        if (player.isSpectator() || !player.isAlive()
                 || CAPTURES.containsKey(player.getUuid())) return;
         ServerWorld world = player.getServerWorld();
         var target = BloodTargeting.findTarget(world, player, RANGE, AIM_DOT,
@@ -89,7 +89,7 @@ public final class BloodGraspHandler {
             Capture capture = entry.getValue();
             MobEntity target = findTarget(capture);
             if (player == null || !player.isAlive() || player.isRemoved()
-                    || player.isSpectator() || player.isCreative()
+                    || player.isSpectator()
                     || player.getServerWorld() != capture.world() || target == null || !target.isAlive()) {
                 if (target != null) releaseTarget(target, capture, true);
                 iterator.remove();
