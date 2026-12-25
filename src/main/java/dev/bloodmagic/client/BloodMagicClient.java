@@ -14,6 +14,8 @@ import dev.bloodmagic.client.screen.AbilityWheelScreen;
 import dev.bloodmagic.client.screen.BloodMagicScreen;
 import dev.bloodmagic.engine.core.BloodMagicRuntime;
 import dev.bloodmagic.item.BloodAbilityState;
+import dev.bloodmagic.item.BloodTargeting;
+import net.minecraft.entity.LivingEntity;
 import dev.bloodmagic.network.SelectBloodAbilityPayload;
 import dev.bloodmagic.network.CastBloodAbilityPayload;
 import dev.bloodmagic.network.BloodGraspPayload;
@@ -36,6 +38,7 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
+import java.util.UUID;
 
 public final class BloodMagicClient implements ClientModInitializer {
     private static KeyBinding openGrimoireKey;
@@ -47,6 +50,7 @@ public final class BloodMagicClient implements ClientModInitializer {
     private static volatile boolean tentacleFormActive;
     private static int tentacleLashTicks;
     private static int bloodGraspTicks;
+    private static UUID bloodGraspTargetId;
     private static int summonImpactTicks;
     private static boolean chargingAbility;
     private static int abilityChargeTicks;
@@ -112,11 +116,16 @@ public final class BloodMagicClient implements ClientModInitializer {
             boolean graspDown = client.player != null && client.currentScreen == null && bloodGraspKey.isPressed();
             if (graspDown && !bloodGrasping && client.player != null) {
                 client.player.swingHand(Hand.MAIN_HAND);
+                LivingEntity selected = client.world == null ? null
+                        : BloodTargeting.findTarget(client.world, client.player, 8.0, 0.72);
+                bloodGraspTargetId = selected == null ? null : selected.getUuid();
             }
             if (graspDown != bloodGrasping) {
                 bloodGrasping = graspDown;
                 if (graspDown) bloodGraspTicks = 0;
-                BloodMagic.LOGGER.info("Blood grasp key state changed: {}", graspDown);
+                else bloodGraspTargetId = null;
+                BloodMagic.LOGGER.info("Blood grasp key state changed: {} target={}",
+                        graspDown, bloodGraspTargetId);
                 if (ClientPlayNetworking.canSend(BloodGraspPayload.ID)) {
                     ClientPlayNetworking.send(new BloodGraspPayload(graspDown));
                 }
@@ -154,6 +163,11 @@ public final class BloodMagicClient implements ClientModInitializer {
     }
     public static int getBloodGraspTicks() { return bloodGraspTicks; }
     public static float getBloodGraspProgress() { return Math.min(1.0F, bloodGraspTicks / 60.0F); }
+    public static UUID getBloodGraspTargetId() { return bloodGraspTargetId; }
+    public static boolean isBloodGraspTarget(LivingEntity entity) {
+        return bloodGrasping && bloodGraspTicks >= 32 && bloodGraspTargetId != null
+                && bloodGraspTargetId.equals(entity.getUuid());
+    }
     public static boolean isSummonImpactAnimation() { return summonImpactTicks > 0; }
     public static float getSummonImpactProgress() { return 1.0F - Math.min(11, summonImpactTicks) / 11.0F; }
     public static int getAbilityChargeTicks() { return abilityChargeTicks; }
