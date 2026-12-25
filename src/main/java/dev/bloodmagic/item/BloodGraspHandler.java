@@ -43,6 +43,10 @@ public final class BloodGraspHandler {
                 .stream().min((a, b) -> Double.compare(a.squaredDistanceTo(player), b.squaredDistanceTo(player)))
                 .orElse(null);
         if (target == null) {
+            var nearby = world.getEntitiesByClass(BloodDoubleEntity.class, player.getBoundingBox().expand(12.0), e -> e.isAlive())
+                    .stream().map(e -> e.getUuid() + "@" + e.getPos() + "/distance=" + e.distanceTo(player)).toList();
+            dev.bloodmagic.BloodMagic.LOGGER.warn("Blood grasp found no valid target for {}. Nearby Blood Doubles: {} eye={} look={}",
+                    player.getName().getString(), nearby, eye, look);
             player.sendMessage(Text.literal("Кровавый захват действует только на Кровавого двойника."), true);
             return;
         }
