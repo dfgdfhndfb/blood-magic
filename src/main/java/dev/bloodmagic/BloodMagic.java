@@ -23,6 +23,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.SpawnGroup;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.Vec3d;
 import org.slf4j.Logger;
@@ -39,6 +40,7 @@ public final class BloodMagic implements ModInitializer {
         ModItems.initialize();
         ModEntities.initialize();
         FabricDefaultAttributeRegistry.register(ModEntities.BLOOD_THRALL, BloodThrallEntity.createBloodAttributes());
+        FabricDefaultAttributeRegistry.register(ModEntities.BLOOD_DOUBLE, VillagerEntity.createVillagerAttributes());
 
         // Very rare natural spawn in the Overworld. Its villager model and texture are vanilla.
         BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(),
