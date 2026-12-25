@@ -49,7 +49,7 @@ jobs:
           image = "build/headless-test/ui.png"
           subprocess.run(["import", "-window", "root", image], check=True)
           data = subprocess.check_output(["tesseract", image, "stdout", "tsv"], text=True, stderr=subprocess.DEVNULL)
-          rows = list(csv.DictReader(io.StringIO(data), delimiter="\\t"))
+          rows = list(csv.DictReader(io.StringIO(data), delimiter="\t"))
           lines = {}
           for row in rows:
               word = row["text"].strip()
@@ -69,7 +69,7 @@ jobs:
                   print(f"Clicked '{target}' at {x},{y} (OCR: {phrase})")
                   raise SystemExit(0)
           print(f"Could not find UI label: {target}")
-          print("\\n".join(" ".join(w["text"] for w in words) for words in lines.values()))
+          print("\n".join(" ".join(w["text"] for w in words) for words in lines.values()))
           raise SystemExit(1)
           PY
 
