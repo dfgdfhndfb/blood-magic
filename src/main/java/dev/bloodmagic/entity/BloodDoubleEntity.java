@@ -39,7 +39,6 @@ public final class BloodDoubleEntity extends VillagerEntity {
         if (!hasMatureRelic()) return false;
         relicReady = false;
         nextRelicTick = getWorld().getTime() + MATURATION_TICKS;
-        markDirty();
         return true;
     }
 
