@@ -1,22 +1,24 @@
 package dev.bloodmagic.client.render;
 
 import dev.bloodmagic.client.BloodMagicClient;
+import dev.bloodmagic.entity.BloodDoubleEntity;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
-import dev.bloodmagic.entity.BloodDoubleEntity;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 
 /**
- * Draws the grasp tether as a living vascular structure rather than a chain
- * of billboard particles. The central vessel carries the visible blood flow;
- * smaller branching vessels form an irregular vein/artery network.
+ * Volumetric blood-vessel tendrils for the Blood Double extraction.
+ * Every strand is a real camera-facing world-space tube mesh, not a line
+ * or a chain of particles. The hand-side knot is the visible source of
+ * the vascular mass; the far end drills into the double's relic point.
  */
 public final class BloodVascularTetherRenderer {
+    private static final int TUBE_SIDES = 7;
     private BloodVascularTetherRenderer() {}
 
     public static void register() {
@@ -27,78 +29,201 @@ public final class BloodVascularTetherRenderer {
         MinecraftClient client = MinecraftClient.getInstance();
         if (!BloodMagicClient.isBloodGrasping() || client.player == null || client.world == null) return;
 
-        Vec3d eye = client.player.getCameraPosVec(context.tickCounter().getTickDelta(true));
-        Vec3d look = client.player.getRotationVec(context.tickCounter().getTickDelta(true)).normalize();
+        float tickDelta = context.tickCounter().getTickDelta(true);
+        Vec3d camera = context.camera().getPos();
+        Vec3d eye = client.player.getCameraPosVec(tickDelta);
+        Vec3d look = client.player.getRotationVec(tickDelta).normalize();
         BloodDoubleEntity target = client.world.getEntitiesByClass(BloodDoubleEntity.class,
-                        client.player.getBoundingBox().expand(6.0),
-                        villager -> villager.isAlive()
-                                && villager.getBoundingBox().getCenter().subtract(eye).length() < 5.8
-                                && villager.getBoundingBox().getCenter().subtract(eye).normalize().dotProduct(look) > 0.72)
+                        client.player.getBoundingBox().expand(8.0),
+                        entity -> entity.isAlive()
+                                && entity.getBoundingBox().getCenter().subtract(eye).length() < 8.0
+                                && entity.getBoundingBox().getCenter().subtract(eye).normalize().dotProduct(look) > 0.58)
                 .stream()
                 .min((a, b) -> Double.compare(a.squaredDistanceTo(client.player), b.squaredDistanceTo(client.player)))
                 .orElse(null);
         if (target == null) return;
 
-        Vec3d start = eye.add(look.multiply(0.42)).add(0.0, -0.28, 0.0);
-        Vec3d end = target.getPos().add(0.0, target.getHeight() * 0.62, 0.0);
-        Vec3d camera = context.camera().getPos();
-        Vec3d axis = end.subtract(start);
-        double length = axis.length();
-        if (length < 0.05) return;
-        Vec3d direction = axis.normalize();
-        Vec3d side = direction.crossProduct(new Vec3d(0.0, 1.0, 0.0));
-        if (side.lengthSquared() < 0.001) side = direction.crossProduct(new Vec3d(1.0, 0.0, 0.0));
-        side = side.normalize();
-        Vec3d up = direction.crossProduct(side).normalize();
+        Vec3d right = look.crossProduct(new Vec3d(0, 1, 0));
+        if (right.lengthSquared() < 0.001) right = new Vec3d(1, 0, 0);
+        right = right.normalize();
+        Vec3d up = right.crossProduct(look).normalize();
+
+        // The palm is engulfed by a living clot. In first person it sits over
+        // the visible hand; in third person it is attached to the near forearm.
+        boolean firstPerson = client.options.getPerspective().isFirstPerson();
+        Vec3d source = firstPerson
+                ? eye.add(look.multiply(0.53)).add(right.multiply(0.27)).add(0, -0.34, 0)
+                : client.player.getPos().add(look.multiply(0.34)).add(right.multiply(0.30)).add(0, 1.05, 0);
+        Vec3d relic = target.getPos().add(0, target.getHeight() * 0.57, 0);
+        Vec3d cameraRelativeSource = source.subtract(camera);
+        Vec3d cameraRelativeRelic = relic.subtract(camera);
 
         VertexConsumerProvider consumers = context.consumers();
         if (consumers == null) return;
-        VertexConsumer lines = consumers.getBuffer(RenderLayer.getLines());
+        VertexConsumer quads = consumers.getBuffer(RenderLayer.getDebugQuads());
         Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
-        double time = client.world.getTime() + context.tickCounter().getTickDelta(true);
+        double time = client.world.getTime() + tickDelta;
+        double pulse = 0.82 + 0.18 * Math.sin(time * 0.34);
 
-        // Thick-looking paired arteries, gently pulsing and winding around one another.
-        for (int vessel = 0; vessel < 3; vessel++) {
-            double phase = vessel * Math.PI * 2.0 / 3.0;
+        // A dense, irregular blood mass replaces the visual silhouette of the hand.
+        drawBlob(quads, matrix, cameraRelativeSource, right, up, look, 0.18 * pulse, time);
+
+        Vec3d axis = cameraRelativeRelic.subtract(cameraRelativeSource);
+        double distance = axis.length();
+        if (distance < 0.08) return;
+        Vec3d direction = axis.normalize();
+        Vec3d side = direction.crossProduct(new Vec3d(0, 1, 0));
+        if (side.lengthSquared() < 0.001) side = direction.crossProduct(new Vec3d(1, 0, 0));
+        side = side.normalize();
+        Vec3d binormal = direction.crossProduct(side).normalize();
+
+        // Eight primary arteries/veins erupt from the same palm knot.
+        for (int strand = 0; strand < 8; strand++) {
+            double angle = strand * Math.PI * 2.0 / 8.0;
+            double spread = 0.055 + (strand % 3) * 0.022;
+            Vec3d offset = right.multiply(Math.cos(angle) * spread)
+                    .add(up.multiply(Math.sin(angle) * spread));
+            Vec3d endOffset = side.multiply(Math.cos(angle * 1.7 + time * 0.025) * 0.075)
+                    .add(binormal.multiply(Math.sin(angle * 1.7 + time * 0.025) * 0.075));
+            double radius = strand % 3 == 0 ? 0.037 : strand % 3 == 1 ? 0.025 : 0.016;
+            int red = strand % 3 == 0 ? 255 : strand % 3 == 1 ? 190 : 135;
+            int green = strand % 3 == 0 ? 35 : 12;
+            int blue = strand % 3 == 2 ? 42 : 18;
+            drawVessel(quads, matrix, cameraRelativeSource.add(offset), cameraRelativeRelic.add(endOffset),
+                    side, binormal, radius, time, strand * 0.91, red, green, blue, 248, 28);
+        }
+
+        // Fine capillaries branch off the arteries, split again, and converge
+        // on a single pulsing puncture point inside the Blood Double.
+        for (int branch = 0; branch < 18; branch++) {
+            double t = 0.20 + (branch % 9) * 0.075;
+            double angle = branch * 2.399963;
+            Vec3d root = cameraRelativeSource.lerp(cameraRelativeRelic, t)
+                    .add(side.multiply(Math.cos(angle) * 0.045))
+                    .add(binormal.multiply(Math.sin(angle) * 0.045));
+            Vec3d fork = root.add(side.multiply(Math.cos(angle + time * 0.02) * 0.09))
+                    .add(binormal.multiply(Math.sin(angle + time * 0.02) * 0.09))
+                    .add(direction.multiply(0.10));
+            drawVessel(quads, matrix, root, fork, side, binormal, 0.009, time, angle,
+                    220, 24, 35, 225, 7);
+            drawVessel(quads, matrix, fork, cameraRelativeRelic, side, binormal, 0.0055,
+                    time, angle + 1.4, 155, 10, 24, 210, 7);
+        }
+
+        // The extraction point is not a dangling string endpoint: vessels
+        // wrap around a compact, contracting vascular rosette on the chest.
+        for (int ring = 0; ring < 3; ring++) {
+            double radius = 0.11 - ring * 0.025 + Math.sin(time * 0.32 + ring) * 0.008;
             Vec3d previous = null;
-            int steps = Math.max(16, (int) (length * 22));
-            for (int i = 0; i <= steps; i++) {
-                double t = (double) i / steps;
-                double wave = Math.sin(t * 13.0 + time * 0.11 + phase) * 0.035;
-                double radius = 0.025 + 0.009 * Math.sin(time * 0.16 + t * 9.0 + phase);
-                Vec3d point = start.add(axis.multiply(t))
-                        .add(side.multiply(Math.cos(t * 18.0 + phase) * radius + wave))
-                        .add(up.multiply(Math.sin(t * 18.0 + phase) * radius));
-                if (previous != null) {
-                    int red = vessel == 1 ? 255 : 190;
-                    int green = vessel == 1 ? 48 : 12;
-                    int blue = vessel == 2 ? 65 : 28;
-                    vertex(lines, matrix, previous.subtract(camera), red, green, blue, 235, direction);
-                    vertex(lines, matrix, point.subtract(camera), red, green, blue, 235, direction);
-                }
+            for (int i = 0; i <= 28; i++) {
+                double a = i * Math.PI * 2.0 / 28.0 + time * (0.035 + ring * 0.012);
+                Vec3d point = cameraRelativeRelic
+                        .add(side.multiply(Math.cos(a) * radius))
+                        .add(binormal.multiply(Math.sin(a) * radius));
+                if (previous != null) drawTubeSegment(quads, matrix, previous, point, 0.012,
+                        255, 28 + ring * 8, 38, 245);
                 previous = point;
             }
         }
+        drawBlob(quads, matrix, cameraRelativeRelic, side, binormal, direction,
+                0.075 * (0.85 + 0.15 * Math.sin(time * 0.48)), time + 4.0);
+    }
 
-        // Irregular capillary branches weave between the main vessels.
-        for (int branch = 0; branch < 8; branch++) {
-            double t = 0.12 + branch * 0.105;
-            double sideSign = branch % 2 == 0 ? 1.0 : -1.0;
-            Vec3d root = start.add(axis.multiply(t));
-            Vec3d tip = root.add(side.multiply(sideSign * (0.12 + (branch % 3) * 0.035)))
-                    .add(up.multiply(Math.sin(time * 0.12 + branch) * 0.06 + 0.07));
-            Vec3d mid = root.lerp(tip, 0.55).add(direction.multiply(0.035));
-            vertex(lines, matrix, root.subtract(camera), 150, 8, 25, 210, direction);
-            vertex(lines, matrix, mid.subtract(camera), 225, 24, 38, 225, direction);
-            vertex(lines, matrix, mid.subtract(camera), 225, 24, 38, 225, direction);
-            vertex(lines, matrix, tip.subtract(camera), 150, 8, 25, 210, direction);
+    private static void drawVessel(VertexConsumer out, Matrix4f matrix, Vec3d start, Vec3d end,
+                                   Vec3d side, Vec3d up, double radius, double time, double phase,
+                                   int red, int green, int blue, int alpha, int steps) {
+        Vec3d axis = end.subtract(start);
+        Vec3d forward = axis.normalize();
+        Vec3d tangentSide = forward.crossProduct(up);
+        if (tangentSide.lengthSquared() < 0.001) tangentSide = side;
+        tangentSide = tangentSide.normalize();
+        Vec3d tangentUp = forward.crossProduct(tangentSide).normalize();
+        Vec3d previousCenter = null;
+        Vec3d[] previousRing = null;
+        for (int i = 0; i <= steps; i++) {
+            double t = (double) i / steps;
+            double envelope = Math.sin(Math.PI * Math.pow(t, 0.72));
+            double wave = Math.sin(t * 17.0 + time * 0.16 + phase);
+            Vec3d center = start.lerp(end, t)
+                    .add(tangentSide.multiply(Math.sin(t * 12.0 + phase) * 0.035 * envelope))
+                    .add(tangentUp.multiply(Math.cos(t * 10.0 + phase) * 0.028 * envelope));
+            double localRadius = radius * (0.68 + 0.32 * envelope) * (1.0 + 0.12 * wave)
+                    * (0.92 + 0.08 * Math.sin(time * 0.38 + phase));
+            Vec3d[] ring = new Vec3d[TUBE_SIDES];
+            for (int j = 0; j < TUBE_SIDES; j++) {
+                double a = j * Math.PI * 2.0 / TUBE_SIDES + phase * 0.12 + t * 2.5;
+                ring[j] = center.add(tangentSide.multiply(Math.cos(a) * localRadius))
+                        .add(tangentUp.multiply(Math.sin(a) * localRadius));
+            }
+            if (previousRing != null) {
+                for (int j = 0; j < TUBE_SIDES; j++) {
+                    int next = (j + 1) % TUBE_SIDES;
+                    quad(out, matrix, previousRing[j], previousRing[next], ring[next], ring[j],
+                            red, green, blue, alpha);
+                }
+            }
+            previousRing = ring;
+            previousCenter = center;
         }
     }
 
-    private static void vertex(VertexConsumer consumer, Matrix4f matrix, Vec3d point,
-                               int red, int green, int blue, int alpha, Vec3d normal) {
-        consumer.vertex(matrix, (float) point.x, (float) point.y, (float) point.z)
-                .color(red, green, blue, alpha)
-                .normal((float) normal.x, (float) normal.y, (float) normal.z);
+    private static void drawTubeSegment(VertexConsumer out, Matrix4f matrix, Vec3d a, Vec3d b,
+                                        double radius, int red, int green, int blue, int alpha) {
+        Vec3d axis = b.subtract(a).normalize();
+        Vec3d side = axis.crossProduct(new Vec3d(0, 1, 0));
+        if (side.lengthSquared() < 0.001) side = axis.crossProduct(new Vec3d(1, 0, 0));
+        side = side.normalize().multiply(radius);
+        Vec3d up = axis.crossProduct(side).normalize().multiply(radius);
+        Vec3d p1 = a.add(side).add(up), p2 = a.subtract(side).add(up);
+        Vec3d p3 = b.subtract(side).subtract(up), p4 = b.add(side).subtract(up);
+        quad(out, matrix, p1, p2, p3, p4, red, green, blue, alpha);
+        quad(out, matrix, a.subtract(side).subtract(up), a.add(side).subtract(up),
+                b.add(side).add(up), b.subtract(side).add(up), red, green, blue, alpha);
+    }
+
+    private static void drawBlob(VertexConsumer out, Matrix4f matrix, Vec3d center,
+                                 Vec3d right, Vec3d up, Vec3d forward, double radius, double time) {
+        // Interlocking lobes make the source look like a wet clot, not a clean sphere.
+        for (int lobe = 0; lobe < 5; lobe++) {
+            double angle = lobe * Math.PI * 2.0 / 5.0 + time * 0.025;
+            Vec3d offset = right.multiply(Math.cos(angle) * radius * 0.28)
+                    .add(up.multiply(Math.sin(angle) * radius * 0.22));
+            Vec3d c = center.add(offset);
+            double r = radius * (lobe == 0 ? 1.0 : 0.66);
+            Vec3d previous = null;
+            for (int i = 0; i <= 20; i++) {
+                double a = i * Math.PI * 2.0 / 20.0;
+                Vec3d point = c.add(right.multiply(Math.cos(a) * r))
+                        .add(up.multiply(Math.sin(a) * r * 0.78))
+                        .add(forward.multiply(Math.sin(a * 2.0 + time * 0.1) * r * 0.24));
+                if (previous != null) drawTubeSegment(out, matrix, previous, point, r * 0.36,
+                        175 + (lobe % 2) * 55, 8, 22, 248);
+                previous = point;
+            }
+        }
+        // Three short raised arteries on the surface of the palm clot.
+        for (int vein = 0; vein < 3; vein++) {
+            double a = vein * Math.PI * 2.0 / 3.0 + time * 0.06;
+            Vec3d start = center.add(right.multiply(Math.cos(a) * radius * 0.3))
+                    .add(up.multiply(Math.sin(a) * radius * 0.3));
+            Vec3d end = start.add(right.multiply(Math.cos(a + 0.8) * radius * 0.75))
+                    .add(up.multiply(Math.sin(a + 0.8) * radius * 0.75))
+                    .add(forward.multiply(radius * 0.25));
+            drawVessel(out, matrix, start, end, right, up, radius * 0.11, time, a,
+                    245, 25, 36, 250, 8);
+        }
+    }
+
+    private static void quad(VertexConsumer out, Matrix4f matrix, Vec3d a, Vec3d b,
+                             Vec3d c, Vec3d d, int red, int green, int blue, int alpha) {
+        vertex(out, matrix, a, red, green, blue, alpha);
+        vertex(out, matrix, b, red, green, blue, alpha);
+        vertex(out, matrix, c, red, green, blue, alpha);
+        vertex(out, matrix, d, red, green, blue, alpha);
+    }
+
+    private static void vertex(VertexConsumer out, Matrix4f matrix, Vec3d p,
+                               int red, int green, int blue, int alpha) {
+        out.vertex(matrix, (float) p.x, (float) p.y, (float) p.z).color(red, green, blue, alpha);
     }
 }
