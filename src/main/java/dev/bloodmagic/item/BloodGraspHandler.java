@@ -114,7 +114,7 @@ public final class BloodGraspHandler {
         target.getNavigation().stop();
         target.setNoGravity(true);
         target.setVelocity(Vec3d.ZERO);
-        target.setPosition(anchor.x - target.getWidth() * 0.5, anchor.y, anchor.z - target.getWidth() * 0.5);
+        target.setPosition(anchor.x, anchor.y, anchor.z);
         target.setYaw(player.getYaw());
         target.setBodyYaw(player.getYaw());
         target.setHeadYaw(player.getYaw());
