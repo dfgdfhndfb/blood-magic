@@ -82,40 +82,41 @@ public final class BloodVascularTetherRenderer {
 
         // A separate living, plated blood tentacle grows out of the player's arm.
         // It is deliberately independent from the vascular tether below.
-        drawLivingTentacle(quads, matrix, cameraRelativeSource, cameraRelativeRelic,
-                side, binormal, time);
+        TentaclePath tentaclePath = drawLivingTentacle(quads, matrix, cameraRelativeSource,
+                cameraRelativeRelic, side, binormal, time);
 
-        // Eight primary arteries/veins erupt from the same palm knot.
+        // Original arteries and veins now use the exact animated centerline
+        // of the thick appendage. They cannot remain straight when it bends.
         for (int strand = 0; strand < 5; strand++) {
-            double angle = strand * Math.PI * 2.0 / 5.0;
-            double spread = 0.045 + (strand % 3) * 0.014;
-            Vec3d offset = right.multiply(Math.cos(angle) * spread)
-                    .add(up.multiply(Math.sin(angle) * spread));
-            Vec3d endOffset = side.multiply(Math.cos(angle * 1.7 + time * 0.025) * 0.12)
-                    .add(binormal.multiply(Math.sin(angle * 1.7 + time * 0.025) * 0.12));
-            double radius = strand % 3 == 0 ? 0.009 : strand % 3 == 1 ? 0.006 : 0.0035;
-            int red = strand % 3 == 0 ? 168 : strand % 3 == 1 ? 135 : 105;
-            int green = strand % 3 == 0 ? 8 : 5;
-            int blue = strand % 3 == 2 ? 24 : 14;
-            drawVessel(quads, matrix, cameraRelativeSource.add(offset), cameraRelativeRelic.add(endOffset),
-                    side, binormal, radius, time, strand * 0.91, red, green, blue, 248, 28);
+            drawTentacleCoil(quads, matrix, tentaclePath.centers(), tentaclePath.radii(),
+                    tentaclePath.side(), tentaclePath.up(), time,
+                    strand * (Math.PI * 2.0 / 5.0), 2.1 + (strand % 2) * 0.45,
+                    strand % 2 == 0 ? 0.009 : 0.006,
+                    strand % 2 == 0 ? 194 : 112, strand % 2 == 0 ? 15 : 5,
+                    strand % 2 == 0 ? 34 : 19, 250);
         }
-
-        // Fine capillaries branch off the arteries, split again, and converge
-        // on a single pulsing puncture point inside the Blood Double.
-        for (int branch = 0; branch < 10; branch++) {
-            double t = 0.20 + (branch % 5) * 0.12;
+        // Branching capillaries sprout directly from the curved main body.
+        for (int branch = 0; branch < 14; branch++) {
+            double t = 0.12 + (branch / 14.0) * 0.76;
+            double scaled = t * (tentaclePath.centers().length - 1);
+            int index = Math.min(tentaclePath.centers().length - 2, (int)scaled);
+            double local = scaled - index;
+            Vec3d rootCenter = tentaclePath.centers()[index].lerp(
+                    tentaclePath.centers()[index + 1], local);
+            double bodyRadius = tentaclePath.radii()[index] * (1.0 - local)
+                    + tentaclePath.radii()[index + 1] * local;
             double angle = branch * 2.399963;
-            Vec3d root = cameraRelativeSource.lerp(cameraRelativeRelic, t)
-                    .add(side.multiply(Math.cos(angle) * 0.045))
-                    .add(binormal.multiply(Math.sin(angle) * 0.045));
-            Vec3d fork = root.add(side.multiply(Math.cos(angle + time * 0.02) * 0.09))
-                    .add(binormal.multiply(Math.sin(angle + time * 0.02) * 0.09))
-                    .add(direction.multiply(0.10));
-            drawVessel(quads, matrix, root, fork, side, binormal, 0.0045, time, angle,
-                    175, 12, 27, 220, 7);
-            drawVessel(quads, matrix, fork, cameraRelativeRelic, side, binormal, 0.0055,
-                    time, angle + 1.4, 115, 5, 18, 205, 7);
+            Vec3d radial = tentaclePath.side().multiply(Math.cos(angle))
+                    .add(tentaclePath.up().multiply(Math.sin(angle)));
+            Vec3d root = rootCenter.add(radial.multiply(bodyRadius * 0.82));
+            Vec3d fork = root.add(radial.multiply(0.055 + (branch % 3) * 0.012))
+                    .add(tentaclePath.up().multiply(Math.sin(angle * 1.7) * 0.025));
+            Vec3d tip = fork.add(radial.multiply(0.035)).subtract(
+                    cameraRelativeRelic.subtract(cameraRelativeSource).normalize().multiply(0.035));
+            drawVessel(quads, matrix, root, fork, tentaclePath.side(), tentaclePath.up(),
+                    0.0048, time, angle, 155, 8, 25, 235, 7);
+            drawVessel(quads, matrix, fork, tip, tentaclePath.side(), tentaclePath.up(),
+                    0.0032, time, angle + 1.1, 105, 4, 17, 220, 5);
         }
 
         // The extraction point is not a dangling string endpoint: vessels
@@ -143,7 +144,7 @@ public final class BloodVascularTetherRenderer {
      * bending creature-limb with overlapping armor scales and small barbs.
      * Its red/graphite/silver palette continuously shifts along the surface.
      */
-    private static void drawLivingTentacle(VertexConsumer out, Matrix4f matrix,
+    private static TentaclePath drawLivingTentacle(VertexConsumer out, Matrix4f matrix,
                                            Vec3d start, Vec3d end, Vec3d side, Vec3d up,
                                            double time) {
         Vec3d forward = end.subtract(start).normalize();
@@ -191,11 +192,11 @@ public final class BloodVascularTetherRenderer {
                 int r, g, bl;
                 int panel = (j + (int)(t * 5.0)) % 6;
                 if (panel == 0 || panel == 3) {
-                    r = (int)(72 + wave * 48); g = (int)(74 + wave * 45); bl = (int)(79 + wave * 48);
+                    r = (int)(12 + wave * 17); g = (int)(12 + wave * 14); bl = (int)(17 + wave * 18);
                 } else if (panel == 1 || panel == 4) {
-                    r = (int)(112 + wave * 75); g = (int)(12 + wave * 22); bl = (int)(27 + wave * 31);
+                    r = (int)(72 + wave * 58); g = (int)(3 + wave * 12); bl = (int)(18 + wave * 24);
                 } else {
-                    r = (int)(61 + wave * 50); g = (int)(7 + wave * 13); bl = (int)(18 + wave * 20);
+                    r = (int)(35 + wave * 38); g = (int)(2 + wave * 8); bl = (int)(11 + wave * 17);
                 }
                 quad(out, matrix, rings[i][j], rings[i][n], rings[i + 1][n], rings[i + 1][j],
                         r, g, bl, 255);
@@ -213,7 +214,7 @@ public final class BloodVascularTetherRenderer {
                 Vec3d lift = outward.multiply(0.009 * (1.0 - t * 0.35));
                 quad(out, matrix, rings[index][j].add(lift), rings[index][n].add(lift),
                         rings[index + 1][n].add(lift), rings[index + 1][j].add(lift),
-                        125, 17, 31, 255);
+                        83, 5, 20, 255);
             }
             // Short, blocky side ridges rather than needle-like spikes.
             if (segment < 8) {
@@ -225,24 +226,11 @@ public final class BloodVascularTetherRenderer {
                     Vec3d wideA = root.add(vertical.multiply(0.018));
                     Vec3d wideB = root.subtract(vertical.multiply(0.018));
                     quad(out, matrix, wideA, tip, wideB, root.subtract(forward.multiply(0.018)),
-                            91, 13, 28, 255);
+                            48, 3, 14, 255);
                 }
             }
         }
 
-        // Three substantial arteries coil around the appendage. Their path
-        // follows the same animated centerline, so they stay wrapped while it bends.
-        for (int strand = 0; strand < 3; strand++) {
-            drawTentacleCoil(out, matrix, centers, radii, lateral, vertical, time,
-                    strand * (Math.PI * 2.0 / 3.0), 2.8, 0.0105,
-                    190, 17, 35, 255);
-        }
-        // Finer, darker veins wind in the opposite direction between arteries.
-        for (int strand = 0; strand < 4; strand++) {
-            drawTentacleCoil(out, matrix, centers, radii, lateral, vertical, time,
-                    strand * (Math.PI * 2.0 / 4.0) + 0.55, -3.6, 0.0052,
-                    75, 7, 20, 255);
-        }
         // Small metallic glints travel across the plates, like the shifting
         // highlights in the reference, without turning the whole limb glossy.
         for (int i = 0; i < 6; i++) {
@@ -253,7 +241,10 @@ public final class BloodVascularTetherRenderer {
             drawBlob(out, matrix, glint, lateral, vertical, forward,
                     0.008, time + i);
         }
+        return new TentaclePath(centers, radii, lateral, vertical);
     }
+
+    private record TentaclePath(Vec3d[] centers, double[] radii, Vec3d side, Vec3d up) {}
 
     private static void drawTentacleCoil(VertexConsumer out, Matrix4f matrix,
                                          Vec3d[] centers, double[] radii,
