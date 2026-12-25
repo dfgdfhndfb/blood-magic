@@ -155,7 +155,11 @@ jobs:
           sleep 1.2
           scrot build/headless-test/blood-grasp-in-world.png
           test -s build/headless-test/blood-grasp-in-world.png
-          sleep 2
+          # Capture the final red-body-fragment phase just before full assimilation completes.
+          sleep 1.45
+          scrot build/headless-test/blood-body-fragments-flying-into-player.png
+          test -s build/headless-test/blood-body-fragments-flying-into-player.png
+          sleep 0.55
           xdotool keyup h
           sleep 2
           if ! grep -q "Blood relic extracted:.*remainingAlive=true relicInInventory=true" run/logs/latest.log; then
