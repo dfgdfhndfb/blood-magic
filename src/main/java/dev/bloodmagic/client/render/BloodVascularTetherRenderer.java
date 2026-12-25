@@ -24,6 +24,7 @@ public final class BloodVascularTetherRenderer {
 
     public static void register() {
         WorldRenderEvents.AFTER_ENTITIES.register(BloodVascularTetherRenderer::render);
+        WorldRenderEvents.AFTER_ENTITIES.register(BloodAssimilationRenderer::renderPending);
     }
 
     private static void render(WorldRenderContext context) {
