@@ -120,14 +120,19 @@ public final class BloodGraspHandler {
         target.setHeadYaw(player.getYaw());
         target.velocityModified = true;
 
-        // A segmented stream of motes forms the tether between the caster and target.
+        // Blood visibly travels through the vascular tether from the hand toward the captive.
         Vec3d hand = player.getEyePos().add(look.multiply(0.42)).add(0.0, -0.28, 0.0);
-        Vec3d delta = anchor.add(0.0, 0.45, 0.0).subtract(hand);
-        int segments = burst ? 12 : 5;
-        for (int i = 0; i <= segments; i++) {
-            Vec3d point = hand.add(delta.multiply((double) i / segments));
+        Vec3d vesselEnd = anchor.add(0.0, 0.45, 0.0);
+        Vec3d flow = vesselEnd.subtract(hand).normalize();
+        int droplets = burst ? 9 : 3;
+        for (int i = 0; i < droplets; i++) {
+            double t = burst ? i / (double) droplets : ((target.age * 0.075 + i * 0.31) % 1.0);
+            Vec3d point = hand.lerp(vesselEnd, t);
+            double pulse = Math.sin((target.age + i * 4.0) * 0.22) * 0.035;
+            point = point.add(0.0, pulse, 0.0);
             world.spawnParticles(ModParticles.BLOOD_MOTE,
-                    point.x, point.y, point.z, 1, 0.025, 0.025, 0.025, 0.004);
+                    point.x, point.y, point.z, 1,
+                    flow.x * 0.12, flow.y * 0.12, flow.z * 0.12, 0.012);
         }
         if (burst) {
             for (int i = 0; i < 24; i++) {
