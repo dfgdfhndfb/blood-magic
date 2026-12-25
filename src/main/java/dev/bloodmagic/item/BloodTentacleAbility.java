@@ -42,6 +42,14 @@ public final class BloodTentacleAbility {
         ServerPlayNetworking.send(player, new BloodTentacleStatePayload(isActive(player)));
     }
 
+    /** Enables the form only for the automated integrated-world test. */
+    public static void activateForTest(ServerPlayerEntity player) {
+        if (!isActive(player)) {
+            player.addCommandTag(ACTIVE_TAG);
+            sync(player);
+        }
+    }
+
     public static void toggle(ServerPlayerEntity player) {
         boolean active;
         if (isActive(player)) {
@@ -80,6 +88,9 @@ public final class BloodTentacleAbility {
         ACTIVE_COMBOS.put(player.getUuid(), new LashCombo(
                 player.getServerWorld(), target == null ? null : target.getUuid(),
                 Math.max(0, Math.min(36, chargedTicks))));
+        dev.bloodmagic.BloodMagic.LOGGER.info(
+                "Blood tentacle combo started: player={} primaryTarget={}",
+                player.getName().getString(), target == null ? "none" : target.getUuid());
         world.playSound(null, player.getX(), player.getY(), player.getZ(),
                 ModSounds.BLOOD_RELEASE, SoundCategory.PLAYERS, 0.75F, 0.66F);
     }
@@ -244,9 +255,14 @@ public final class BloodTentacleAbility {
 
         float damage = 7.5F + Math.min(24, combo.chargeTicks) * 0.16F;
         target.damage(combo.world.getDamageSources().playerAttack(player), damage);
-        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 14, 5, false, true, true));
-        target.setVelocity(0.0, 0.18, 0.0);
-        target.velocityModified = true;
+        if (target.isAlive()) {
+            target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 14, 5, false, true, true));
+            target.setVelocity(0.0, 0.18, 0.0);
+            target.velocityModified = true;
+        }
+        dev.bloodmagic.BloodMagic.LOGGER.info(
+                "Blood tentacle grapple slam: player={} target={} targetAlive={} damage={}",
+                player.getName().getString(), target.getUuid(), target.isAlive(), damage);
         combo.slammed = true;
         combo.latched = false;
 
