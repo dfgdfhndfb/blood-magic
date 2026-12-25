@@ -80,6 +80,11 @@ public final class BloodVascularTetherRenderer {
         // A thick, tapering strike-tendril forms the main silhouette.
         drawMainTendril(quads, matrix, cameraRelativeSource, cameraRelativeRelic, side, binormal, time);
 
+        // A separate living, plated blood tentacle grows out of the player's arm.
+        // It is deliberately independent from the vascular tether below.
+        drawLivingTentacle(quads, matrix, cameraRelativeSource, cameraRelativeRelic,
+                side, binormal, time);
+
         // Eight primary arteries/veins erupt from the same palm knot.
         for (int strand = 0; strand < 5; strand++) {
             double angle = strand * Math.PI * 2.0 / 5.0;
@@ -130,6 +135,113 @@ public final class BloodVascularTetherRenderer {
         }
         drawBlob(quads, matrix, cameraRelativeRelic, side, binormal, direction,
                 0.028 * (0.85 + 0.15 * Math.sin(time * 0.48)), time + 4.0);
+    }
+
+
+    /**
+     * Chunky segmented appendage inspired by the reference: a tapered,
+     * bending creature-limb with overlapping armor scales and small barbs.
+     * Its red/graphite/silver palette continuously shifts along the surface.
+     */
+    private static void drawLivingTentacle(VertexConsumer out, Matrix4f matrix,
+                                           Vec3d start, Vec3d end, Vec3d side, Vec3d up,
+                                           double time) {
+        Vec3d forward = end.subtract(start).normalize();
+        Vec3d lateral = forward.crossProduct(up);
+        if (lateral.lengthSquared() < 0.001) lateral = side;
+        lateral = lateral.normalize();
+        Vec3d vertical = forward.crossProduct(lateral).normalize();
+        final int steps = 30;
+        final int sides = 9;
+        Vec3d[][] rings = new Vec3d[steps + 1][sides];
+        Vec3d[] centers = new Vec3d[steps + 1];
+        for (int i = 0; i <= steps; i++) {
+            double t = (double)i / steps;
+            double envelope = Math.sin(Math.PI * t);
+            double bend = Math.sin(t * 5.8 - time * 0.075) * 0.105 * envelope
+                    + Math.sin(t * 10.0 + time * 0.045) * 0.026 * envelope;
+            double lift = Math.cos(t * 4.4 + time * 0.06) * 0.052 * envelope;
+            Vec3d center = start.lerp(end, t)
+                    .add(lateral.multiply(bend + 0.10 * (1.0 - t)))
+                    .add(vertical.multiply(lift - 0.025));
+            centers[i] = center;
+            double radius = (0.105 * Math.pow(1.0 - t, 0.82) + 0.018)
+                    * (1.0 + 0.075 * Math.sin(time * 0.22 - t * 13.0));
+            for (int j = 0; j < sides; j++) {
+                double a = j * Math.PI * 2.0 / sides + t * 1.6 + time * 0.018;
+                double ridge = 1.0 + 0.13 * Math.cos(a * 3.0 + t * 22.0);
+                rings[i][j] = center.add(lateral.multiply(Math.cos(a) * radius * ridge))
+                        .add(vertical.multiply(Math.sin(a) * radius * ridge));
+            }
+        }
+        // Main sculpted skin: broad alternating crimson and graphite facets.
+        for (int i = 0; i < steps; i++) {
+            double t = (double)i / steps;
+            for (int j = 0; j < sides; j++) {
+                int n = (j + 1) % sides;
+                double shimmer = 0.5 + 0.5 * Math.sin(time * 0.19 - t * 17.0 + j * 1.7);
+                int r = (int)(68 + shimmer * 105);
+                int g = (int)(9 + shimmer * 18);
+                int b = (int)(17 + shimmer * 23);
+                if ((j + (int)(t * 18)) % 4 == 0) {
+                    r = (int)(82 + shimmer * 70);
+                    g = (int)(83 + shimmer * 72);
+                    b = (int)(88 + shimmer * 76);
+                }
+                quad(out, matrix, rings[i][j], rings[i][n], rings[i + 1][n], rings[i + 1][j],
+                        r, g, b, 255);
+            }
+        }
+        // Raised segmented armor collars with traveling metallic highlights.
+        for (int segment = 1; segment < 12; segment++) {
+            int index = Math.min(steps - 1, segment * 2 + 1);
+            double t = (double)index / steps;
+            double pulse = 0.5 + 0.5 * Math.sin(time * 0.24 - segment * 0.8);
+            for (int j = 0; j < sides; j++) {
+                int n = (j + 1) % sides;
+                Vec3d a = rings[index][j];
+                Vec3d b = rings[index][n];
+                Vec3d c = rings[index + 1][n];
+                Vec3d d = rings[index + 1][j];
+                int shade = (int)(95 + pulse * 95 + ((j % 3) == 0 ? 28 : 0));
+                quad(out, matrix, a, b, c, d, shade, shade - 5, shade + 4, 255);
+            }
+            // Small swept-back barbs along both sides, attached to the limb.
+            if (segment < 10) {
+                for (int flank = -1; flank <= 1; flank += 2) {
+                    double a = flank * 0.82 + time * 0.012 + segment * 0.7;
+                    Vec3d radial = lateral.multiply(Math.cos(a)).add(vertical.multiply(Math.sin(a)));
+                    double size = 0.035 * (1.0 - t * 0.55);
+                    Vec3d root = centers[index].add(radial.multiply(0.073 * (1.0 - t * 0.58)));
+                    Vec3d tip = root.add(radial.multiply(size * 1.65))
+                            .subtract(forward.multiply(size * 1.25))
+                            .add(vertical.multiply(size * 0.35));
+                    Vec3d baseA = root.add(lateral.multiply(size * 0.42));
+                    Vec3d baseB = root.subtract(lateral.multiply(size * 0.42));
+                    Vec3d baseC = root.add(vertical.multiply(size * 0.45));
+                    quad(out, matrix, baseA, baseC, tip, baseB, 116, 17, 29, 255);
+                }
+            }
+        }
+        // A narrow luminous seam winds around the tentacle; its highlight
+        // travels continuously instead of appearing as static particles.
+        Vec3d previous = null;
+        for (int i = 0; i <= 72; i++) {
+            double t = (double)i / 72.0;
+            int index = Math.min(steps, (int)(t * steps));
+            double a = t * Math.PI * 9.0 - time * 0.11;
+            double radius = (0.108 * Math.pow(1.0 - t, 0.82) + 0.019) * 0.72;
+            Vec3d point = centers[index]
+                    .add(lateral.multiply(Math.cos(a) * radius))
+                    .add(vertical.multiply(Math.sin(a) * radius));
+            if (previous != null) {
+                double glow = 0.5 + 0.5 * Math.sin(time * 0.28 - t * 24.0);
+                drawTubeSegment(out, matrix, previous, point, 0.0045,
+                        (int)(125 + glow * 105), (int)(22 + glow * 30),
+                        (int)(31 + glow * 38), 245);
+            }
+            previous = point;
+        }
     }
 
     private static void drawMainTendril(VertexConsumer out, Matrix4f matrix,
