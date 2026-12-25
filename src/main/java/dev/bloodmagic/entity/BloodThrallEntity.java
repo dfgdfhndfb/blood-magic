@@ -35,16 +35,22 @@ public final class BloodThrallEntity extends TameableEntity {
 
     public static DefaultAttributeContainer.Builder createBloodAttributes() {
         return PathAwareEntity.createMobAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 72.0)
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 112.0)
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.34)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 6.0)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 7.0)
+                .add(EntityAttributes.GENERIC_ARMOR, 8.0)
+                .add(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, 4.0)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 32.0)
-                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.68);
+                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.88);
     }
 
     @Override
     public void tick() {
         super.tick();
+        // The creature slowly knits itself back together between fights.
+        if (!getWorld().isClient && isAlive() && age % 60 == 0 && getHealth() < getMaxHealth()) {
+            heal(1.0F);
+        }
         if (getWorld().isClient && !isRemoved()) {
             if (age % 8 == 0) {
                 double x = getX() + (random.nextDouble() - 0.5) * 0.34;
