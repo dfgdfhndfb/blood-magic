@@ -99,8 +99,8 @@ jobs:
           WINDOW_ID=$(xdotool search --onlyvisible --name "Minecraft" | head -n 1)
           echo "Minecraft X11 window: $WINDOW_ID"
           xdotool windowfocus --sync "$WINDOW_ID"
-          # Use OCR-driven clicks: the first-run accessibility screen is not reliably keyboard-focusable.
-          python build/headless-test/click_text.py "Continue"
+          # The first-run accessibility dialog has a stable centered Continue button at 1280x720.
+          xdotool mousemove 640 568 click 1
           sleep 5
           scrot build/headless-test/main-menu.png
           python build/headless-test/click_text.py "Singleplayer"
