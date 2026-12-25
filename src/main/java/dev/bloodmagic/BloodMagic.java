@@ -141,6 +141,7 @@ public final class BloodMagic implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             BloodMagicRuntime.getInstance().tickServer();
             BloodGraspHandler.tick(server);
+            BloodTentacleAbility.tick(server);
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
                 BloodGraspHandler.onDisconnect(handler.player));
