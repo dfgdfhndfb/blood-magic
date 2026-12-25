@@ -94,6 +94,9 @@ public final class BloodMagic implements ModInitializer {
             if (Boolean.getBoolean("bloodmagic.testMode")) {
                 server.execute(() -> {
                     ServerPlayerEntity player = handler.player;
+                    // Exercise the same creative-mode path used during visual debugging.
+                    player.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
+                    LOGGER.info("Headless test player forced into creative mode to verify essence siphoning.");
                     var world = player.getServerWorld();
                     // The CI runner can spawn inside a cave. Build a tiny safe test dais on the surface.
                     int floorY = world.getTopY(Heightmap.Type.MOTION_BLOCKING, player.getBlockX(), player.getBlockZ());
