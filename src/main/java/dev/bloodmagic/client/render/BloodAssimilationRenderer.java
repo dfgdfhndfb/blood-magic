@@ -129,7 +129,7 @@ public final class BloodAssimilationRenderer {
                 .translation((float)destination.x, (float)destination.y, (float)destination.z)
                 .rotate(rotation)
                 .scale((float)shrink)
-                .translate(-sourceCenter.x, -sourceCenter.y, -sourceCenter.z)
+                .translate((float)-sourceCenter.x, (float)-sourceCenter.y, (float)-sourceCenter.z)
                 .mul(new Matrix4f(sourcePose));
 
         MatrixStack pieceMatrices = new MatrixStack();
