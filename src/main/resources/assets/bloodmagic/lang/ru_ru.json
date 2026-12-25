@@ -6,6 +6,7 @@
   "key.bloodmagic.cast_ability": "Применить кровавую способность (удерживать)",
   "key.bloodmagic.blood_grasp": "Кровавый захват (удерживать H)",
   "entity.bloodmagic.blood_thrall": "Кровавый прислужник",
+  "entity.bloodmagic.blood_double": "Кровавый двойник",
   "category.bloodmagic": "Blood Magic",
   "subtitles.bloodmagic.blood_charge": "Накопление кровавой магии",
   "subtitles.bloodmagic.blood_release": "Высвобождение кровавой магии",
@@ -16,5 +17,6 @@
   "subtitles.bloodmagic.ability_cast": "Применение кровавой способности",
   "subtitles.bloodmagic.blood_altar_hum": "Гул кровавого алтаря",
   "item.bloodmagic.blood_essence": "Сгусток кровавой эссенции",
+  "item.bloodmagic.blood_relic": "Алый узел",
   "item.bloodmagic.blood_essence.tooltip": "Съешь, чтобы пробудить кровь: Сила II и Скорость I на 35 секунд, Сопротивление I на 20 секунд и Регенерация II на 5 секунд."
 }
