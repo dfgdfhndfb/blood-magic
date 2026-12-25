@@ -15,6 +15,7 @@ import dev.bloodmagic.client.screen.BloodMagicScreen;
 import dev.bloodmagic.engine.core.BloodMagicRuntime;
 import dev.bloodmagic.item.BloodAbilityState;
 import dev.bloodmagic.item.BloodTargeting;
+import dev.bloodmagic.entity.BloodDoubleEntity;
 import net.minecraft.entity.LivingEntity;
 import dev.bloodmagic.network.SelectBloodAbilityPayload;
 import dev.bloodmagic.network.CastBloodAbilityPayload;
@@ -51,6 +52,7 @@ public final class BloodMagicClient implements ClientModInitializer {
     private static int tentacleLashTicks;
     private static int bloodGraspTicks;
     private static UUID bloodGraspTargetId;
+    private static boolean bloodGraspRelicTarget;
     private static int summonImpactTicks;
     private static boolean chargingAbility;
     private static int abilityChargeTicks;
@@ -119,11 +121,15 @@ public final class BloodMagicClient implements ClientModInitializer {
                 LivingEntity selected = client.world == null ? null
                         : BloodTargeting.findTarget(client.world, client.player, 8.0, 0.72);
                 bloodGraspTargetId = selected == null ? null : selected.getUuid();
+                bloodGraspRelicTarget = selected instanceof BloodDoubleEntity;
             }
             if (graspDown != bloodGrasping) {
                 bloodGrasping = graspDown;
                 if (graspDown) bloodGraspTicks = 0;
-                else bloodGraspTargetId = null;
+                else {
+                    bloodGraspTargetId = null;
+                    bloodGraspRelicTarget = false;
+                }
                 BloodMagic.LOGGER.info("Blood grasp key state changed: {} target={}",
                         graspDown, bloodGraspTargetId);
                 if (ClientPlayNetworking.canSend(BloodGraspPayload.ID)) {
@@ -165,9 +171,10 @@ public final class BloodMagicClient implements ClientModInitializer {
     public static float getBloodGraspProgress() { return Math.min(1.0F, bloodGraspTicks / 60.0F); }
     public static UUID getBloodGraspTargetId() { return bloodGraspTargetId; }
     public static boolean isBloodGraspTarget(LivingEntity entity) {
-        return bloodGrasping && bloodGraspTicks >= 32 && bloodGraspTargetId != null
-                && bloodGraspTargetId.equals(entity.getUuid());
+        return bloodGrasping && !bloodGraspRelicTarget && bloodGraspTicks >= 32
+                && bloodGraspTargetId != null && bloodGraspTargetId.equals(entity.getUuid());
     }
+    public static boolean isBloodGraspRelicTarget() { return bloodGraspRelicTarget; }
     public static boolean isSummonImpactAnimation() { return summonImpactTicks > 0; }
     public static float getSummonImpactProgress() { return 1.0F - Math.min(11, summonImpactTicks) / 11.0F; }
     public static int getAbilityChargeTicks() { return abilityChargeTicks; }
