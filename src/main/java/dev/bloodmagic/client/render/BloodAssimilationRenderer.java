@@ -28,6 +28,8 @@ public final class BloodAssimilationRenderer {
     private static LivingEntity activeEntity;
     private static VertexConsumer fleshVertices;
     private static double time;
+    private static int activeLight;
+    private static int activeOverlay;
     private static Vec3d playerChest = Vec3d.ZERO;
     private static Vec3d playerRight = new Vec3d(1.0, 0.0, 0.0);
     private static Vec3d playerForward = new Vec3d(0.0, 0.0, 1.0);
@@ -78,6 +80,8 @@ public final class BloodAssimilationRenderer {
         // Reuse the already-open entity buffer. Requesting a fresh RenderLayer
         // buffer from inside ModelPart.render produces an unbuilt BufferBuilder.
         fleshVertices = sourceVertices;
+        activeLight = light;
+        activeOverlay = overlay;
 
         final int[] pieceIndex = {0};
         root.forEachCuboid(matrices, (pose, path, cuboidIndex, cuboid) -> {
@@ -260,19 +264,32 @@ public final class BloodAssimilationRenderer {
 
     private static void quad(VertexConsumer out, Matrix4f matrix, Vec3d a, Vec3d b,
                              Vec3d c, Vec3d d, int red, int green, int blue, int alpha) {
-        vertex(out, matrix, a, red, green, blue, alpha);
-        vertex(out, matrix, b, red, green, blue, alpha);
-        vertex(out, matrix, c, red, green, blue, alpha);
-        vertex(out, matrix, d, red, green, blue, alpha);
-        vertex(out, matrix, d, red, green, blue, alpha);
-        vertex(out, matrix, c, red, green, blue, alpha);
-        vertex(out, matrix, b, red, green, blue, alpha);
-        vertex(out, matrix, a, red, green, blue, alpha);
+        // Entity render layers in 1.21.1 require the complete entity vertex:
+        // position, color, UV0, overlay, light and normal. Supplying only
+        // position/color causes BufferBuilder to throw Missing elements in vertex.
+        Vec3d normal = b.subtract(a).crossProduct(c.subtract(a));
+        if (normal.lengthSquared() < 1.0E-8) normal = new Vec3d(0.0, 1.0, 0.0);
+        else normal = normal.normalize();
+        Matrix3f normalMatrix = new Matrix3f(matrix).invert().transpose();
+
+        vertex(out, matrix, normalMatrix, a, red, green, blue, alpha, normal);
+        vertex(out, matrix, normalMatrix, b, red, green, blue, alpha, normal);
+        vertex(out, matrix, normalMatrix, c, red, green, blue, alpha, normal);
+        vertex(out, matrix, normalMatrix, d, red, green, blue, alpha, normal);
+        vertex(out, matrix, normalMatrix, d, red, green, blue, alpha, normal);
+        vertex(out, matrix, normalMatrix, c, red, green, blue, alpha, normal);
+        vertex(out, matrix, normalMatrix, b, red, green, blue, alpha, normal);
+        vertex(out, matrix, normalMatrix, a, red, green, blue, alpha, normal);
     }
 
-    private static void vertex(VertexConsumer out, Matrix4f matrix, Vec3d p,
-                               int red, int green, int blue, int alpha) {
-        out.vertex(matrix, (float)p.x, (float)p.y, (float)p.z).color(red, green, blue, alpha);
+    private static void vertex(VertexConsumer out, Matrix4f matrix, Matrix3f normalMatrix, Vec3d p,
+                               int red, int green, int blue, int alpha, Vec3d normal) {
+        out.vertex(matrix, (float)p.x, (float)p.y, (float)p.z)
+                .color(red, green, blue, alpha)
+                .texture(0.5F, 0.5F)
+                .overlay(activeOverlay)
+                .light(activeLight)
+                .normal(normalMatrix, (float)normal.x, (float)normal.y, (float)normal.z);
     }
 
     private static double smoothStep(double edge0, double edge1, double value) {
