@@ -39,7 +39,12 @@ public final class BloodVascularTetherRenderer {
         Vec3d camera = context.camera().getPos();
         Vec3d eye = client.player.getCameraPosVec(tickDelta);
         Vec3d look = client.player.getRotationVec(tickDelta).normalize();
-        LivingEntity target = BloodTargeting.findTarget(client.world, client.player, 8.0, 0.72);
+        LivingEntity target = null;
+        java.util.UUID targetId = BloodMagicClient.getBloodGraspTargetId();
+        if (targetId != null && client.world.getEntity(targetId) instanceof LivingEntity tracked) {
+            target = tracked;
+        }
+        if (target == null) target = BloodTargeting.findTarget(client.world, client.player, 8.0, 0.72);
         if (target == null) return;
 
         Vec3d right = look.crossProduct(new Vec3d(0, 1, 0));
@@ -61,16 +66,23 @@ public final class BloodVascularTetherRenderer {
         VertexConsumer quads = consumers.getBuffer(RenderLayer.getDebugQuads());
         Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
         double time = client.world.getTime() + tickDelta;
+        float progress = BloodMagicClient.getBloodGraspProgress();
+        Vec3d cameraRelativeBase = target.getPos().subtract(camera);
         drawEssenceTether(quads, matrix, cameraRelativeSource, cameraRelativeTarget,
-                target.getPos().subtract(camera), target.getWidth(), target.getHeight(),
-                right, up, look, time, BloodMagicClient.getBloodGraspProgress());
+                cameraRelativeBase, target.getWidth(), target.getHeight(),
+                right, up, look, time, progress);
+        if (progress >= 0.52F) {
+            Vec3d chest = client.player.getPos().add(look.multiply(0.36))
+                    .add(0.0, client.player.getHeight() * 0.66, 0.0).subtract(camera);
+            drawAssimilatingBody(quads, matrix, cameraRelativeBase, chest,
+                    target.getWidth(), target.getHeight(), right, up, look, time, progress);
+        }
     }
 
 
     /**
-     * Parasite-style assimilation: the tendril reaches the victim, three biting
-     * nodes anchor into its body, and thick cords coil around it before the
-     * body's biomass is drawn back to the player's chest.
+     * Three thick fused flesh-tentacles bite into the victim from the player's
+     * palm. They use the exact same braided meat mesh as the transformed arms.
      */
     private static void drawEssenceTether(VertexConsumer out, Matrix4f matrix,
                                           Vec3d start, Vec3d end, Vec3d targetBase,
@@ -78,7 +90,7 @@ public final class BloodVascularTetherRenderer {
                                           Vec3d viewSide, Vec3d viewUp, Vec3d look,
                                           double time, double progress) {
         Vec3d axis = end.subtract(start);
-        if (axis.lengthSquared() < 0.04) return;
+        if (axis.lengthSquared() < 0.025) axis = look.multiply(0.25);
         Vec3d forward = axis.normalize();
         Vec3d side = forward.crossProduct(new Vec3d(0, 1, 0));
         if (side.lengthSquared() < 0.001) side = viewSide;
@@ -90,67 +102,178 @@ public final class BloodVascularTetherRenderer {
         bodySide = bodySide.normalize();
         Vec3d bodyDepth = bodySide.crossProduct(bodyUp).normalize();
 
-        double bitePulse = 0.5 + 0.5 * Math.sin(time * 0.52 + progress * Math.PI * 8.0);
-        double cordRadius = 0.013 + progress * 0.006 + bitePulse * 0.003;
-        double bodyRadius = Math.max(0.28, targetWidth * 0.56) + 0.07 * bitePulse;
+        double pulse = 0.5 + 0.5 * Math.sin(time * 0.55 + progress * Math.PI * 8.0);
+        double bodyRadius = Math.max(0.28, targetWidth * 0.56) + 0.06 * pulse;
         double bodyHeight = Math.max(0.75, targetHeight);
+        double biteSpread = 1.0 + progress * 0.22;
 
-        // Three thick cords snake from the player's hand and converge on different bite points.
+        // Each cord is a broad central muscle bundle with five braided cords,
+        // swelling into a knotted mouth where it bites into the target.
         for (int strand = 0; strand < 3; strand++) {
-            double angle = strand * Math.PI * 2.0 / 3.0 + time * 0.04;
-            double heightFactor = 0.30 + strand * 0.22;
-            Vec3d bitePoint = targetBase.add(bodySide.multiply(Math.cos(angle) * bodyRadius))
-                    .add(bodyDepth.multiply(Math.sin(angle) * bodyRadius))
+            double angle = strand * Math.PI * 2.0 / 3.0 + time * 0.035;
+            double heightFactor = 0.28 + strand * 0.23;
+            Vec3d bitePoint = targetBase
+                    .add(bodySide.multiply(Math.cos(angle) * bodyRadius * 0.92))
+                    .add(bodyDepth.multiply(Math.sin(angle) * bodyRadius * 0.92))
                     .add(bodyUp.multiply(bodyHeight * heightFactor));
-            Vec3d previous = null;
-            for (int i = 0; i <= 32; i++) {
-                double t = i / 32.0;
-                double envelope = Math.sin(Math.PI * t);
-                Vec3d center = start.lerp(bitePoint, t)
-                        .add(side.multiply(Math.sin(t * 7.0 + angle + time * 0.08) * 0.10 * envelope))
-                        .add(up.multiply(Math.cos(t * 6.0 - angle - time * 0.06) * 0.065 * envelope));
-                if (previous != null) {
-                    drawTubeSegment(out, matrix, previous, center,
-                            cordRadius * (0.82 + 0.18 * Math.sin(t * Math.PI)),
-                            112 + (int)(bitePulse * 48), 5, 24 + (int)(bitePulse * 12), 248);
-                }
-                previous = center;
-            }
+            Vec3d spreadStart = start
+                    .add(viewSide.multiply(Math.cos(angle) * 0.065))
+                    .add(viewUp.multiply(Math.sin(angle) * 0.055));
+            TentaclePath path = drawLivingTentacle(out, matrix, spreadStart, bitePoint,
+                    viewSide, viewUp, time + strand * 1.4, angle + 0.8);
             drawBlob(out, matrix, bitePoint, bodySide, bodyUp, bodyDepth,
-                    0.068 + bitePulse * 0.018, time + strand * 2.0);
-            Vec3d barbStart = bitePoint.subtract(bodySide.multiply(Math.cos(angle) * 0.07))
-                    .subtract(bodyDepth.multiply(Math.sin(angle) * 0.07));
-            drawVessel(out, matrix, barbStart, bitePoint, bodySide, bodyUp,
-                    0.012, time, angle, 180, 8, 28, 252, 7);
+                    0.11 + pulse * 0.025, time + strand * 2.0);
+            drawTentacleCoil(out, matrix, path.centers(), path.radii(), path.side(), path.up(),
+                    time + strand * 2.0, angle, 1.45, 0.010,
+                    190, 8, 30, 248);
         }
 
-        // A twisted three-strand cage bites around the torso and keeps the animal visibly infected.
+        // A coarse, muscular cage locks around the whole body while infection spreads.
         for (int strand = 0; strand < 3; strand++) {
             Vec3d previous = null;
-            double phase = strand * Math.PI * 2.0 / 3.0 + time * 0.035;
-            for (int i = 0; i <= 38; i++) {
-                double t = i / 38.0;
-                double angle = phase + t * Math.PI * 3.2;
-                double localRadius = bodyRadius * (0.92 + 0.08 * Math.sin(t * Math.PI * 4.0 + time * 0.12));
+            double phase = strand * Math.PI * 2.0 / 3.0 + time * 0.04;
+            for (int i = 0; i <= 42; i++) {
+                double t = i / 42.0;
+                double angle = phase + t * Math.PI * 3.15;
+                double localRadius = bodyRadius * biteSpread
+                        * (0.92 + 0.08 * Math.sin(t * Math.PI * 4.0 + time * 0.12));
                 Vec3d point = targetBase
                         .add(bodySide.multiply(Math.cos(angle) * localRadius))
                         .add(bodyDepth.multiply(Math.sin(angle) * localRadius))
-                        .add(bodyUp.multiply(bodyHeight * (0.10 + t * 0.78)));
+                        .add(bodyUp.multiply(bodyHeight * (0.08 + t * 0.84)));
                 if (previous != null) {
                     drawTubeSegment(out, matrix, previous, point,
-                            0.017 + bitePulse * 0.006,
-                            strand == 1 ? 178 : 130, 7, 28, 248);
+                            0.034 + pulse * 0.009,
+                            strand == 1 ? 174 : 132, 6, 30, 250);
                 }
                 previous = point;
             }
         }
 
-        // The heart-like parasite knot swells with each bite, then tightens as assimilation nears completion.
         Vec3d heart = targetBase.add(bodyUp.multiply(bodyHeight * 0.54));
-        double heartScale = (0.085 + bitePulse * 0.025) * (1.0 + progress * 0.22);
-        drawBlob(out, matrix, heart, bodySide, bodyUp, bodyDepth, heartScale, time + 4.0);
+        drawBlob(out, matrix, heart, bodySide, bodyUp, bodyDepth,
+                0.12 + pulse * 0.035, time + 4.0);
         drawBlob(out, matrix, start, viewSide, viewUp, look,
-                0.055 + progress * 0.035, time);
+                0.09 + progress * 0.06, time);
+    }
+
+    /**
+     * Replaces the hidden vanilla mob with red flesh chunks. Head, chest,
+     * shoulders and legs separate from the silhouette, deform into wet meat,
+     * then stream one by one into the player's chest.
+     */
+    private static void drawAssimilatingBody(VertexConsumer out, Matrix4f matrix,
+                                             Vec3d targetBase, Vec3d playerChest,
+                                             double targetWidth, double targetHeight,
+                                             Vec3d viewSide, Vec3d viewUp, Vec3d look,
+                                             double time, double progress) {
+        Vec3d bodyUp = new Vec3d(0, 1, 0);
+        Vec3d bodySide = viewSide.subtract(bodyUp.multiply(viewSide.dotProduct(bodyUp)));
+        if (bodySide.lengthSquared() < 0.001) bodySide = new Vec3d(1, 0, 0);
+        bodySide = bodySide.normalize();
+        Vec3d bodyDepth = bodySide.crossProduct(bodyUp).normalize();
+
+        double width = Math.max(0.30, targetWidth);
+        double height = Math.max(0.70, targetHeight);
+        double separate = smoothStep(0.48, 0.70, progress);
+        double fly = smoothStep(0.62, 0.99, progress);
+        double pulse = 0.5 + 0.5 * Math.sin(time * 0.48);
+        double[] heights = {0.88, 0.66, 0.44, 0.62, 0.62, 0.18, 0.18};
+        double[] sides = {0.00, 0.00, 0.00, -0.50, 0.50, -0.22, 0.22};
+        double[] depths = {0.00, 0.00, 0.00, 0.02, -0.02, 0.00, 0.00};
+        double[] rx = {
+                width * 0.24, width * 0.37, width * 0.34,
+                width * 0.15, width * 0.15, width * 0.18, width * 0.18
+        };
+        double[] ry = {
+                height * 0.105, height * 0.17, height * 0.13,
+                height * 0.22, height * 0.22, height * 0.17, height * 0.17
+        };
+        double[] rz = {
+                width * 0.22, width * 0.30, width * 0.29,
+                width * 0.14, width * 0.14, width * 0.17, width * 0.17
+        };
+
+        for (int part = 0; part < heights.length; part++) {
+            double angle = part * 2.399963 + time * 0.13;
+            Vec3d original = targetBase
+                    .add(bodySide.multiply(sides[part] * width))
+                    .add(bodyDepth.multiply(depths[part] * width))
+                    .add(bodyUp.multiply(heights[part] * height));
+            Vec3d torn = original
+                    .add(bodySide.multiply(Math.cos(angle) * (0.12 + separate * 0.30)))
+                    .add(bodyDepth.multiply(Math.sin(angle) * (0.12 + separate * 0.22)))
+                    .add(bodyUp.multiply(Math.sin(angle * 1.7) * separate * 0.14));
+            Vec3d spiral = bodySide.multiply(Math.cos(angle + fly * 8.0) * (0.30 * (1.0 - fly)))
+                    .add(bodyDepth.multiply(Math.sin(angle + fly * 8.0) * (0.24 * (1.0 - fly))))
+                    .add(bodyUp.multiply(Math.sin(time * 0.18 + part) * 0.08 * (1.0 - fly)));
+            Vec3d center = torn.lerp(playerChest, fly).add(spiral);
+
+            double shrink = 1.0 - fly * 0.78;
+            double wobble = 1.0 + 0.09 * Math.sin(time * 0.40 + part * 1.4) + pulse * 0.035;
+            double partRx = Math.max(0.018, rx[part] * shrink * wobble);
+            double partRy = Math.max(0.018, ry[part] * shrink * wobble);
+            double partRz = Math.max(0.018, rz[part] * shrink * wobble);
+            drawMeatChunk(out, matrix, center, bodySide, bodyUp, bodyDepth,
+                    partRx, partRy, partRz, time + part * 1.31, part);
+
+            // The liquefied edge stretches into its own thick vascular strand.
+            if (fly > 0.08 && part != 1 && part != 2) {
+                Vec3d strandEnd = playerChest.add(bodySide.multiply(
+                        Math.cos(angle + fly * 8.0) * 0.12 * (1.0 - fly)));
+                drawLivingTentacle(out, matrix, center, strandEnd, bodySide, bodyUp,
+                        time + part * 0.73, angle);
+            }
+        }
+
+        // Fine red droplets trail behind the larger pieces, like wet connective tissue.
+        if (progress > 0.56) {
+            for (int strand = 0; strand < 4; strand++) {
+                double angle = time * 0.20 + strand * Math.PI * 0.5;
+                Vec3d from = targetBase.add(bodyUp.multiply(height * (0.25 + strand * 0.15)));
+                Vec3d to = from.lerp(playerChest, fly);
+                Vec3d offset = bodySide.multiply(Math.cos(angle) * 0.09 * (1.0 - fly))
+                        .add(bodyDepth.multiply(Math.sin(angle) * 0.09 * (1.0 - fly)));
+                drawVessel(out, matrix, from.add(offset), to.add(offset), bodySide, bodyUp,
+                        0.010, time, angle, 182, 8, 29, 240, 8);
+            }
+        }
+    }
+
+    /** Irregular wet muscle fragments with fused lobes and raised scarlet vessels. */
+    private static void drawMeatChunk(VertexConsumer out, Matrix4f matrix, Vec3d center,
+                                      Vec3d side, Vec3d up, Vec3d depth,
+                                      double rx, double ry, double rz, double time, int seed) {
+        drawEllipsoid(out, matrix, center, side, up, depth, rx, ry, rz,
+                112 + seed * 4, 4, 22 + seed * 2, 255, time);
+        for (int lobe = 0; lobe < 3; lobe++) {
+            double angle = lobe * Math.PI * 2.0 / 3.0 + seed * 0.74 + time * 0.03;
+            Vec3d offset = side.multiply(Math.cos(angle) * rx * 0.52)
+                    .add(depth.multiply(Math.sin(angle) * rz * 0.52))
+                    .add(up.multiply(Math.sin(angle * 1.7) * ry * 0.18));
+            drawEllipsoid(out, matrix, center.add(offset), side, up, depth,
+                    rx * 0.48, ry * 0.46, rz * 0.48,
+                    145 + seed * 3, 7, 27 + seed * 2, 252, time + lobe);
+        }
+        for (int vein = 0; vein < 3; vein++) {
+            double angle = vein * Math.PI * 2.0 / 3.0 + seed * 0.8 + time * 0.045;
+            Vec3d veinStart = center
+                    .add(side.multiply(Math.cos(angle) * rx * 0.35))
+                    .add(depth.multiply(Math.sin(angle) * rz * 0.35))
+                    .add(up.multiply(-ry * 0.24));
+            Vec3d veinEnd = center
+                    .add(side.multiply(Math.cos(angle + 0.8) * rx * 0.72))
+                    .add(depth.multiply(Math.sin(angle + 0.8) * rz * 0.72))
+                    .add(up.multiply(ry * 0.32));
+            drawVessel(out, matrix, veinStart, veinEnd, side, up,
+                    Math.max(0.004, Math.min(rx, rz) * 0.06), time, angle,
+                    195, 13, 36, 248, 6);
+        }
+    }
+
+    private static double smoothStep(double start, double end, double value) {
+        double t = Math.max(0.0, Math.min(1.0, (value - start) / (end - start)));
+        return t * t * (3.0 - 2.0 * t);
     }
 
     /** Both transformed arms are rebuilt against the live camera every frame. */
