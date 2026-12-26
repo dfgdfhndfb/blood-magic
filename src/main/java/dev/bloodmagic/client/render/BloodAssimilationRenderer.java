@@ -204,13 +204,16 @@ public final class BloodAssimilationRenderer {
                 // Build an orthonormal frame. Independently normalized axes can
                 // shear when a model contains non-uniform scaling.
                 axisX.normalize();
+                float handedness = axisX.cross(axisY, new Vector3f()).dot(axisZ);
                 axisY.sub(new Vector3f(axisX).mul(axisY.dot(axisX)));
-                if (axisY.lengthSquared() < 1.0E-8F) continue;
+                if (axisY.lengthSquared() < 1.0E-8F) {
+                    axisY.set(0.0F, 1.0F, 0.0F);
+                    if (Math.abs(axisX.dot(axisY)) > 0.99F) axisY.set(0.0F, 0.0F, 1.0F);
+                    axisY.sub(new Vector3f(axisX).mul(axisY.dot(axisX)));
+                }
                 axisY.normalize();
                 axisX.cross(axisY, axisZ).normalize();
-                if (axisZ.dot(new Vector3f(0, 0, 1)) == Float.NaN) continue;
-                if (axisZ.x * sourcePose.m20() + axisZ.y * sourcePose.m21()
-                        + axisZ.z * sourcePose.m22() < 0.0F) axisZ.negate();
+                if (handedness < 0.0F) axisZ.negate();
                 Vec3d side = new Vec3d(axisX.x, axisX.y, axisX.z);
                 Vec3d up = new Vec3d(axisY.x, axisY.y, axisY.z);
                 Vec3d depthAxis = new Vec3d(axisZ.x, axisZ.y, axisZ.z);
