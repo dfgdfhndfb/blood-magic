@@ -126,7 +126,9 @@ public final class BloodTentacleAbility {
     private static LivingEntity findPrimaryTarget(ServerPlayerEntity player, ServerWorld world, double reach) {
         Vec3d look = player.getRotationVec(1.0F).normalize();
         Vec3d origin = player.getEyePos().add(look.multiply(0.25));
-        Box area = player.getBoundingBox().expand(reach, 2.2, reach);
+        // The test and real combat may aim above the horizon. A shallow vertical
+        // search box discarded targets that were correctly inside the forward cone.
+        Box area = player.getBoundingBox().expand(reach, reach, reach);
         return world.getOtherEntities(player, area,
                         entity -> entity instanceof MobEntity mob && mob.isAlive() && !(mob instanceof BloodThrallEntity))
                 .stream()
