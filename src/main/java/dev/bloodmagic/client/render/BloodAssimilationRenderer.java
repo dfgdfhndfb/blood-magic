@@ -175,7 +175,7 @@ public final class BloodAssimilationRenderer {
         Vec3d radial = playerRight.multiply(Math.cos(spin))
                 .add(playerForward.multiply(Math.sin(spin)));
         Vec3d tornCenter = sourceCenter
-                .add(radial.multiply(0.035 + separate * 0.30))
+                .add(radial.multiply(0.035 + separate * 0.62))
                 .add(0.0, Math.sin(time * 0.55 + phase) * 0.045 * separate, 0.0);
         Vec3d spiral = playerRight.multiply(Math.cos(spin + fly * 8.0) * 0.19 * (1.0 - fly))
                 .add(playerForward.multiply(Math.sin(spin + fly * 8.0) * 0.16 * (1.0 - fly)));
@@ -221,9 +221,9 @@ public final class BloodAssimilationRenderer {
                 double meltGrowth = 0.16 + goo * 0.28;
                 queuePiece(new PendingFleshPiece(
                         destination.add(cameraPosition), side, up, depthAxis,
-                        Math.max(0.018, width * scaleX * (1.0 / 16.0) * meltGrowth * shrink),
-                        Math.max(0.018, height * scaleY * (1.0 / 16.0) * meltGrowth * shrink),
-                        Math.max(0.018, depth * scaleZ * (1.0 / 16.0) * meltGrowth * shrink),
+                        Math.max(0.012, width * scaleX * (1.0 / 16.0) * meltGrowth * shrink * 0.48),
+                        Math.max(0.012, height * scaleY * (1.0 / 16.0) * meltGrowth * shrink * 0.48),
+                        Math.max(0.012, depth * scaleZ * (1.0 / 16.0) * meltGrowth * shrink * 0.48),
                         time + phase, seed, fly));
             }
         }
@@ -281,13 +281,13 @@ public final class BloodAssimilationRenderer {
         double pulse = 1.0 + 0.075 * Math.sin(phase * 0.7);
         drawEllipsoid(out, matrix, center, side, up, depth,
                 rx * pulse, ry * pulse, rz * pulse, 118 + seed % 30, 3, 22, 255, phase);
-        for (int lobe = 0; lobe < 3; lobe++) {
+        for (int lobe = 0; lobe < 2; lobe++) {
             double angle = lobe * Math.PI * 2.0 / 3.0 + phase * 0.31;
-            Vec3d offset = side.multiply(Math.cos(angle) * rx * 0.48)
-                    .add(depth.multiply(Math.sin(angle) * rz * 0.48))
+            Vec3d offset = side.multiply(Math.cos(angle) * rx * 0.58)
+                    .add(depth.multiply(Math.sin(angle) * rz * 0.58))
                     .add(up.multiply(Math.sin(angle * 1.7) * ry * 0.12));
             drawEllipsoid(out, matrix, center.add(offset), side, up, depth,
-                    rx * 0.43, ry * 0.45, rz * 0.43,
+                    rx * 0.28, ry * 0.30, rz * 0.28,
                     158 + seed % 25, 7, 29, 250, phase + lobe);
         }
         for (int vein = 0; vein < 2; vein++) {
