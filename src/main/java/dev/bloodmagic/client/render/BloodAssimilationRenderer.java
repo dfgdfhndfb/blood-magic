@@ -18,6 +18,8 @@ import java.util.IdentityHashMap;
 import java.util.Set;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 /**
  * Captures the actual cuboids of the active mob model and replaces each one
@@ -26,7 +28,14 @@ import java.util.List;
  * retain their original positions instead of being guessed from entity size.
  */
 public final class BloodAssimilationRenderer {
-    private static LivingEntity activeEntity;
+    /*
+     * A render scope is pushed for every LivingEntityRenderer invocation, not
+     * just the victim. This prevents nested entities/layers from inheriting the
+     * victim's replacement pass. ThreadLocal mirrors the renderer's call stack.
+     */
+    private static final ThreadLocal<LivingEntity> ACTIVE_ENTITY = new ThreadLocal<>();
+    private static final ThreadLocal<Deque<RenderScope>> RENDER_SCOPES =
+            ThreadLocal.withInitial(ArrayDeque::new);
     private static double time;
     private static Vec3d cameraPosition = Vec3d.ZERO;
     private static Vec3d playerChest = Vec3d.ZERO;
@@ -41,10 +50,18 @@ public final class BloodAssimilationRenderer {
 
     public static void begin(LivingEntity entity, float partialTick,
                              VertexConsumerProvider vertexConsumers, int light) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null || client.world == null || vertexConsumers == null) return;
+        Deque<RenderScope> scopes = RENDER_SCOPES.get();
+        scopes.push(new RenderScope(entity, ACTIVE_ENTITY.get()));
 
-        activeEntity = entity;
+        MinecraftClient client = MinecraftClient.getInstance();
+        boolean capture = BloodMagicClient.isBloodGraspTarget(entity)
+                && client.player != null && client.world != null && vertexConsumers != null;
+        if (!capture) {
+            ACTIVE_ENTITY.remove();
+            return;
+        }
+
+        ACTIVE_ENTITY.set(entity);
         PENDING_PIECES.clear();
         RENDERED_ROOTS.clear();
         time = client.world.getTime() + partialTick;
@@ -63,14 +80,37 @@ public final class BloodAssimilationRenderer {
     }
 
     public static boolean isActive() {
-        return activeEntity != null;
+        return ACTIVE_ENTITY.get() != null;
     }
 
     public static void end(LivingEntity entity) {
-        if (activeEntity != entity) return;
-        activeEntity = null;
-        RENDERED_ROOTS.clear();
+        Deque<RenderScope> scopes = RENDER_SCOPES.get();
+        if (scopes.isEmpty()) {
+            ACTIVE_ENTITY.remove();
+            RENDER_SCOPES.remove();
+            return;
+        }
+
+        RenderScope scope = scopes.pop();
+        if (scope.entity() != entity) {
+            // A mismatched render callback must never leave a stale capture active.
+            scopes.clear();
+            ACTIVE_ENTITY.remove();
+            RENDER_SCOPES.remove();
+            RENDERED_ROOTS.clear();
+            return;
+        }
+
+        if (scope.previousEntity() == null) ACTIVE_ENTITY.remove();
+        else ACTIVE_ENTITY.set(scope.previousEntity());
+
+        if (entity == scope.previousEntity() || scopes.isEmpty()) {
+            RENDERED_ROOTS.clear();
+        }
+        if (scopes.isEmpty()) RENDER_SCOPES.remove();
     }
+
+    private record RenderScope(LivingEntity entity, LivingEntity previousEntity) {}
 
     /**
      * Replaces one model root and all of its descendants. Separate sibling
@@ -78,7 +118,7 @@ public final class BloodAssimilationRenderer {
      */
     public static void renderModelPart(ModelPart root, MatrixStack matrices,
                                        VertexConsumer sourceVertices, int light, int overlay) {
-        if (activeEntity == null || !root.visible || root.hidden || !RENDERED_ROOTS.add(root)) return;
+        if (ACTIVE_ENTITY.get() == null || !root.visible || root.hidden || !RENDERED_ROOTS.add(root)) return;
         // The original cuboid is emitted into the entity texture buffer. Organic
         // flesh is queued and drawn later with a dedicated position/color layer.
         final int[] pieceIndex = {0};
