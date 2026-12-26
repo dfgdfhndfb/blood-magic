@@ -16,8 +16,8 @@ import org.joml.Vector3f;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Set;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.PriorityQueue;
+import java.util.Comparator;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
@@ -40,7 +40,11 @@ public final class BloodAssimilationRenderer {
     private static Vec3d cameraPosition = Vec3d.ZERO;
     private static Vec3d playerChest = Vec3d.ZERO;
     private static Vec3d playerChestWorld = Vec3d.ZERO;
-    private static final List<PendingFleshPiece> PENDING_PIECES = new ArrayList<>();
+    // Keep the visually meaningful geometry without allowing complex bosses or
+    // modded models to flood the render queue with thousands of tiny fragments.
+    private static final int MAX_FLESH_PIECES = 192;
+    private static final PriorityQueue<PendingFleshPiece> PENDING_PIECES =
+            new PriorityQueue<>(Comparator.comparingDouble(PendingFleshPiece::volume));
     private static Vec3d playerRight = new Vec3d(1.0, 0.0, 0.0);
     private static Vec3d playerForward = new Vec3d(0.0, 0.0, 1.0);
     private static final Set<ModelPart> RENDERED_ROOTS =
@@ -195,16 +199,24 @@ public final class BloodAssimilationRenderer {
             double scaleX = axisX.length();
             double scaleY = axisY.length();
             double scaleZ = axisZ.length();
-            if (scaleX > 1.0E-5 && scaleY > 1.0E-5 && scaleZ > 1.0E-5) {
+            if (Double.isFinite(scaleX) && Double.isFinite(scaleY) && Double.isFinite(scaleZ)
+                    && scaleX > 1.0E-5 && scaleY > 1.0E-5 && scaleZ > 1.0E-5) {
+                // Build an orthonormal frame. Independently normalized axes can
+                // shear when a model contains non-uniform scaling.
                 axisX.normalize();
+                axisY.sub(new Vector3f(axisX).mul(axisY.dot(axisX)));
+                if (axisY.lengthSquared() < 1.0E-8F) continue;
                 axisY.normalize();
-                axisZ.normalize();
+                axisX.cross(axisY, axisZ).normalize();
+                if (axisZ.dot(new Vector3f(0, 0, 1)) == Float.NaN) continue;
+                if (axisZ.x * sourcePose.m20() + axisZ.y * sourcePose.m21()
+                        + axisZ.z * sourcePose.m22() < 0.0F) axisZ.negate();
                 Vec3d side = new Vec3d(axisX.x, axisX.y, axisX.z);
                 Vec3d up = new Vec3d(axisY.x, axisY.y, axisY.z);
                 Vec3d depthAxis = new Vec3d(axisZ.x, axisZ.y, axisZ.z);
                 double goo = smoothStep(0.0, 0.34, pieceProgress);
                 double meltGrowth = 0.16 + goo * 0.28;
-                PENDING_PIECES.add(new PendingFleshPiece(
+                queuePiece(new PendingFleshPiece(
                         destination.add(cameraPosition), side, up, depthAxis,
                         Math.max(0.018, width * scaleX * (1.0 / 16.0) * meltGrowth * shrink),
                         Math.max(0.018, height * scaleY * (1.0 / 16.0) * meltGrowth * shrink),
@@ -240,9 +252,24 @@ public final class BloodAssimilationRenderer {
         PENDING_PIECES.clear();
     }
 
+    private static void queuePiece(PendingFleshPiece candidate) {
+        if (!Double.isFinite(candidate.volume()) || candidate.volume() <= 1.0E-8) return;
+        if (PENDING_PIECES.size() < MAX_FLESH_PIECES) {
+            PENDING_PIECES.add(candidate);
+            return;
+        }
+        PendingFleshPiece smallest = PENDING_PIECES.peek();
+        if (smallest != null && candidate.volume() > smallest.volume()) {
+            PENDING_PIECES.poll();
+            PENDING_PIECES.add(candidate);
+        }
+    }
+
     private record PendingFleshPiece(Vec3d centerWorld, Vec3d side, Vec3d up, Vec3d depth,
                                      double rx, double ry, double rz,
-                                     double phase, int seed, double fly) {}
+                                     double phase, int seed, double fly) {
+        private double volume() { return rx * ry * rz; }
+    }
 
     /** Irregular wet tissue around each actual head/torso/limb cuboid. */
     private static void drawMeatChunk(VertexConsumer out, Matrix4f matrix, Vec3d center,
