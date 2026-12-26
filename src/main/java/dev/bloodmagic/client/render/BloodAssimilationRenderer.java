@@ -218,12 +218,15 @@ public final class BloodAssimilationRenderer {
                 Vec3d up = new Vec3d(axisY.x, axisY.y, axisY.z);
                 Vec3d depthAxis = new Vec3d(axisZ.x, axisZ.y, axisZ.z);
                 double goo = smoothStep(0.0, 0.34, pieceProgress);
-                double meltGrowth = 0.16 + goo * 0.28;
+                // Cuboid dimensions are full edge lengths, while the ellipsoid renderer
+                // expects radii. Keep each fragment close to its source body part;
+                // oversized overlapping radii were producing one screen-filling mass.
+                double meltGrowth = 0.10 + goo * 0.12;
                 queuePiece(new PendingFleshPiece(
                         destination.add(cameraPosition), side, up, depthAxis,
-                        Math.max(0.012, width * scaleX * (1.0 / 16.0) * meltGrowth * shrink * 0.48),
-                        Math.max(0.012, height * scaleY * (1.0 / 16.0) * meltGrowth * shrink * 0.48),
-                        Math.max(0.012, depth * scaleZ * (1.0 / 16.0) * meltGrowth * shrink * 0.48),
+                        Math.max(0.008, width * scaleX * (1.0 / 32.0) * meltGrowth * shrink),
+                        Math.max(0.008, height * scaleY * (1.0 / 32.0) * meltGrowth * shrink),
+                        Math.max(0.008, depth * scaleZ * (1.0 / 32.0) * meltGrowth * shrink),
                         time + phase, seed, fly));
             }
         }
