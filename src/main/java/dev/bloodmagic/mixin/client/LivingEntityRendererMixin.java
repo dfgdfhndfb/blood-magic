@@ -21,9 +21,9 @@ public abstract class LivingEntityRendererMixin {
     @Inject(method = "render", at = @At("HEAD"))
     private void bloodmagic$beginAssimilation(LivingEntity entity, float yaw, float tickDelta,
             MatrixStack matrices, VertexConsumerProvider vertices, int light, CallbackInfo ci) {
-        if (BloodMagicClient.isBloodGraspTarget(entity)) {
-            BloodAssimilationRenderer.begin(entity, tickDelta, vertices, light);
-        }
+        // Open a scope for every living entity. Non-target entities explicitly
+        // suspend the victim capture while nested renderers/layers are invoked.
+        BloodAssimilationRenderer.begin(entity, tickDelta, vertices, light);
     }
 
     @Inject(method = "render", at = @At("RETURN"))
