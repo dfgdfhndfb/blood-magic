@@ -299,7 +299,11 @@ public final class BloodGraspHandler {
         var zombie = net.minecraft.entity.EntityType.ZOMBIE.create(world);
         if (zombie == null) throw new IllegalStateException("Could not create tentacle combo test target");
         Vec3d look = player.getRotationVec(1.0F).normalize();
-        Vec3d position = player.getPos().add(look.multiply(3.2));
+        // Place the zombie's center on the exact eye-to-look ray. Using player feet
+        // as the ray origin offsets the target vertically and can put it outside
+        // the combo's forward cone when the player is looking slightly upward.
+        Vec3d targetCenter = player.getEyePos().add(look.multiply(3.2));
+        Vec3d position = targetCenter.add(0.0, -zombie.getHeight() * 0.5, 0.0);
         zombie.refreshPositionAndAngles(position.x, position.y, position.z, player.getYaw(), 0.0F);
         zombie.setAiDisabled(true);
         if (!world.spawnEntity(zombie)) throw new IllegalStateException("Could not spawn tentacle combo test target");
