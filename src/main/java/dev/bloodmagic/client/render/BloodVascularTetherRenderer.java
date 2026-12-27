@@ -511,6 +511,39 @@ public final class BloodVascularTetherRenderer {
         double[] radii = new double[steps + 1];
 
         Vec3d[] articulated = buildArticulatedCenters(start, end, lateral, vertical, steps, time, phase);
+        // Resolve every link against block collision, not just the terminal point.
+        // The joints slide along the hit face and the chain is re-constrained afterwards.
+        var client = net.minecraft.client.MinecraftClient.getInstance();
+        if (client.world != null && client.player != null) {
+            for (int pass = 0; pass < 2; pass++) {
+                for (int i = 0; i < steps; i++) {
+                    Vec3d a = articulated[i];
+                    Vec3d b = articulated[i + 1];
+                    var hit = client.world.raycast(new RaycastContext(a, b,
+                            RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE,
+                            client.player));
+                    if (hit.getType() != net.minecraft.util.hit.HitResult.Type.MISS) {
+                        Vec3d normal = Vec3d.of(hit.getSide().getVector());
+                        Vec3d slide = b.subtract(a);
+                        slide = slide.subtract(normal.multiply(slide.dotProduct(normal)));
+                        Vec3d pushed = hit.getPos().add(normal.multiply(0.085)).add(slide.multiply(0.15));
+                        if (i + 1 < steps) articulated[i + 1] = pushed;
+                        else articulated[i] = hit.getPos().add(normal.multiply(0.085));
+                    }
+                }
+                // Keep adjacent joints linked while retaining the pinned shoulder and tip.
+                for (int i = 1; i < steps; i++) {
+                    Vec3d before = articulated[i].subtract(articulated[i - 1]);
+                    Vec3d after = articulated[i + 1].subtract(articulated[i]);
+                    if (before.lengthSquared() > 1.0e-7 && after.lengthSquared() > 1.0e-7) {
+                        Vec3d midpoint = articulated[i - 1].add(articulated[i + 1]).multiply(0.5);
+                        articulated[i] = articulated[i].lerp(midpoint, 0.12);
+                    }
+                }
+            }
+            articulated[0] = start;
+            articulated[steps] = end;
+        }
         for (int i = 0; i <= steps; i++) {
             double t = (double)i / steps;
             Vec3d center = articulated[i];
