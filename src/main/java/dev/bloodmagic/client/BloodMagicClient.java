@@ -22,6 +22,7 @@ import dev.bloodmagic.network.CastBloodAbilityPayload;
 import dev.bloodmagic.network.BloodGraspPayload;
 import dev.bloodmagic.network.BloodTentacleLashPayload;
 import dev.bloodmagic.network.BloodTentacleStatePayload;
+import dev.bloodmagic.network.BloodGrappleVisualPayload;
 import dev.bloodmagic.network.CombatImpactPayload;
 import dev.bloodmagic.client.particle.BloodVaporParticle;
 import dev.bloodmagic.registry.ModEntities;
@@ -50,6 +51,8 @@ public final class BloodMagicClient implements ClientModInitializer {
     private static KeyBinding tentacleLashKey;
     private static boolean bloodGrasping;
     private static volatile boolean tentacleFormActive;
+    private static volatile int grappleTargetEntityId = -1;
+    private static volatile float grappleTension;
     private static int tentacleLashTicks;
     private static int bloodGraspTicks;
     private static UUID bloodGraspTargetId;
@@ -92,7 +95,15 @@ public final class BloodMagicClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(SelectBloodAbilityPayload.ID, (payload, context) ->
                 context.client().execute(() -> setSelectedAbility(payload.mode())));
         ClientPlayNetworking.registerGlobalReceiver(BloodTentacleStatePayload.ID, (payload, context) ->
-                context.client().execute(() -> tentacleFormActive = payload.active()));
+                context.client().execute(() -> {
+                    tentacleFormActive = payload.active();
+                    if (!payload.active()) clearGrappleVisual();
+                }));
+        ClientPlayNetworking.registerGlobalReceiver(BloodGrappleVisualPayload.ID, (payload, context) ->
+                context.client().execute(() -> {
+                    grappleTargetEntityId = payload.targetEntityId();
+                    grappleTension = payload.tension();
+                }));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             BloodMagicRuntime.getInstance().tickClient(1.0);
@@ -163,6 +174,12 @@ public final class BloodMagicClient implements ClientModInitializer {
     public static boolean isChargingAbility() { return chargingAbility; }
     public static boolean isBloodGrasping() { return bloodGrasping; }
     public static boolean isTentacleFormActive() { return tentacleFormActive; }
+    public static int getGrappleTargetEntityId() { return grappleTargetEntityId; }
+    public static float getGrappleTension() { return grappleTension; }
+    private static void clearGrappleVisual() {
+        grappleTargetEntityId = -1;
+        grappleTension = 0.0F;
+    }
     public static int getTentacleLashTicks() { return tentacleLashTicks; }
     public static boolean isTentacleLashing() { return tentacleLashTicks > 0; }
     public static float getTentacleLashProgress() {
