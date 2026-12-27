@@ -1,6 +1,7 @@
 package dev.bloodmagic.item;
 
 import dev.bloodmagic.network.BloodTentacleStatePayload;
+import dev.bloodmagic.network.CombatImpactPayload;
 import dev.bloodmagic.entity.BloodThrallEntity;
 import dev.bloodmagic.registry.ModParticles;
 import dev.bloodmagic.registry.ModSounds;
@@ -181,6 +182,7 @@ public final class BloodTentacleAbility {
                 target.damage(world.getDamageSources().playerAttack(player), damage);
             }
             BloodMagicRuntime.getInstance().getCombat().impact(target.getUuid(), 2, 0.18F, 3, false);
+            ServerPlayNetworking.send(player, new CombatImpactPayload(0.18F, 3, false));
             target.addVelocity(look.x * 0.18 + right.x * sideSign * 0.34,
                     0.12, look.z * 0.18 + right.z * sideSign * 0.34);
             target.velocityModified = true;
@@ -286,6 +288,7 @@ public final class BloodTentacleAbility {
         float damage = 7.5F + Math.min(24, combo.chargeTicks) * 0.16F;
         target.damage(combo.world.getDamageSources().playerAttack(player), damage);
         BloodMagicRuntime.getInstance().getCombat().impact(target.getUuid(), 4, 0.55F, 6, true);
+        ServerPlayNetworking.send(player, new CombatImpactPayload(0.55F, 6, true));
         if (target.isAlive()) {
             target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 14, 5, false, true, true));
             target.setVelocity(0.0, 0.18, 0.0);
