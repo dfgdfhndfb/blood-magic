@@ -1,0 +1,9116 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "free",
+    "box_uv": false
+  },
+  "name": "Blood Tendril — Forearm Mutation",
+  "model_identifier": "blood_tendril_forearm",
+  "visible_box": [
+    0,
+    0,
+    0
+  ],
+  "variable_placeholders": "",
+  "resolution": {
+    "width": 128,
+    "height": 128
+  },
+  "elements": [
+    {
+      "name": "Forearm core",
+      "uuid": "b100d000-0000-4000-8000-000000000006",
+      "from": [
+        -7,
+        -3,
+        -3
+      ],
+      "to": [
+        -1,
+        3,
+        3
+      ],
+      "autouv": 0,
+      "color": 2,
+      "origin": [
+        -7,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Brachioradialis mass",
+      "uuid": "b100d000-0000-4000-8000-000000000007",
+      "from": [
+        -6,
+        1,
+        -2.7
+      ],
+      "to": [
+        -1,
+        3.1,
+        2.1
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        -6,
+        1,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        -8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Flexor mass",
+      "uuid": "b100d000-0000-4000-8000-000000000008",
+      "from": [
+        -6,
+        -2.8,
+        -2.4
+      ],
+      "to": [
+        -1,
+        0.4,
+        2.5
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        -6,
+        -1,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Hand heel",
+      "uuid": "b100d000-0000-4000-8000-000000000009",
+      "from": [
+        -1,
+        -2.5,
+        -2.8
+      ],
+      "to": [
+        2,
+        2.5,
+        2.8
+      ],
+      "autouv": 0,
+      "color": 2,
+      "origin": [
+        -1,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Palm bridge",
+      "uuid": "b100d000-0000-4000-8000-000000000010",
+      "from": [
+        -0.2,
+        -1.8,
+        -2.1
+      ],
+      "to": [
+        3,
+        1.8,
+        2.1
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        -5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Fused tendon collar",
+      "uuid": "b100d000-0000-4000-8000-000000000011",
+      "from": [
+        1,
+        -2.2,
+        -2.3
+      ],
+      "to": [
+        4,
+        2.2,
+        2.3
+      ],
+      "autouv": 0,
+      "color": 4,
+      "origin": [
+        1,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        -8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Radial muscle flare",
+      "uuid": "b100d000-0000-4000-8000-000000000012",
+      "from": [
+        2,
+        0.5,
+        -2.5
+      ],
+      "to": [
+        5,
+        2.6,
+        1.4
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        2,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        -15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Ulnar muscle flare",
+      "uuid": "b100d000-0000-4000-8000-000000000013",
+      "from": [
+        2,
+        -2.5,
+        -1.4
+      ],
+      "to": [
+        5,
+        -0.4,
+        2.5
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        2,
+        -1,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Tendril segment 01 — pivot",
+      "uuid": "b100d000-0000-4000-8000-000000000014",
+      "from": [
+        3,
+        -2.1799999999999997,
+        -1.93
+      ],
+      "to": [
+        4.28,
+        1.68,
+        1.93
+      ],
+      "autouv": 0,
+      "color": 4,
+      "origin": [
+        3,
+        -0.25,
+        0
+      ],
+      "rotation": [
+        0,
+        11.309932474020213,
+        11.309932474020213
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Tendril segment 02 — pivot",
+      "uuid": "b100d000-0000-4000-8000-000000000015",
+      "from": [
+        4.05,
+        -2.8671872707722605,
+        -1.0467333547875572
+      ],
+      "to": [
+        5.33,
+        0.7178127292277394,
+        2.5382666452124427
+      ],
+      "autouv": 0,
+      "color": 4,
+      "origin": [
+        4.05,
+        -1.0746872707722606,
+        0.7457666452124426
+      ],
+      "rotation": [
+        0,
+        11.309932474020219,
+        11.309932474020211
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Tendril segment 03 — pivot",
+      "uuid": "b100d000-0000-4000-8000-000000000016",
+      "from": [
+        5.1,
+        -3.487682258978749,
+        -0.28928105781454394
+      ],
+      "to": [
+        6.38,
+        -0.17768225897874879,
+        3.0207189421854563
+      ],
+      "autouv": 0,
+      "color": 4,
+      "origin": [
+        5.1,
+        -1.8326822589787488,
+        1.365718942185456
+      ],
+      "rotation": [
+        0,
+        11.309932474020211,
+        11.309932474020226
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Tendril segment 04 — pivot",
+      "uuid": "b100d000-0000-4000-8000-000000000017",
+      "from": [
+        6.15,
+        -3.980792327201862,
+        0.24105488059651492
+      ],
+      "to": [
+        7.430000000000001,
+        -0.9457923272018622,
+        3.2760548805965146
+      ],
+      "autouv": 0,
+      "color": 4,
+      "origin": [
+        6.15,
+        -2.463292327201862,
+        1.7585548805965148
+      ],
+      "rotation": [
+        0,
+        11.309932474020211,
+        11.309932474020226
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Tendril segment 05 — pivot",
+      "uuid": "b100d000-0000-4000-8000-000000000018",
+      "from": [
+        7.2,
+        -4.297284399576338,
+        0.48722140110070833
+      ],
+      "to": [
+        8.48,
+        -1.5372843995763377,
+        3.247221401100709
+      ],
+      "autouv": 0,
+      "color": 2,
+      "origin": [
+        7.2,
+        -2.917284399576338,
+        1.8672214011007084
+      ],
+      "rotation": [
+        0,
+        11.309932474020234,
+        11.309932474020234
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Tendril segment 06 — pivot",
+      "uuid": "b100d000-0000-4000-8000-000000000019",
+      "from": [
+        8.25,
+        -4.403813974763175,
+        0.44753001043685314
+      ],
+      "to": [
+        9.53,
+        -1.9188139747631756,
+        2.9325300104368526
+      ],
+      "autouv": 0,
+      "color": 2,
+      "origin": [
+        8.25,
+        -3.1613139747631753,
+        1.6900300104368529
+      ],
+      "rotation": [
+        0,
+        11.309932474020211,
+        11.309932474020226
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Tendril segment 07 — pivot",
+      "uuid": "b100d000-0000-4000-8000-000000000020",
+      "from": [
+        9.3,
+        -4.2859248009941915,
+        0.17598574960932023
+      ],
+      "to": [
+        10.58,
+        -2.0759248009941915,
+        2.38598574960932
+      ],
+      "autouv": 0,
+      "color": 2,
+      "origin": [
+        9.3,
+        -3.1809248009941915,
+        1.2809857496093202
+      ],
+      "rotation": [
+        0,
+        11.309932474020211,
+        11.309932474020226
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Tendril segment 08 — pivot",
+      "uuid": "b100d000-0000-4000-8000-000000000021",
+      "from": [
+        10.350000000000001,
+        -3.9493493620869655,
+        -0.22823457753819043
+      ],
+      "to": [
+        11.63,
+        -2.014349362086966,
+        1.7067654224618094
+      ],
+      "autouv": 0,
+      "color": 2,
+      "origin": [
+        10.350000000000001,
+        -2.9818493620869657,
+        0.7392654224618095
+      ],
+      "rotation": [
+        0,
+        11.309932474020219,
+        11.309932474020226
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Tendril segment 09 — pivot",
+      "uuid": "b100d000-0000-4000-8000-000000000022",
+      "from": [
+        11.4,
+        -3.4194931825638126,
+        -0.6401049646136999
+      ],
+      "to": [
+        12.68,
+        -1.7594931825638125,
+        1.0198950353863
+      ],
+      "autouv": 0,
+      "color": 2,
+      "origin": [
+        11.4,
+        -2.5894931825638126,
+        0.18989503538630015
+      ],
+      "rotation": [
+        0,
+        11.309932474020213,
+        11.309932474020226
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Tendril segment 10 — pivot",
+      "uuid": "b100d000-0000-4000-8000-000000000023",
+      "from": [
+        12.450000000000001,
+        -2.739149343843571,
+        -0.933108948400046
+      ],
+      "to": [
+        13.73,
+        -1.354149343843571,
+        0.451891051599954
+      ],
+      "autouv": 0,
+      "color": 2,
+      "origin": [
+        12.450000000000001,
+        -2.046649343843571,
+        -0.24060894840004599
+      ],
+      "rotation": [
+        0,
+        11.309932474020213,
+        11.309932474020226
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Tendril segment 11 — pivot",
+      "uuid": "b100d000-0000-4000-8000-000000000024",
+      "from": [
+        13.5,
+        -1.9646488138834621,
+        -1.0038887394336025
+      ],
+      "to": [
+        14.78,
+        -0.8546488138834623,
+        0.10611126056639741
+      ],
+      "autouv": 0,
+      "color": 2,
+      "origin": [
+        13.5,
+        -1.4096488138834622,
+        -0.4488887394336025
+      ],
+      "rotation": [
+        0,
+        11.309932474020213,
+        11.309932474020211
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Tendril segment 12 — pivot",
+      "uuid": "b100d000-0000-4000-8000-000000000025",
+      "from": [
+        14.55,
+        -1.1607929070441063,
+        -0.7923823613459323
+      ],
+      "to": [
+        15.83,
+        -0.32579290704410624,
+        0.04261763865406787
+      ],
+      "autouv": 0,
+      "color": 2,
+      "origin": [
+        14.55,
+        -0.7432929070441063,
+        -0.3748823613459322
+      ],
+      "rotation": [
+        0,
+        11.309932474020213,
+        11.309932474020211
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Tendril segment 13 — pivot",
+      "uuid": "b100d000-0000-4000-8000-000000000026",
+      "from": [
+        15.600000000000001,
+        -0.3950237506511345,
+        -0.29352549156242147
+      ],
+      "to": [
+        16.880000000000003,
+        0.16497624934886557,
+        0.2664745084375786
+      ],
+      "autouv": 0,
+      "color": 2,
+      "origin": [
+        15.600000000000001,
+        -0.11502375065113446,
+        -0.013525491562421443
+      ],
+      "rotation": [
+        0,
+        11.309932474020213,
+        11.309932474020213
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 1.1",
+      "uuid": "b100d000-0000-4000-8000-000000000027",
+      "from": [
+        6.126099999999999,
+        -2.196782258978749,
+        1.001618942185456
+      ],
+      "to": [
+        7.046099999999999,
+        -1.4685822589787487,
+        1.7298189421854562
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        6.126099999999999,
+        -1.8326822589787488,
+        1.365718942185456
+      ],
+      "rotation": [
+        0,
+        0,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 1.2",
+      "uuid": "b100d000-0000-4000-8000-000000000028",
+      "from": [
+        6.936985884172704,
+        -2.2815340062712277,
+        2.068773207958782
+      ],
+      "to": [
+        7.856985884172704,
+        -1.613834006271228,
+        2.736473207958782
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        6.936985884172704,
+        -1.947684006271228,
+        2.402623207958782
+      ],
+      "rotation": [
+        0,
+        6.576287241502483,
+        8.36462649915187
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 1.3",
+      "uuid": "b100d000-0000-4000-8000-000000000029",
+      "from": [
+        7.5416749013600075,
+        -2.436467659711214,
+        2.4175349780034403
+      ],
+      "to": [
+        8.461674901360007,
+        -1.829267659711214,
+        3.02473497800344
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        7.5416749013600075,
+        -2.132867659711214,
+        2.72113497800344
+      ],
+      "rotation": [
+        0,
+        11.001637305261202,
+        3.993395294062732
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 1.4",
+      "uuid": "b100d000-0000-4000-8000-000000000030",
+      "from": [
+        8.120275025972429,
+        -2.6753152053472067,
+        2.010218718954778
+      ],
+      "to": [
+        9.040275025972429,
+        -2.128615205347207,
+        2.5569187189547775
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        8.120275025972429,
+        -2.401965205347207,
+        2.2835687189547778
+      ],
+      "rotation": [
+        0,
+        11.828630146026642,
+        -1.683974479490768
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 1.5",
+      "uuid": "b100d000-0000-4000-8000-000000000031",
+      "from": [
+        8.83340861626455,
+        -2.9223730386890665,
+        1.1237032534443072
+      ],
+      "to": [
+        9.75340861626455,
+        -2.4361730386890663,
+        1.6099032534443074
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        8.83340861626455,
+        -2.6792730386890664,
+        1.3668032534443073
+      ],
+      "rotation": [
+        0,
+        8.786777328363018,
+        -6.8105588050715244
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 1.6",
+      "uuid": "b100d000-0000-4000-8000-000000000032",
+      "from": [
+        9.76757074463502,
+        -3.0511856519579585,
+        0.17378933900022664
+      ],
+      "to": [
+        10.68757074463502,
+        -2.6254856519579586,
+        0.5994893390002266
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        9.76757074463502,
+        -2.8383356519579586,
+        0.3866393390002266
+      ],
+      "rotation": [
+        0,
+        2.870991950567789,
+        -9.709581651495906
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 1.7",
+      "uuid": "b100d000-0000-4000-8000-000000000033",
+      "from": [
+        10.914585745329655,
+        -2.942932760422202,
+        -0.49820025798331957
+      ],
+      "to": [
+        11.834585745329655,
+        -2.5777327604222022,
+        -0.13300025798331958
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        10.914585745329655,
+        -2.760332760422202,
+        -0.3156002579833196
+      ],
+      "rotation": [
+        0,
+        -3.9838222586488046,
+        -9.43284599048476
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 1.8",
+      "uuid": "b100d000-0000-4000-8000-000000000034",
+      "from": [
+        12.189347408846851,
+        -2.5401762030019093,
+        -0.755442534642478
+      ],
+      "to": [
+        13.109347408846851,
+        -2.235476203001909,
+        -0.45074253464247804
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        12.189347408846851,
+        -2.387826203001909,
+        -0.603092534642478
+      ],
+      "rotation": [
+        0,
+        -9.53562899708876,
+        -6.070865055389552
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 1.9",
+      "uuid": "b100d000-0000-4000-8000-000000000035",
+      "from": [
+        13.475112700735355,
+        -1.874947637213776,
+        -0.6565155666077612
+      ],
+      "to": [
+        14.395112700735355,
+        -1.630747637213776,
+        -0.41231556660776125
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        13.475112700735355,
+        -1.752847637213776,
+        -0.5344155666077612
+      ],
+      "rotation": [
+        0,
+        -11.96857274037712,
+        -0.7232577525325448
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 1.10",
+      "uuid": "b100d000-0000-4000-8000-000000000036",
+      "from": [
+        14.675824625915634,
+        -1.0613540606444338,
+        -0.3419941611669648
+      ],
+      "to": [
+        15.595824625915634,
+        -0.8776540606444339,
+        -0.1582941611669648
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        14.675824625915634,
+        -0.9695040606444338,
+        -0.2501441611669648
+      ],
+      "rotation": [
+        0,
+        -10.486899143148268,
+        4.860908862879402
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 2.1",
+      "uuid": "b100d000-0000-4000-8000-000000000037",
+      "from": [
+        5.1,
+        -1.170682258978749,
+        1.9158807366551405
+      ],
+      "to": [
+        6.02,
+        -0.44248225897874877,
+        2.6440807366551407
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        5.1,
+        -0.8065822589787488,
+        2.2799807366551406
+      ],
+      "rotation": [
+        0,
+        12,
+        6.123233995736766e-16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 2.2",
+      "uuid": "b100d000-0000-4000-8000-000000000038",
+      "from": [
+        5.634391679069366,
+        -2.0101564430291585,
+        1.7433907283873307
+      ],
+      "to": [
+        6.554391679069366,
+        -1.3424564430291586,
+        2.4110907283873306
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        5.634391679069366,
+        -1.6763064430291585,
+        2.0772407283873306
+      ],
+      "rotation": [
+        0,
+        10.037551798982243,
+        -5.480239367918736
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 2.3",
+      "uuid": "b100d000-0000-4000-8000-000000000039",
+      "from": [
+        6.415583260134876,
+        -2.8792094982163303,
+        1.2237937697591472
+      ],
+      "to": [
+        7.335583260134876,
+        -2.2720094982163306,
+        1.8309937697591474
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        6.415583260134876,
+        -2.5756094982163305,
+        1.5273937697591473
+      ],
+      "rotation": [
+        0,
+        4.792074352875277,
+        -9.168031087717669
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 2.4",
+      "uuid": "b100d000-0000-4000-8000-000000000040",
+      "from": [
+        7.490651230584032,
+        -3.5643889487907465,
+        0.709671432027976
+      ],
+      "to": [
+        8.410651230584032,
+        -3.017688948790747,
+        1.256371432027976
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        7.490651230584032,
+        -3.2910389487907468,
+        0.983021432027976
+      ],
+      "rotation": [
+        0,
+        -2.020769375388921,
+        -9.857191788355536
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 2.5",
+      "uuid": "b100d000-0000-4000-8000-000000000041",
+      "from": [
+        8.798348237694876,
+        -3.890616184729642,
+        0.3933048255457966
+      ],
+      "to": [
+        9.718348237694876,
+        -3.4044161847296417,
+        0.8795048255457966
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        8.798348237694876,
+        -3.647516184729642,
+        0.6364048255457966
+      ],
+      "rotation": [
+        0,
+        -8.17267056608583,
+        -7.322314440302515
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 2.6",
+      "uuid": "b100d000-0000-4000-8000-000000000042",
+      "from": [
+        10.206486289870995,
+        -3.7771286174519476,
+        0.2541366916135075
+      ],
+      "to": [
+        11.126486289870995,
+        -3.3514286174519476,
+        0.6798366916135075
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        10.206486289870995,
+        -3.5642786174519476,
+        0.4669866916135075
+      ],
+      "rotation": [
+        0,
+        -11.651497981795087,
+        -2.3924932921398203
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 2.7",
+      "uuid": "b100d000-0000-4000-8000-000000000043",
+      "from": [
+        11.57083957785839,
+        -3.257507437234158,
+        0.15091652549353915
+      ],
+      "to": [
+        12.49083957785839,
+        -2.8923074372341584,
+        0.5161165254935391
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        11.57083957785839,
+        -3.0749074372341583,
+        0.33351652549353916
+      ],
+      "rotation": [
+        0,
+        -11.319415188581711,
+        3.3198518822073364
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 2.8",
+      "uuid": "b100d000-0000-4000-8000-000000000044",
+      "from": [
+        12.79117685915834,
+        -2.4596519349967214,
+        -0.02337218616356221
+      ],
+      "to": [
+        13.71117685915834,
+        -2.154951934996721,
+        0.2813278138364378
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        12.79117685915834,
+        -2.307301934996721,
+        0.1289778138364378
+      ],
+      "rotation": [
+        0,
+        -7.285038066467462,
+        7.946357497573969
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 2.9",
+      "uuid": "b100d000-0000-4000-8000-000000000045",
+      "from": [
+        13.843198823330313,
+        -1.556636113148107,
+        -0.23518645188951448
+      ],
+      "to": [
+        14.763198823330313,
+        -1.3124361131481073,
+        0.009013548110485492
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        13.843198823330313,
+        -1.4345361131481071,
+        -0.1130864518895145
+      ],
+      "rotation": [
+        0,
+        -0.8679093030390546,
+        9.973810616980932
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 2.10",
+      "uuid": "b100d000-0000-4000-8000-000000000046",
+      "from": [
+        14.776211153600329,
+        -0.709318281128473,
+        -0.321271307009922
+      ],
+      "to": [
+        15.696211153600329,
+        -0.525618281128473,
+        -0.13757130700992196
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        14.776211153600329,
+        -0.617468281128473,
+        -0.22942130700992197
+      ],
+      "rotation": [
+        0,
+        5.833090635455282,
+        8.739082619290224
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 3.1",
+      "uuid": "b100d000-0000-4000-8000-000000000047",
+      "from": [
+        4.0739,
+        -2.1967822589787485,
+        0.1714866042573226
+      ],
+      "to": [
+        4.9939,
+        -1.4685822589787485,
+        0.8996866042573226
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        4.0739,
+        -1.8326822589787486,
+        0.5355866042573226
+      ],
+      "rotation": [
+        0,
+        1.4695761589768238e-15,
+        -10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 3.2",
+      "uuid": "b100d000-0000-4000-8000-000000000048",
+      "from": [
+        5.363014115827297,
+        -3.3127506481324964,
+        0.49127585863730094
+      ],
+      "to": [
+        6.283014115827297,
+        -2.6450506481324965,
+        1.158975858637301
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        5.363014115827297,
+        -2.9789006481324964,
+        0.8251258586373009
+      ],
+      "rotation": [
+        0,
+        -6.576287241502483,
+        -8.36462649915187
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 3.3",
+      "uuid": "b100d000-0000-4000-8000-000000000049",
+      "from": [
+        6.858325098639993,
+        -4.005301139441462,
+        1.0182648565540997
+      ],
+      "to": [
+        7.778325098639993,
+        -3.398101139441462,
+        1.6254648565541
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        6.858325098639993,
+        -3.701701139441462,
+        1.3218648565540998
+      ],
+      "rotation": [
+        0,
+        -11.001637305261204,
+        -3.9933952940627315
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 3.4",
+      "uuid": "b100d000-0000-4000-8000-000000000050",
+      "from": [
+        8.379724974027571,
+        -4.194012744179144,
+        1.4650916575829136
+      ],
+      "to": [
+        9.299724974027571,
+        -3.647312744179144,
+        2.0117916575829136
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        8.379724974027571,
+        -3.9206627441791437,
+        1.7384416575829136
+      ],
+      "rotation": [
+        0,
+        -11.828630146026642,
+        1.683974479490771
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 3.5",
+      "uuid": "b100d000-0000-4000-8000-000000000051",
+      "from": [
+        9.76659138373545,
+        -3.9256765632993167,
+        1.5373354774506893
+      ],
+      "to": [
+        10.68659138373545,
+        -3.4394765632993165,
+        2.0235354774506895
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        9.76659138373545,
+        -3.6825765632993166,
+        1.7804354774506894
+      ],
+      "rotation": [
+        0,
+        -8.786777328363014,
+        6.810558805071527
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 3.6",
+      "uuid": "b100d000-0000-4000-8000-000000000052",
+      "from": [
+        10.932429255364983,
+        -3.338213072215973,
+        1.126265420095933
+      ],
+      "to": [
+        11.852429255364983,
+        -2.912513072215973,
+        1.551965420095933
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        10.932429255364983,
+        -3.125363072215973,
+        1.339115420095933
+      ],
+      "rotation": [
+        0,
+        -2.870991950567785,
+        9.709581651495906
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 3.7",
+      "uuid": "b100d000-0000-4000-8000-000000000053",
+      "from": [
+        11.885414254670346,
+        -2.601253604705423,
+        0.3823847446216727
+      ],
+      "to": [
+        12.805414254670346,
+        -2.236053604705423,
+        0.7475847446216727
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        11.885414254670346,
+        -2.418653604705423,
+        0.5649847446216727
+      ],
+      "rotation": [
+        0,
+        3.983822258648803,
+        9.43284599048476
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 3.8",
+      "uuid": "b100d000-0000-4000-8000-000000000054",
+      "from": [
+        12.710652591153151,
+        -1.8578224846852327,
+        -0.3660531199273389
+      ],
+      "to": [
+        13.63065259115315,
+        -1.5531224846852327,
+        -0.061353119927338884
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        12.710652591153151,
+        -1.7054724846852327,
+        -0.2137031199273389
+      ],
+      "rotation": [
+        0,
+        9.53562899708876,
+        6.070865055389553
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 3.9",
+      "uuid": "b100d000-0000-4000-8000-000000000055",
+      "from": [
+        13.524887299264645,
+        -1.1885499905531485,
+        -0.7903640089310907
+      ],
+      "to": [
+        14.444887299264645,
+        -0.9443499905531484,
+        -0.5461640089310907
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        13.524887299264645,
+        -1.0664499905531484,
+        -0.6682640089310907
+      ],
+      "rotation": [
+        0,
+        11.96857274037712,
+        0.7232577525325461
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 3.10",
+      "uuid": "b100d000-0000-4000-8000-000000000056",
+      "from": [
+        14.424175374084367,
+        -0.6089317534437787,
+        -0.7235464350261931
+      ],
+      "to": [
+        15.344175374084367,
+        -0.4252317534437787,
+        -0.5398464350261931
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        14.424175374084367,
+        -0.5170817534437787,
+        -0.6316964350261931
+      ],
+      "rotation": [
+        0,
+        10.486899143148275,
+        -4.860908862879393
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 4.1",
+      "uuid": "b100d000-0000-4000-8000-000000000057",
+      "from": [
+        5.1,
+        -3.222882258978749,
+        0.8411015376076749
+      ],
+      "to": [
+        6.02,
+        -2.4946822589787487,
+        1.569301537607675
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        5.1,
+        -2.858782258978749,
+        1.205201537607675
+      ],
+      "rotation": [
+        0,
+        -12,
+        -1.8369701987210296e-15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 4.2",
+      "uuid": "b100d000-0000-4000-8000-000000000058",
+      "from": [
+        6.665608320930635,
+        -3.5841282113745656,
+        1.953554849107019
+      ],
+      "to": [
+        7.585608320930635,
+        -2.9164282113745656,
+        2.621254849107019
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        6.665608320930635,
+        -3.2502782113745656,
+        2.287404849107019
+      ],
+      "rotation": [
+        0,
+        -10.037551798982244,
+        5.480239367918735
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 4.3",
+      "uuid": "b100d000-0000-4000-8000-000000000059",
+      "from": [
+        7.984416739865124,
+        -3.562559300936345,
+        2.3986224128321636
+      ],
+      "to": [
+        8.904416739865125,
+        -2.9553593009363452,
+        3.0058224128321633
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        7.984416739865124,
+        -3.258959300936345,
+        2.7022224128321635
+      ],
+      "rotation": [
+        0,
+        -4.792074352875279,
+        9.168031087717669
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 4.4",
+      "uuid": "b100d000-0000-4000-8000-000000000060",
+      "from": [
+        9.009348769415968,
+        -3.3049390007356036,
+        2.0797317330836207
+      ],
+      "to": [
+        9.929348769415968,
+        -2.758239000735604,
+        2.62643173308362
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        9.009348769415968,
+        -3.031589000735604,
+        2.3530817330836205
+      ],
+      "rotation": [
+        0,
+        2.0207693753889244,
+        9.857191788355536
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 4.5",
+      "uuid": "b100d000-0000-4000-8000-000000000061",
+      "from": [
+        9.801651762305125,
+        -2.9574334172587413,
+        1.228975810597876
+      ],
+      "to": [
+        10.721651762305125,
+        -2.471233417258741,
+        1.7151758105978763
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        9.801651762305125,
+        -2.714333417258741,
+        1.4720758105978762
+      ],
+      "rotation": [
+        0,
+        8.172670566085833,
+        7.322314440302513
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 4.6",
+      "uuid": "b100d000-0000-4000-8000-000000000062",
+      "from": [
+        10.493513710129008,
+        -2.612270106721984,
+        0.2540417529207483
+      ],
+      "to": [
+        11.413513710129008,
+        -2.186570106721984,
+        0.6797417529207483
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        10.493513710129008,
+        -2.399420106721984,
+        0.4668917529207483
+      ],
+      "rotation": [
+        0,
+        11.651497981795087,
+        2.3924932921398216
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 4.7",
+      "uuid": "b100d000-0000-4000-8000-000000000063",
+      "from": [
+        11.22916042214161,
+        -2.2866789278934663,
+        -0.47690078380679435
+      ],
+      "to": [
+        12.14916042214161,
+        -1.9214789278934663,
+        -0.1117007838067943
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        11.22916042214161,
+        -2.1040789278934664,
+        -0.2943007838067943
+      ],
+      "rotation": [
+        0,
+        11.319415188581715,
+        -3.3198518822073266
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 4.8",
+      "uuid": "b100d000-0000-4000-8000-000000000064",
+      "from": [
+        12.108823140841663,
+        -1.9383467526904208,
+        -0.7869756916649915
+      ],
+      "to": [
+        13.028823140841663,
+        -1.6336467526904208,
+        -0.4822756916649915
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        12.108823140841663,
+        -1.7859967526904208,
+        -0.6346256916649915
+      ],
+      "rotation": [
+        0,
+        7.285038066467456,
+        -7.946357497573972
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 4.9",
+      "uuid": "b100d000-0000-4000-8000-000000000065",
+      "from": [
+        13.156801176669687,
+        -1.5068615146188171,
+        -0.7076024505183659
+      ],
+      "to": [
+        14.076801176669687,
+        -1.262661514618817,
+        -0.4634024505183659
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        13.156801176669687,
+        -1.384761514618817,
+        -0.5855024505183659
+      ],
+      "rotation": [
+        0,
+        0.8679093030390665,
+        -9.97381061698093
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Myofiber 4.10",
+      "uuid": "b100d000-0000-4000-8000-000000000066",
+      "from": [
+        14.323788846399673,
+        -0.9609675329597398,
+        -0.3790111163814417
+      ],
+      "to": [
+        15.243788846399672,
+        -0.7772675329597398,
+        -0.19531111638144164
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        14.323788846399673,
+        -0.8691175329597398,
+        -0.28716111638144165
+      ],
+      "rotation": [
+        0,
+        -5.83309063545529,
+        -8.73908261929022
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Artery 1",
+      "uuid": "b100d000-0000-4000-8000-000000000067",
+      "from": [
+        4.5054,
+        -0.37,
+        -0.12
+      ],
+      "to": [
+        5.6453999999999995,
+        -0.13,
+        0.12
+      ],
+      "autouv": 0,
+      "color": 6,
+      "origin": [
+        4.5054,
+        -0.25,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Artery 2",
+      "uuid": "b100d000-0000-4000-8000-000000000068",
+      "from": [
+        5.348412460231298,
+        -0.6760848164624988,
+        1.1933225135358905
+      ],
+      "to": [
+        6.488412460231298,
+        -0.43608481646249886,
+        1.4333225135358907
+      ],
+      "autouv": 0,
+      "color": 6,
+      "origin": [
+        5.348412460231298,
+        -0.5560848164624989,
+        1.3133225135358906
+      ],
+      "rotation": [
+        0,
+        3.338284224716844,
+        8.357981720188592
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Artery 3",
+      "uuid": "b100d000-0000-4000-8000-000000000069",
+      "from": [
+        6.035690806265435,
+        -1.0633535654855382,
+        2.203524553830838
+      ],
+      "to": [
+        7.175690806265434,
+        -0.8233535654855381,
+        2.443524553830838
+      ],
+      "autouv": 0,
+      "color": 6,
+      "origin": [
+        6.035690806265435,
+        -0.9433535654855381,
+        2.323524553830838
+      ],
+      "rotation": [
+        0,
+        6.200293005994962,
+        6.5235240966681465
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Artery 4",
+      "uuid": "b100d000-0000-4000-8000-000000000070",
+      "from": [
+        6.64428573461031,
+        -1.507788289524297,
+        2.7633044604594437
+      ],
+      "to": [
+        7.78428573461031,
+        -1.267788289524297,
+        3.003304460459444
+      ],
+      "autouv": 0,
+      "color": 6,
+      "origin": [
+        6.64428573461031,
+        -1.387788289524297,
+        2.8833044604594438
+      ],
+      "rotation": [
+        0,
+        8.177701465042949,
+        3.7583505356252216
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Artery 5",
+      "uuid": "b100d000-0000-4000-8000-000000000071",
+      "from": [
+        7.254653655582505,
+        -1.9622728006010202,
+        2.8181137612202187
+      ],
+      "to": [
+        8.394653655582506,
+        -1.7222728006010204,
+        3.058113761220219
+      ],
+      "autouv": 0,
+      "color": 6,
+      "origin": [
+        7.254653655582505,
+        -1.8422728006010203,
+        2.938113761220219
+      ],
+      "rotation": [
+        0,
+        8.988391295780247,
+        0.4569703644022126
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Artery 6",
+      "uuid": "b100d000-0000-4000-8000-000000000072",
+      "from": [
+        7.9366839162742355,
+        -2.3642072447809177,
+        2.4114601739831683
+      ],
+      "to": [
+        9.076683916274236,
+        -2.1242072447809175,
+        2.6514601739831685
+      ],
+      "autouv": 0,
+      "color": 6,
+      "origin": [
+        7.9366839162742355,
+        -2.2442072447809176,
+        2.5314601739831684
+      ],
+      "rotation": [
+        0,
+        8.51670078918673,
+        -2.90960610177153
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Artery 7",
+      "uuid": "b100d000-0000-4000-8000-000000000073",
+      "from": [
+        8.738705155591308,
+        -2.646845518613055,
+        1.6712683978250853
+      ],
+      "to": [
+        9.878705155591309,
+        -2.406845518613055,
+        1.9112683978250855
+      ],
+      "autouv": 0,
+      "color": 6,
+      "origin": [
+        8.738705155591308,
+        -2.526845518613055,
+        1.7912683978250854
+      ],
+      "rotation": [
+        0,
+        6.829926373628296,
+        -5.861066944747914
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Artery 8",
+      "uuid": "b100d000-0000-4000-8000-000000000074",
+      "from": [
+        9.681185140792957,
+        -2.752302074007281,
+        0.7807049797434867
+      ],
+      "to": [
+        10.821185140792958,
+        -2.512302074007281,
+        1.0207049797434866
+      ],
+      "autouv": 0,
+      "color": 6,
+      "origin": [
+        9.681185140792957,
+        -2.632302074007281,
+        0.9007049797434867
+      ],
+      "rotation": [
+        0,
+        4.168721384373106,
+        -7.976325094896168
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Artery 9",
+      "uuid": "b100d000-0000-4000-8000-000000000075",
+      "from": [
+        10.755938056965086,
+        -2.6438351782224445,
+        -0.060250564709999815
+      ],
+      "to": [
+        11.895938056965086,
+        -2.4038351782224443,
+        0.17974943529000018
+      ],
+      "autouv": 0,
+      "color": 6,
+      "origin": [
+        10.755938056965086,
+        -2.5238351782224444,
+        0.05974943529000018
+      ],
+      "rotation": [
+        0,
+        0.9127618768494167,
+        -8.953595130235135
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Artery 10",
+      "uuid": "b100d000-0000-4000-8000-000000000076",
+      "from": [
+        11.93064882249373,
+        -2.3150958895186067,
+        -0.6746341405030117
+      ],
+      "to": [
+        13.07064882249373,
+        -2.0750958895186065,
+        -0.43463414050301175
+      ],
+      "autouv": 0,
+      "color": 6,
+      "origin": [
+        11.93064882249373,
+        -2.1950958895186066,
+        -0.5546341405030117
+      ],
+      "rotation": [
+        0,
+        -2.473422032908116,
+        -8.65344922254269
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Artery 11",
+      "uuid": "b100d000-0000-4000-8000-000000000077",
+      "from": [
+        13.15759007751225,
+        -1.794522094872565,
+        -0.941874037578122
+      ],
+      "to": [
+        14.29759007751225,
+        -1.5545220948725653,
+        -0.7018740375781221
+      ],
+      "autouv": 0,
+      "color": 6,
+      "origin": [
+        13.15759007751225,
+        -1.6745220948725652,
+        -0.821874037578122
+      ],
+      "rotation": [
+        0,
+        -5.506721018484471,
+        -7.118709407229751
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Artery 12",
+      "uuid": "b100d000-0000-4000-8000-000000000078",
+      "from": [
+        14.384702298578256,
+        -1.143871937630299,
+        -0.8184041445963389
+      ],
+      "to": [
+        15.524702298578257,
+        -0.9038719376302992,
+        -0.5784041445963389
+      ],
+      "autouv": 0,
+      "color": 6,
+      "origin": [
+        14.384702298578256,
+        -1.0238719376302992,
+        -0.6984041445963389
+      ],
+      "rotation": [
+        0,
+        -7.754372102796665,
+        -4.568338132337495
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Vein 1",
+      "uuid": "b100d000-0000-4000-8000-000000000079",
+      "from": [
+        2.2478151595124904,
+        0.9340119346619417,
+        0.9991679039120599
+      ],
+      "to": [
+        3.38781515951249,
+        1.1740119346619418,
+        1.23916790391206
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        2.2478151595124904,
+        1.0540119346619417,
+        1.11916790391206
+      ],
+      "rotation": [
+        0,
+        7.7960059864205355,
+        -4.496920130455417
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Vein 2",
+      "uuid": "b100d000-0000-4000-8000-000000000080",
+      "from": [
+        2.952012781286716,
+        -0.3290964378481427,
+        1.1961228604499894
+      ],
+      "to": [
+        4.092012781286716,
+        -0.0890964378481427,
+        1.4361228604499896
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        2.952012781286716,
+        -0.2090964378481427,
+        1.3161228604499895
+      ],
+      "rotation": [
+        0,
+        5.571875332630305,
+        -7.067828894195581
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Vein 3",
+      "uuid": "b100d000-0000-4000-8000-000000000081",
+      "from": [
+        3.8621179287838086,
+        -1.5865254786762213,
+        1.2485494364364769
+      ],
+      "to": [
+        5.002117928783808,
+        -1.3465254786762215,
+        1.4885494364364766
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        3.8621179287838086,
+        -1.4665254786762214,
+        1.3685494364364768
+      ],
+      "rotation": [
+        0,
+        2.5528011640891988,
+        -8.630365358235121
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Vein 4",
+      "uuid": "b100d000-0000-4000-8000-000000000082",
+      "from": [
+        4.971400068186689,
+        -2.692514684023426,
+        1.160444775711707
+      ],
+      "to": [
+        6.111400068186689,
+        -2.4525146840234258,
+        1.4004447757117071
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        4.971400068186689,
+        -2.572514684023426,
+        1.280444775711707
+      ],
+      "rotation": [
+        0,
+        -0.8304830071339276,
+        -8.961601306399531
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Vein 5",
+      "uuid": "b100d000-0000-4000-8000-000000000083",
+      "from": [
+        6.241492223880552,
+        -3.527080074443471,
+        0.9501520425043487
+      ],
+      "to": [
+        7.381492223880552,
+        -3.287080074443471,
+        1.1901520425043488
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        6.241492223880552,
+        -3.407080074443471,
+        1.0701520425043487
+      ],
+      "rotation": [
+        0,
+        -4.095281562434225,
+        -8.014279064543878
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Vein 6",
+      "uuid": "b100d000-0000-4000-8000-000000000084",
+      "from": [
+        7.612131982997067,
+        -4.010955061452203,
+        0.6497707535776525
+      ],
+      "to": [
+        8.752131982997067,
+        -3.770955061452203,
+        0.8897707535776525
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        7.612131982997067,
+        -3.8909550614522033,
+        0.7697707535776525
+      ],
+      "rotation": [
+        0,
+        -6.775803312388436,
+        -5.923553787366661
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Vein 7",
+      "uuid": "b100d000-0000-4000-8000-000000000085",
+      "from": [
+        9.0138768982117,
+        -4.113947051995382,
+        0.3033069807454448
+      ],
+      "to": [
+        10.153876898211701,
+        -3.8739470519953816,
+        0.5433069807454448
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        9.0138768982117,
+        -3.9939470519953817,
+        0.4233069807454448
+      ],
+      "rotation": [
+        0,
+        -8.489616265240413,
+        -2.9877107739815485
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Vein 8",
+      "uuid": "b100d000-0000-4000-8000-000000000086",
+      "from": [
+        10.381392694834398,
+        -3.8558461268088275,
+        -0.036752174133235616
+      ],
+      "to": [
+        11.521392694834399,
+        -3.6158461268088273,
+        0.20324782586676438
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        10.381392694834398,
+        -3.7358461268088274,
+        0.08324782586676438
+      ],
+      "rotation": [
+        0,
+        -8.992209477899364,
+        0.37439111311146955
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Vein 9",
+      "uuid": "b100d000-0000-4000-8000-000000000087",
+      "from": [
+        11.66493610244358,
+        -3.3002009120053746,
+        -0.3145372737354871
+      ],
+      "to": [
+        12.80493610244358,
+        -3.0602009120053744,
+        -0.07453727373548713
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        11.66493610244358,
+        -3.1802009120053745,
+        -0.19453727373548713
+      ],
+      "rotation": [
+        0,
+        -8.211877610401697,
+        3.683078347223057
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Vein 10",
+      "uuid": "b100d000-0000-4000-8000-000000000088",
+      "from": [
+        12.838085658183301,
+        -2.5423507471047713,
+        -0.47731795791977505
+      ],
+      "to": [
+        13.978085658183302,
+        -2.302350747104771,
+        -0.23731795791977506
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        12.838085658183301,
+        -2.422350747104771,
+        -0.35731795791977505
+      ],
+      "rotation": [
+        0,
+        -6.259951179025833,
+        6.466298109135789
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Vein 11",
+      "uuid": "b100d000-0000-4000-8000-000000000089",
+      "from": [
+        13.900527084170749,
+        -1.6939061267973092,
+        -0.4827937002159133
+      ],
+      "to": [
+        15.04052708417075,
+        -1.4539061267973095,
+        -0.2427937002159133
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        13.900527084170749,
+        -1.5739061267973093,
+        -0.3627937002159133
+      ],
+      "rotation": [
+        0,
+        -3.414912950391835,
+        8.326966406876284
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Vein 12",
+      "uuid": "b100d000-0000-4000-8000-000000000090",
+      "from": [
+        14.875636262572833,
+        -0.8662840602661912,
+        -0.30614173956550417
+      ],
+      "to": [
+        16.015636262572833,
+        -0.6262840602661912,
+        -0.06614173956550415
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        14.875636262572833,
+        -0.7462840602661912,
+        -0.18614173956550414
+      ],
+      "rotation": [
+        0,
+        -0.08266660217645866,
+        8.99962033826342
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Capillary 1",
+      "uuid": "b100d000-0000-4000-8000-000000000091",
+      "from": [
+        2.246270033558151,
+        -1.6731194487412,
+        -1.6170159169064688
+      ],
+      "to": [
+        3.3862700335581506,
+        -1.4331194487412002,
+        -1.3770159169064686
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        2.246270033558151,
+        -1.5531194487412001,
+        -1.4970159169064687
+      ],
+      "rotation": [
+        0,
+        -7.790670279441212,
+        -4.5061576311788505
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Capillary 2",
+      "uuid": "b100d000-0000-4000-8000-000000000092",
+      "from": [
+        3.8488232790608174,
+        -2.578288134262942,
+        -0.7047063238718136
+      ],
+      "to": [
+        4.988823279060817,
+        -2.3382881342629416,
+        -0.46470632387181365
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        3.8488232790608174,
+        -2.4582881342629417,
+        -0.5847063238718136
+      ],
+      "rotation": [
+        0,
+        -8.906346079759775,
+        -1.2949901573169116
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Capillary 3",
+      "uuid": "b100d000-0000-4000-8000-000000000093",
+      "from": [
+        5.40134403933055,
+        -3.207917129415333,
+        0.28412721861559986
+      ],
+      "to": [
+        6.54134403933055,
+        -2.9679171294153326,
+        0.5241272186155999
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        5.40134403933055,
+        -3.0879171294153327,
+        0.40412721861559986
+      ],
+      "rotation": [
+        0,
+        -8.751346993515574,
+        2.1009345061390956
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Capillary 4",
+      "uuid": "b100d000-0000-4000-8000-000000000094",
+      "from": [
+        6.833507545195171,
+        -3.549648761526833,
+        1.1533326089636637
+      ],
+      "to": [
+        7.9735075451951705,
+        -3.309648761526833,
+        1.3933326089636635
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        6.833507545195171,
+        -3.429648761526833,
+        1.2733326089636636
+      ],
+      "rotation": [
+        0,
+        -7.347786853313683,
+        5.19711731234447
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Capillary 5",
+      "uuid": "b100d000-0000-4000-8000-000000000095",
+      "from": [
+        8.103198103001851,
+        -3.6228355474138754,
+        1.7425010715820153
+      ],
+      "to": [
+        9.243198103001852,
+        -3.382835547413875,
+        1.982501071582015
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        8.103198103001851,
+        -3.5028355474138753,
+        1.8625010715820152
+      ],
+      "rotation": [
+        0,
+        -4.895912607337269,
+        7.551823603694407
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Capillary 6",
+      "uuid": "b100d000-0000-4000-8000-000000000096",
+      "from": [
+        9.200747534000024,
+        -3.4692789956922656,
+        1.9595525487891359
+      ],
+      "to": [
+        10.340747534000025,
+        -3.2292789956922654,
+        2.199552548789136
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        9.200747534000024,
+        -3.3492789956922655,
+        2.079552548789136
+      ],
+      "rotation": [
+        0,
+        -1.7455349413009444,
+        8.829105717381433
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Capillary 7",
+      "uuid": "b100d000-0000-4000-8000-000000000097",
+      "from": [
+        10.147222119124281,
+        -3.142538277367455,
+        1.7979471959515552
+      ],
+      "to": [
+        11.287222119124282,
+        -2.9025382773674546,
+        2.0379471959515554
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        10.147222119124281,
+        -3.0225382773674547,
+        1.9179471959515553
+      ],
+      "rotation": [
+        0,
+        1.6538794670386705,
+        8.84673288330262
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Capillary 8",
+      "uuid": "b100d000-0000-4000-8000-000000000098",
+      "from": [
+        10.987443650018147,
+        -2.697915932483096,
+        1.3353249253664368
+      ],
+      "to": [
+        12.127443650018147,
+        -2.457915932483096,
+        1.575324925366437
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        10.987443650018147,
+        -2.577915932483096,
+        1.4553249253664369
+      ],
+      "rotation": [
+        0,
+        4.817333686390816,
+        7.602190220848481
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Capillary 9",
+      "uuid": "b100d000-0000-4000-8000-000000000099",
+      "from": [
+        11.779307166954265,
+        -2.184847746962653,
+        0.7142631071213551
+      ],
+      "to": [
+        12.919307166954265,
+        -1.9448477469626528,
+        0.9542631071213551
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        11.779307166954265,
+        -2.064847746962653,
+        0.8342631071213551
+      ],
+      "rotation": [
+        0,
+        7.2934953976064785,
+        5.273037538752509
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Capillary 10",
+      "uuid": "b100d000-0000-4000-8000-000000000100",
+      "from": [
+        12.581531131145045,
+        -1.642758530753949,
+        0.10952798018741333
+      ],
+      "to": [
+        13.721531131145046,
+        -1.4027585307539487,
+        0.3495279801874133
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        12.581531131145045,
+        -1.5227585307539488,
+        0.22952798018741333
+      ],
+      "rotation": [
+        0,
+        8.729088804603535,
+        2.1915767477652346
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Capillary 11",
+      "uuid": "b100d000-0000-4000-8000-000000000101",
+      "from": [
+        13.442156965243294,
+        -1.1006306402239603,
+        -0.31106546802791823
+      ],
+      "to": [
+        14.582156965243295,
+        -0.8606306402239603,
+        -0.07106546802791824
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        13.442156965243294,
+        -0.9806306402239603,
+        -0.19106546802791824
+      ],
+      "rotation": [
+        0,
+        8.919296749677795,
+        -1.2025578951497988
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Capillary 12",
+      "uuid": "b100d000-0000-4000-8000-000000000102",
+      "from": [
+        14.389884309339516,
+        -0.5797247704273203,
+        -0.4238228886965324
+      ],
+      "to": [
+        15.529884309339517,
+        -0.3397247704273203,
+        -0.1838228886965324
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        14.389884309339516,
+        -0.4597247704273203,
+        -0.3038228886965324
+      ],
+      "rotation": [
+        0,
+        7.836982126673035,
+        -4.425122726683114
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Forearm vessel 1",
+      "uuid": "b100d000-0000-4000-8000-000000000103",
+      "from": [
+        -6,
+        -1.5,
+        -2.8
+      ],
+      "to": [
+        -0.4,
+        -1.32,
+        -2.58
+      ],
+      "autouv": 0,
+      "color": 6,
+      "origin": [
+        -6,
+        -1.5,
+        -2.7
+      ],
+      "rotation": [
+        0,
+        0,
+        -3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Forearm vessel 2",
+      "uuid": "b100d000-0000-4000-8000-000000000104",
+      "from": [
+        -6,
+        -0.5,
+        -2.8
+      ],
+      "to": [
+        -0.4,
+        -0.32,
+        -2.58
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        -6,
+        -0.5,
+        -2.7
+      ],
+      "rotation": [
+        0,
+        0,
+        -1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Forearm vessel 3",
+      "uuid": "b100d000-0000-4000-8000-000000000105",
+      "from": [
+        -6,
+        0.5,
+        -2.8
+      ],
+      "to": [
+        -0.4,
+        0.6799999999999999,
+        -2.58
+      ],
+      "autouv": 0,
+      "color": 6,
+      "origin": [
+        -6,
+        0.5,
+        -2.7
+      ],
+      "rotation": [
+        0,
+        0,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "Forearm vessel 4",
+      "uuid": "b100d000-0000-4000-8000-000000000106",
+      "from": [
+        -6,
+        1.5,
+        -2.8
+      ],
+      "to": [
+        -0.4,
+        1.68,
+        -2.58
+      ],
+      "autouv": 0,
+      "color": 5,
+      "origin": [
+        -6,
+        1.5,
+        -2.7
+      ],
+      "rotation": [
+        0,
+        0,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": null,
+          "rotation": 0
+        }
+      }
+    }
+  ],
+  "outliner": [
+    {
+      "uuid": "b100d000-0000-4000-8000-000000000001",
+      "name": "01 • Forearm — living base",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "export": true,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        "b100d000-0000-4000-8000-000000000006",
+        "b100d000-0000-4000-8000-000000000007",
+        "b100d000-0000-4000-8000-000000000008",
+        "b100d000-0000-4000-8000-000000000009",
+        "b100d000-0000-4000-8000-000000000010"
+      ]
+    },
+    {
+      "uuid": "b100d000-0000-4000-8000-000000000002",
+      "name": "02 • Wrist — fusion transition",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "export": true,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        "b100d000-0000-4000-8000-000000000011",
+        "b100d000-0000-4000-8000-000000000012",
+        "b100d000-0000-4000-8000-000000000013"
+      ]
+    },
+    {
+      "uuid": "b100d000-0000-4000-8000-000000000003",
+      "name": "03 • Tendril — articulated chain",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "export": true,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        "b100d000-0000-4000-8000-000000000014",
+        "b100d000-0000-4000-8000-000000000015",
+        "b100d000-0000-4000-8000-000000000016",
+        "b100d000-0000-4000-8000-000000000017",
+        "b100d000-0000-4000-8000-000000000018",
+        "b100d000-0000-4000-8000-000000000019",
+        "b100d000-0000-4000-8000-000000000020",
+        "b100d000-0000-4000-8000-000000000021",
+        "b100d000-0000-4000-8000-000000000022",
+        "b100d000-0000-4000-8000-000000000023",
+        "b100d000-0000-4000-8000-000000000024",
+        "b100d000-0000-4000-8000-000000000025",
+        "b100d000-0000-4000-8000-000000000026"
+      ]
+    },
+    {
+      "uuid": "b100d000-0000-4000-8000-000000000004",
+      "name": "04 • Twisted muscle bundles",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "export": true,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        "b100d000-0000-4000-8000-000000000027",
+        "b100d000-0000-4000-8000-000000000028",
+        "b100d000-0000-4000-8000-000000000029",
+        "b100d000-0000-4000-8000-000000000030",
+        "b100d000-0000-4000-8000-000000000031",
+        "b100d000-0000-4000-8000-000000000032",
+        "b100d000-0000-4000-8000-000000000033",
+        "b100d000-0000-4000-8000-000000000034",
+        "b100d000-0000-4000-8000-000000000035",
+        "b100d000-0000-4000-8000-000000000036",
+        "b100d000-0000-4000-8000-000000000037",
+        "b100d000-0000-4000-8000-000000000038",
+        "b100d000-0000-4000-8000-000000000039",
+        "b100d000-0000-4000-8000-000000000040",
+        "b100d000-0000-4000-8000-000000000041",
+        "b100d000-0000-4000-8000-000000000042",
+        "b100d000-0000-4000-8000-000000000043",
+        "b100d000-0000-4000-8000-000000000044",
+        "b100d000-0000-4000-8000-000000000045",
+        "b100d000-0000-4000-8000-000000000046",
+        "b100d000-0000-4000-8000-000000000047",
+        "b100d000-0000-4000-8000-000000000048",
+        "b100d000-0000-4000-8000-000000000049",
+        "b100d000-0000-4000-8000-000000000050",
+        "b100d000-0000-4000-8000-000000000051",
+        "b100d000-0000-4000-8000-000000000052",
+        "b100d000-0000-4000-8000-000000000053",
+        "b100d000-0000-4000-8000-000000000054",
+        "b100d000-0000-4000-8000-000000000055",
+        "b100d000-0000-4000-8000-000000000056",
+        "b100d000-0000-4000-8000-000000000057",
+        "b100d000-0000-4000-8000-000000000058",
+        "b100d000-0000-4000-8000-000000000059",
+        "b100d000-0000-4000-8000-000000000060",
+        "b100d000-0000-4000-8000-000000000061",
+        "b100d000-0000-4000-8000-000000000062",
+        "b100d000-0000-4000-8000-000000000063",
+        "b100d000-0000-4000-8000-000000000064",
+        "b100d000-0000-4000-8000-000000000065",
+        "b100d000-0000-4000-8000-000000000066"
+      ]
+    },
+    {
+      "uuid": "b100d000-0000-4000-8000-000000000005",
+      "name": "05 • Arteries and veins",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "export": true,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        "b100d000-0000-4000-8000-000000000067",
+        "b100d000-0000-4000-8000-000000000068",
+        "b100d000-0000-4000-8000-000000000069",
+        "b100d000-0000-4000-8000-000000000070",
+        "b100d000-0000-4000-8000-000000000071",
+        "b100d000-0000-4000-8000-000000000072",
+        "b100d000-0000-4000-8000-000000000073",
+        "b100d000-0000-4000-8000-000000000074",
+        "b100d000-0000-4000-8000-000000000075",
+        "b100d000-0000-4000-8000-000000000076",
+        "b100d000-0000-4000-8000-000000000077",
+        "b100d000-0000-4000-8000-000000000078",
+        "b100d000-0000-4000-8000-000000000079",
+        "b100d000-0000-4000-8000-000000000080",
+        "b100d000-0000-4000-8000-000000000081",
+        "b100d000-0000-4000-8000-000000000082",
+        "b100d000-0000-4000-8000-000000000083",
+        "b100d000-0000-4000-8000-000000000084",
+        "b100d000-0000-4000-8000-000000000085",
+        "b100d000-0000-4000-8000-000000000086",
+        "b100d000-0000-4000-8000-000000000087",
+        "b100d000-0000-4000-8000-000000000088",
+        "b100d000-0000-4000-8000-000000000089",
+        "b100d000-0000-4000-8000-000000000090",
+        "b100d000-0000-4000-8000-000000000091",
+        "b100d000-0000-4000-8000-000000000092",
+        "b100d000-0000-4000-8000-000000000093",
+        "b100d000-0000-4000-8000-000000000094",
+        "b100d000-0000-4000-8000-000000000095",
+        "b100d000-0000-4000-8000-000000000096",
+        "b100d000-0000-4000-8000-000000000097",
+        "b100d000-0000-4000-8000-000000000098",
+        "b100d000-0000-4000-8000-000000000099",
+        "b100d000-0000-4000-8000-000000000100",
+        "b100d000-0000-4000-8000-000000000101",
+        "b100d000-0000-4000-8000-000000000102",
+        "b100d000-0000-4000-8000-000000000103",
+        "b100d000-0000-4000-8000-000000000104",
+        "b100d000-0000-4000-8000-000000000105",
+        "b100d000-0000-4000-8000-000000000106"
+      ]
+    }
+  ],
+  "textures": [],
+  "animations": [],
+  "display": {},
+  "groups": []
+}
