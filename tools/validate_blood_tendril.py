@@ -14,7 +14,7 @@ assert model["resolution"] == {"width": 128, "height": 128}
 assert texture[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", texture[16:24]) == (128, 128)
 assert base64.b64decode(model["textures"][0]["source"].split(",", 1)[1]) == texture
 elements = {e["uuid"]: e for e in model["elements"]}
-assert len(elements) == len(model["elements"]) == 166
+assert len(elements) == len(model["elements"]) == 190
 seen, groups = set(), set()
 
 

@@ -12,6 +12,7 @@ public final class BloodMoteParticle extends SpriteBillboardParticle {
     private final SpriteProvider sprites;
     private final float baseScale;
     private final float phase;
+    private final float spin;
 
     private BloodMoteParticle(SpriteProvider sprites, ClientWorld world, double x, double y, double z,
                               double vx, double vy, double vz) {
@@ -19,6 +20,7 @@ public final class BloodMoteParticle extends SpriteBillboardParticle {
         this.sprites = sprites;
         this.baseScale = 0.022F + random.nextFloat() * 0.016F;
         this.phase = random.nextFloat() * 6.2831855F;
+        this.spin = (random.nextBoolean() ? 1 : -1) * (0.025F + random.nextFloat() * 0.035F);
         this.scale = baseScale;
         this.maxAge = 14 + random.nextInt(7);
         this.velocityX = vx;
@@ -28,22 +30,25 @@ public final class BloodMoteParticle extends SpriteBillboardParticle {
         this.setSprite(sprites);
         this.setColor(1.0F, 0.30F, 0.36F);
         this.setAlpha(1.0F);
+        this.angle = this.prevAngle = phase;
     }
 
     @Override
     public void tick() {
         super.tick();
         if (dead) return;
-        float pulse = 0.82F + 0.25F * (float)Math.sin((age + phase) * 0.72F);
+        float progress = (float)age / maxAge;
+        float pulse = 0.92F + 0.08F * (float)Math.sin((age + phase) * 0.45F);
         this.scale = baseScale * pulse;
+        this.angle += spin;
         this.setSpriteForAge(sprites);
-        this.velocityX *= 0.94;
-        this.velocityY = this.velocityY * 0.94 + 0.001;
-        this.velocityZ *= 0.94;
-        this.setAlpha(Math.max(0.0F, 1.0F - (float)age / maxAge));
+        this.velocityX = this.velocityX * 0.95 + Math.sin(phase + age * 0.22) * 0.0007;
+        this.velocityY = this.velocityY * 0.96 - 0.0015;
+        this.velocityZ = this.velocityZ * 0.95 + Math.cos(phase + age * 0.22) * 0.0007;
+        this.setAlpha(Math.min(1.0F, (1.0F - progress) * 2.2F));
     }
 
-    @Override public int getBrightness(float tint) { return 15728880; }
+    @Override public int getBrightness(float tint) { return super.getBrightness(tint); }
     @Override public ParticleTextureSheet getType() { return ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT; }
 
     public static final class Factory implements ParticleFactory<SimpleParticleType> {

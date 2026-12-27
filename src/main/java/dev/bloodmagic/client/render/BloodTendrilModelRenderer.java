@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.bloodmagic.BloodMagic;
+import dev.bloodmagic.client.BloodMagicClient;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -29,8 +30,22 @@ public final class BloodTendrilModelRenderer {
     private record Face(float[][] points, Vector3f normal, float[] uv) {}
     private record Joint(Vector3f pivot, List<Face> faces) {}
     private static final List<Joint> JOINTS = load();
+    private static Vec3d smoothedLook = Vec3d.ZERO;
+    private static double lastLookTime = Double.NaN;
 
     private BloodTendrilModelRenderer() {}
+
+    /** A damped camera direction makes the entire chain trail a turn. Called once per frame. */
+    public static Vec3d cameraLag(Vec3d look, double time) {
+        if (!Double.isFinite(lastLookTime) || time < lastLookTime || time - lastLookTime > 20) {
+            smoothedLook = look;
+        } else {
+            double blend = 1.0 - Math.exp(-(time - lastLookTime) / 3.5);
+            smoothedLook = smoothedLook.lerp(look, blend);
+        }
+        lastLookTime = time;
+        return smoothedLook.subtract(look);
+    }
 
     private static List<Joint> load() {
         try (var stream = BloodTendrilModelRenderer.class.getResourceAsStream(MESH)) {
@@ -67,7 +82,7 @@ public final class BloodTendrilModelRenderer {
 
     /** Anchor and tip are camera-relative, matching the world render matrix. */
     public static boolean render(Matrix4f world, VertexConsumerProvider consumers, Vec3d anchor,
-                                 Vec3d tip, Vec3d up, double time, double phase, int light) {
+                                 Vec3d tip, Vec3d up, Vec3d cameraLag, double time, double phase, int light) {
         Vec3d direction = tip.subtract(anchor);
         double length = direction.length();
         if (JOINTS.isEmpty() || length < 0.01) return false;
@@ -85,17 +100,24 @@ public final class BloodTendrilModelRenderer {
         Matrix4f transform = new Matrix4f(world).translate((float)anchor.x, (float)anchor.y, (float)anchor.z)
                 .mul(basis).scale((float)(length / 23.88), radial, radial).translate(7, 0, 0);
         VertexConsumer out = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEXTURE));
+        double attack = BloodMagicClient.isTentacleLashing()
+                ? Math.sin(Math.PI * BloodMagicClient.getTentacleLashProgress()) : 0.0;
         for (int i = 0; i < JOINTS.size(); i++) {
             Joint joint = JOINTS.get(i);
             if (i >= 2) {
                 float t = (i - 2) / 12.0F;
-                float wave = (float)Math.sin(time * 0.17 - t * 5.8 + phase);
-                float twist = (float)Math.cos(time * 0.13 - t * 4.0 + phase);
-                float pulse = 1.0F + 0.018F * (float)Math.sin(time * 0.29 - t * 10.0 + phase);
+                float wave = (float)Math.sin(time * 0.24 - t * 7.4 + phase);
+                float twist = (float)Math.cos(time * 0.19 - t * 5.5 + phase);
+                float pulse = 1.0F + 0.055F * (float)Math.sin(time * 0.34 - t * 11.0 + phase);
+                // Delay the turn response along the limb and add a traveling lash wave.
+                double follow = 0.65 + t * 0.35;
+                float bend = (float)(cameraLag.dotProduct(y) * 0.12 * follow);
+                float turn = (float)(-cameraLag.dotProduct(z) * 0.12 * follow);
+                float strike = (float)(attack * 0.075 * Math.sin(t * 5.0 - time * 0.32 + phase));
                 Vector3f p = joint.pivot;
                 transform.translate(p.x, p.y, p.z)
-                        .rotateZ(wave * 0.035F).rotateY(twist * 0.025F)
-                        .rotateX(wave * 0.018F).scale(1, pulse, pulse).translate(-p.x, -p.y, -p.z);
+                        .rotateZ(wave * 0.060F + bend + strike).rotateY(twist * 0.042F + turn)
+                        .rotateX(wave * 0.032F).scale(1, pulse, pulse).translate(-p.x, -p.y, -p.z);
             }
             Matrix3f normals = new Matrix3f(transform).invert().transpose();
             for (Face face : joint.faces) {

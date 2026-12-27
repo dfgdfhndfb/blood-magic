@@ -2,6 +2,7 @@ package dev.bloodmagic.client.render;
 
 import dev.bloodmagic.client.BloodMagicClient;
 import dev.bloodmagic.item.BloodTargeting;
+import dev.bloodmagic.item.BloodTentacleTiming;
 import net.minecraft.entity.LivingEntity;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
@@ -337,6 +338,7 @@ public final class BloodVascularTetherRenderer {
         Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
         double time = client.world.getTime() + tickDelta;
         double attackProgress = BloodMagicClient.getTentacleLashProgress();
+        Vec3d cameraLag = BloodTendrilModelRenderer.cameraLag(look, time);
         boolean attacking = BloodMagicClient.isTentacleLashing();
         double lash = attacking ? Math.sin(Math.PI * Math.max(0.0, Math.min(1.0, attackProgress))) : 0.0;
         boolean firstPerson = client.options.getPerspective().isFirstPerson();
@@ -378,11 +380,15 @@ public final class BloodVascularTetherRenderer {
             }
 
             if (attacking) {
-                double firstSweep = attackPulse(attackProgress, 0.02, 0.34);
-                double secondSweep = attackPulse(attackProgress, 0.34, 0.66);
+                double duration = BloodTentacleTiming.DURATION;
+                double firstSweep = attackPulse(attackProgress, 0.0, (BloodTentacleTiming.LEFT_SWEEP + 3) / duration);
+                double secondSweep = attackPulse(attackProgress, (BloodTentacleTiming.LEFT_SWEEP + 3) / duration,
+                        (BloodTentacleTiming.RIGHT_SWEEP + 3) / duration);
                 double activeSweep = hand == 0 ? firstSweep : secondSweep;
-                double wrap = smoothStep(0.64, 0.84, attackProgress);
-                double slam = smoothStep(0.84, 1.0, attackProgress);
+                double wrap = smoothStep((BloodTentacleTiming.RIGHT_SWEEP + 3) / duration,
+                        BloodTentacleTiming.PULL_END / duration, attackProgress);
+                double slam = smoothStep(BloodTentacleTiming.PULL_END / duration,
+                        BloodTentacleTiming.SLAM / duration, attackProgress);
                 double cross = (hand == 0 ? 1.0 : -1.0) * activeSweep * 0.95;
                 tip = tip.add(localSide.multiply(cross - handSide * wrap * 0.62));
                 tip = tip.add(localUp.multiply(activeSweep * 0.28 - wrap * 0.42 - slam * 0.82));
@@ -403,7 +409,7 @@ public final class BloodVascularTetherRenderer {
             int light = net.minecraft.client.render.WorldRenderer.getLightmapCoordinates(
                     client.world, client.player.getBlockPos());
             if (BloodTendrilModelRenderer.render(matrix, consumers, relativeAnchor, relativeTip,
-                    localUp, time + hand * 4.0, phase, light)) {
+                    localUp, cameraLag, time + hand * 4.0, phase, light)) {
                 continue;
             }
             // Keep the previous volumetric renderer as a fallback if the mesh cannot be loaded.
@@ -442,7 +448,8 @@ public final class BloodVascularTetherRenderer {
         }
 
         int trackedTargetId = BloodMagicClient.getGrappleTargetEntityId();
-        if ((attacking && attackProgress > 0.62F) || trackedTargetId >= 0) {
+        if ((attacking && attackProgress > BloodTentacleTiming.LATCH / (double)BloodTentacleTiming.DURATION)
+                || trackedTargetId >= 0) {
             LivingEntity grappleTarget = null;
             if (trackedTargetId >= 0 && client.world.getEntityById(trackedTargetId) instanceof LivingEntity tracked) {
                 grappleTarget = tracked;

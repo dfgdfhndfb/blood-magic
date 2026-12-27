@@ -35,8 +35,8 @@ public final class BloodAssimilationRenderer {
 
     private static final Identifier BLOOD_FLESH_TEXTURE =
             Identifier.of("bloodmagic", "textures/entity/blood_flesh.png");
-    private static final int MAX_FLESH_PIECES = 512;
-    private static final int FACE_SUBDIVISIONS = 4;
+    private static final int MAX_FLESH_PIECES = 384;
+    private static final int FACE_SUBDIVISIONS = 2;
     private static final List<PendingFleshPiece> PENDING_PIECES = new ArrayList<>();
     private static final Set<ModelPart> RENDERED_ROOTS =
             Collections.newSetFromMap(new IdentityHashMap<>());
@@ -166,7 +166,10 @@ public final class BloodAssimilationRenderer {
                 (BloodMagicClient.getBloodGraspProgress() - 0.52) / 0.48));
         double phase = Math.floorMod(path.hashCode() * 31 + cuboidIndex * 97 + seed * 53, 10007)
                 / 10007.0 * Math.PI * 2.0;
-        double delay = 0.035 + 0.19 * (0.5 + 0.5 * Math.sin(phase * 2.7));
+        LivingEntity target = ACTIVE_ENTITY.get();
+        double relativeHeight = target == null ? 0.5 : Math.max(0.0, Math.min(1.0,
+                (sourceCenter.y + cameraPosition.y - target.getY()) / Math.max(0.1, target.getHeight())));
+        double delay = 0.025 + 0.13 * (1.0 - relativeHeight) + 0.10 * (0.5 + 0.5 * Math.sin(phase * 2.7));
         double pieceProgress = Math.max(0.0, Math.min(1.0,
                 (normalized - delay) / (1.0 - delay)));
 
@@ -178,17 +181,18 @@ public final class BloodAssimilationRenderer {
         // First detach the actual cuboid from its anatomical position, then draw
         // it along a shallow spiral into the player's chest. Only the final
         // approach compresses the fragment; its original proportions are kept.
-        double detach = smoothStep(0.0, 0.28, pieceProgress);
-        double fly = smoothStep(0.22, 0.98, pieceProgress);
+        double detach = smoothStep(0.0, 0.24, pieceProgress);
+        double fly = smoothStep(0.16, 0.98, pieceProgress);
         double pieceOffset = Math.floorMod(seed * 37 + 11, 1000) / 1000.0;
         double orbit = time * (0.10 + pieceOffset * 0.075) + phase;
         Vec3d radial = playerRight.multiply(Math.cos(orbit))
                 .add(playerForward.multiply(Math.sin(orbit)));
         Vec3d tornCenter = sourceCenter
-                .add(radial.multiply(0.045 + detach * 0.26))
+                .add(radial.multiply(detach * 0.20))
                 .add(0.0, Math.sin(time * 0.55 + phase) * 0.055 * detach, 0.0);
-        Vec3d spiral = playerRight.multiply(Math.cos(orbit + fly * 7.0) * 0.16 * (1.0 - fly))
-                .add(playerForward.multiply(Math.sin(orbit + fly * 7.0) * 0.13 * (1.0 - fly)));
+        double arc = Math.sin(Math.PI * fly);
+        Vec3d spiral = playerRight.multiply(Math.cos(orbit + fly * 7.0) * 0.22 * arc)
+                .add(playerForward.multiply(Math.sin(orbit + fly * 7.0) * 0.17 * arc));
         double wander = detach * (1.0 - fly);
         Vec3d independentDrift = playerRight.multiply(
                         Math.sin(time * (0.12 + pieceOffset * 0.05) + phase) * 0.19 * wander)
@@ -199,7 +203,7 @@ public final class BloodAssimilationRenderer {
                                 * 0.12 * wander));
         Vec3d destination = tornCenter.lerp(playerChest, fly).add(spiral).add(independentDrift);
 
-        double shrink = 1.0 - fly * 0.90;
+        double shrink = 1.0 - smoothStep(0.30, 1.0, fly) * 0.94;
         queuePiece(new PendingFleshPiece(
                 destination.add(cameraPosition), side, up, depthAxis,
                 halfX, halfY, halfZ,
@@ -247,9 +251,10 @@ public final class BloodAssimilationRenderer {
 
             // Three independently seeded local-axis rotations make each true
             // source cuboid tumble freely instead of merely yawing in one plane.
-            double angleX = time * piece.spinX() + piece.phase();
-            double angleY = time * piece.spinY() + piece.phase() * 1.37;
-            double angleZ = time * piece.spinZ() + piece.phase() * 0.73;
+            double tumble = smoothStep(0.0, 0.75, piece.fly());
+            double angleX = (time * piece.spinX() + piece.phase()) * tumble;
+            double angleY = (time * piece.spinY() + piece.phase() * 1.37) * tumble;
+            double angleZ = (time * piece.spinZ() + piece.phase() * 0.73) * tumble;
             up = rotateAroundAxis(up, side, angleX);
             depth = rotateAroundAxis(depth, side, angleX);
             side = rotateAroundAxis(side, up, angleY);
@@ -359,10 +364,6 @@ public final class BloodAssimilationRenderer {
         texturedVertex(out, matrix, b, u1, v0, normal, tint);
         texturedVertex(out, matrix, c, u1, v1, normal, tint);
         texturedVertex(out, matrix, d, u0, v1, normal, tint);
-        texturedVertex(out, matrix, d, u0, v1, normal, tint);
-        texturedVertex(out, matrix, c, u1, v1, normal, tint);
-        texturedVertex(out, matrix, b, u1, v0, normal, tint);
-        texturedVertex(out, matrix, a, u0, v0, normal, tint);
     }
 
     private static void texturedVertex(VertexConsumer out, Matrix4f matrix, Vec3d point,

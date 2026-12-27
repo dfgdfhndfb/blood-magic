@@ -59,7 +59,7 @@ def atlas():
             elif kind == 1:
                 base, spread = (94, 15, 32), (30, 7, 11)
             elif kind == 2:
-                base, spread = (124, 18, 37), (28, 7, 9)
+                base, spread = (47, 48, 91), (13, 12, 23)
             else:
                 base, spread = (173, 29, 43), (28, 9, 9)
             for c in range(3):
@@ -152,6 +152,27 @@ def attach_vessels(elements, segments):
             e["origin"] = center
             e["rotation"] = [0, -math.degrees(math.asin(delta[2]/length)),
                              math.degrees(math.atan2(delta[1], delta[0]))]
+
+    # Smaller offshoots begin on the main vessels and taper across the muscle surface.
+    for branch, (start, span, phase, bend, artery) in enumerate((
+            (1.1, 3.8, .2, 1.05, True), (3.7, 4.1, 2.3, -1.1, False),
+            (7.0, 3.8, .2, -1.15, True), (9.6, 3.9, 2.3, 1.15, False))):
+        for i in range(6):
+            t0, t1 = i/6, (i+1)/6
+            a = surface(start + span*t0, phase + bend*t0)
+            b = surface(start + span*t1, phase + bend*t1)
+            delta = [b[k]-a[k] for k in range(3)]
+            length = math.sqrt(sum(v*v for v in delta))
+            center = [(a[k]+b[k])/2 for k in range(3)]
+            radius = .072 * (1 - .70*t0)
+            half = [length/2 + radius*.65, radius, radius]
+            label = "Arterial branch" if artery else "Fine vein"
+            elements.append({"name": f"{label} {branch+1}.{i+1}",
+                             "uuid": str(uuid.uuid5(uuid.NAMESPACE_URL, f"bloodmagic/branch/{branch}/{i}")),
+                             "from": [center[k]-half[k] for k in range(3)],
+                             "to": [center[k]+half[k] for k in range(3)], "origin": center,
+                             "rotation": [0, -math.degrees(math.asin(delta[2]/length)),
+                                          math.degrees(math.atan2(delta[1], delta[0]))], "color": 2})
 
 
 def sculpt_fibers(elements, segments):

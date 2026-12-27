@@ -22,7 +22,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.Heightmap;
 
 import java.util.Comparator;
 import java.util.HashMap;
@@ -33,7 +32,7 @@ import java.util.UUID;
 /** Server-authoritative three-stage flesh-tentacle combo: two side lashes and a grapple slam. */
 public final class BloodTentacleAbility {
     private static final String ACTIVE_TAG = "bloodmagic:tentacle_form_active";
-    private static final int COMBO_TICKS = 20;
+    private static final int COMBO_TICKS = BloodTentacleTiming.DURATION;
     private static final Map<UUID, Long> LAST_LASH = new HashMap<>();
     private static final Map<UUID, LashCombo> ACTIVE_COMBOS = new HashMap<>();
 
@@ -79,7 +78,7 @@ public final class BloodTentacleAbility {
                 : "Щупальца втянулись обратно под кожу."), true);
     }
 
-    /** Starts a single 18-tick combo; its damage and grapple are resolved on the server. */
+    /** Starts one combo; damage and grapple are resolved on the server. */
     public static void lash(ServerPlayerEntity player, int chargedTicks) {
         if (!isActive(player) || player.isSpectator() || !player.isAlive()
                 || ACTIVE_COMBOS.containsKey(player.getUuid())) return;
@@ -116,11 +115,12 @@ public final class BloodTentacleAbility {
             }
 
             combo.age++;
-            if (combo.age == 3) sideSweep(player, combo, -1.0);
-            if (combo.age == 7) sideSweep(player, combo, 1.0);
-            if (combo.age == 10) latchPrimaryTarget(player, combo);
-            if (combo.age >= 11 && combo.age <= 15) pullTarget(player, combo);
-            if (combo.age == 16) slamTarget(player, combo);
+            if (combo.age == BloodTentacleTiming.LEFT_SWEEP) sideSweep(player, combo, -1.0);
+            if (combo.age == BloodTentacleTiming.RIGHT_SWEEP) sideSweep(player, combo, 1.0);
+            if (combo.age == BloodTentacleTiming.LATCH) latchPrimaryTarget(player, combo);
+            if (combo.age > BloodTentacleTiming.LATCH && combo.age <= BloodTentacleTiming.PULL_END)
+                pullTarget(player, combo);
+            if (combo.age == BloodTentacleTiming.SLAM) slamTarget(player, combo);
             if (combo.age >= COMBO_TICKS) {
                 sendGrappleVisual(player, null, 0.0F);
                 releaseHeldTarget(combo, !combo.slammed);
@@ -318,11 +318,11 @@ public final class BloodTentacleAbility {
         MobEntity target = getHeldTarget(combo);
         if (target == null || combo.originalPosition == null) return;
 
-        // Slam at the victim's collision-resolved pulled position, not its old origin.
+        // Resolve the downward strike against nearby collision shapes. Never
+        // teleport to the heightmap, which can place the victim on a roof.
+        target.move(MovementType.SELF, new Vec3d(0, -3.0, 0));
         Vec3d impact = target.getPos();
-        int groundY = combo.world.getTopY(Heightmap.Type.MOTION_BLOCKING,
-                target.getBlockX(), target.getBlockZ());
-        target.setPosition(impact.x, groundY, impact.z);
+        double groundY = impact.y;
         target.setNoGravity(combo.originalNoGravity);
         target.setAiDisabled(combo.originalAiDisabled);
         target.setVelocity(Vec3d.ZERO);
@@ -363,10 +363,8 @@ public final class BloodTentacleAbility {
         if (target != null) {
             target.setNoGravity(combo.originalNoGravity);
             target.setAiDisabled(combo.originalAiDisabled);
-            if (returnToOrigin && combo.originalPosition != null) {
-                target.refreshPositionAndAngles(combo.originalPosition.x, combo.originalPosition.y,
-                        combo.originalPosition.z, combo.originalYaw, combo.originalPitch);
-            }
+            // Release at the collision-resolved position instead of snapping
+            // a partially pulled victim back through intervening blocks.
             target.setVelocity(Vec3d.ZERO);
             target.velocityModified = true;
         }

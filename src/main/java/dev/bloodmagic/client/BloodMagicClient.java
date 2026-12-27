@@ -14,6 +14,7 @@ import dev.bloodmagic.client.screen.AbilityWheelScreen;
 import dev.bloodmagic.client.screen.BloodMagicScreen;
 import dev.bloodmagic.engine.core.BloodMagicRuntime;
 import dev.bloodmagic.item.BloodAbilityState;
+import dev.bloodmagic.item.BloodTentacleTiming;
 import dev.bloodmagic.item.BloodTargeting;
 import dev.bloodmagic.entity.BloodDoubleEntity;
 import net.minecraft.entity.LivingEntity;
@@ -122,7 +123,7 @@ public final class BloodMagicClient implements ClientModInitializer {
                 if (client.player != null && client.currentScreen == null && tentacleFormActive
                         && ClientPlayNetworking.canSend(BloodTentacleLashPayload.ID)) {
                     if (tentacleLashTicks > 0) continue;
-                    tentacleLashTicks = 18;
+                    tentacleLashTicks = BloodTentacleTiming.DURATION;
                     client.player.swingHand(Hand.MAIN_HAND);
                     ClientPlayNetworking.send(new BloodTentacleLashPayload(18));
                 }
@@ -183,7 +184,8 @@ public final class BloodMagicClient implements ClientModInitializer {
     public static int getTentacleLashTicks() { return tentacleLashTicks; }
     public static boolean isTentacleLashing() { return tentacleLashTicks > 0; }
     public static float getTentacleLashProgress() {
-        return 1.0F - Math.min(18, tentacleLashTicks) / 18.0F;
+        return 1.0F - Math.min(BloodTentacleTiming.DURATION, tentacleLashTicks)
+                / (float)BloodTentacleTiming.DURATION;
     }
     public static int getBloodGraspTicks() { return bloodGraspTicks; }
     public static float getBloodGraspProgress() { return Math.min(1.0F, bloodGraspTicks / 60.0F); }

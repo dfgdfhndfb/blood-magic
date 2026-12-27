@@ -1,5 +1,8 @@
 {
   "textures": [
-    "bloodmagic:blood_mote"
+    "bloodmagic:blood_mote_0",
+    "bloodmagic:blood_mote_1",
+    "bloodmagic:blood_mote_2",
+    "bloodmagic:blood_mote_3"
   ]
 }
