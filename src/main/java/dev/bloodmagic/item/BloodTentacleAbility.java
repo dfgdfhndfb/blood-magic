@@ -60,6 +60,7 @@ public final class BloodTentacleAbility {
         if (isActive(player)) {
             player.removeCommandTag(ACTIVE_TAG);
             cancelCombo(player.getServer(), player.getUuid());
+            sendGrappleVisual(player, null, 0.0F);
             active = false;
         } else {
             player.addCommandTag(ACTIVE_TAG);
@@ -121,6 +122,7 @@ public final class BloodTentacleAbility {
             if (combo.age >= 11 && combo.age <= 15) pullTarget(player, combo);
             if (combo.age == 16) slamTarget(player, combo);
             if (combo.age >= COMBO_TICKS) {
+                sendGrappleVisual(player, null, 0.0F);
                 releaseHeldTarget(combo, !combo.slammed);
                 iterator.remove();
             }
