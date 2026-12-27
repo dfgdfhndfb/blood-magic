@@ -301,11 +301,11 @@ public final class BloodGraspHandler {
     /** Test-only third phase: activate the tentacles and spawn a target for the real V-key combo. */
     private static void prepareTestTentacleTarget(ServerPlayerEntity player, ServerWorld world) {
         if (!Boolean.getBoolean("bloodmagic.testMode")) return;
-        var zombie = net.minecraft.entity.EntityType.ZOMBIE.create(world);
+        var zombie = net.minecraft.entity.EntityType.COW.create(world);
         if (zombie == null) throw new IllegalStateException("Could not create tentacle combo test target");
-        // Keep the combo target out of the ordinary H-key siphon selector. The
-        // following V-key test must exercise the tentacle grapple, not consume
-        // its own target through the still-finishing essence test input.
+        // Use a passive test target: the two player-owned blood biomasses spawned
+        // for the render check otherwise attack hostile zombies before V can latch.
+        // Keep it excluded from H so this phase isolates the tentacle combo.
         zombie.addCommandTag("bloodmagic:tentacle_combo_test_target");
         Vec3d look = player.getRotationVec(1.0F).normalize();
         // Place the zombie's center on the exact eye-to-look ray. Using player feet
@@ -318,7 +318,7 @@ public final class BloodGraspHandler {
         if (!world.spawnEntity(zombie)) throw new IllegalStateException("Could not spawn tentacle combo test target");
         BloodTentacleAbility.activateForTest(player);
         dev.bloodmagic.BloodMagic.LOGGER.info(
-                "Headless test scenario spawned zombie tentacle combo target {}.", zombie.getUuid());
+                "Headless test scenario spawned passive tentacle combo target {}.", zombie.getUuid());
     }
 
     /** Test-only second phase: after relic extraction, present an Iron Golem for the generic siphon check. */
