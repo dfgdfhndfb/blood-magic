@@ -193,8 +193,8 @@ public final class BloodAssimilationRenderer {
                 halfX, halfY, halfZ, rotation, phase, seed, fly, shrink));
     }
 
-    private static Vec3d transformPoint(Matrix4f matrix, float x, float y, float z) {
-        Vector3f point = new Vector3f(x, y, z);
+    private static Vec3d transformPoint(Matrix4f matrix, double x, double y, double z) {
+        Vector3f point = new Vector3f((float) x, (float) y, (float) z);
         matrix.transformPosition(point);
         return new Vec3d(point.x, point.y, point.z);
     }
