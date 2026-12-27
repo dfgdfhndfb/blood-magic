@@ -261,9 +261,7 @@ public final class BloodTentacleAbility {
         target.velocityModified = true;
 
         // A blocked segment should stop at the wall, not tunnel through it.
-        if (moved.lengthSquared() < 0.0004) {
-            combo.blocked = true;
-        }
+        if (moved.lengthSquared() < 0.0004) return;
         Vec3d center = target.getBoundingBox().getCenter();
         combo.world.spawnParticles(ModParticles.BLOOD_MOTE,
                 center.x, center.y, center.z, 2, 0.045, 0.06, 0.045, 0.008);
@@ -273,10 +271,11 @@ public final class BloodTentacleAbility {
         MobEntity target = getHeldTarget(combo);
         if (target == null || combo.originalPosition == null) return;
 
-        Vec3d start = combo.originalPosition;
+        // Slam at the victim's collision-resolved pulled position, not its old origin.
+        Vec3d impact = target.getPos();
         int groundY = combo.world.getTopY(Heightmap.Type.MOTION_BLOCKING,
                 target.getBlockX(), target.getBlockZ());
-        target.setPosition(start.x, groundY, start.z);
+        target.setPosition(impact.x, groundY, impact.z);
         target.setNoGravity(combo.originalNoGravity);
         target.setAiDisabled(combo.originalAiDisabled);
         target.setVelocity(Vec3d.ZERO);
@@ -296,9 +295,9 @@ public final class BloodTentacleAbility {
         combo.latched = false;
 
         combo.world.spawnParticles(ModParticles.BLOOD_MOTE,
-                start.x, groundY + 0.12, start.z, 22, 0.35, 0.10, 0.35, 0.065);
+                impact.x, groundY + 0.12, impact.z, 22, 0.35, 0.10, 0.35, 0.065);
         combo.world.spawnParticles(ModParticles.BLOOD_VAPOR,
-                start.x, groundY + 0.08, start.z, 8, 0.22, 0.08, 0.22, 0.025);
+                impact.x, groundY + 0.08, impact.z, 8, 0.22, 0.08, 0.22, 0.025);
         combo.world.playSound(null, start.x, groundY, start.z,
                 ModSounds.BLOOD_RELEASE, SoundCategory.PLAYERS, 1.25F, 0.42F);
     }
@@ -341,7 +340,6 @@ public final class BloodTentacleAbility {
         private boolean originalNoGravity;
         private boolean originalAiDisabled;
         private boolean latched;
-        private boolean blocked;
         private boolean slammed;
 
         private LashCombo(ServerWorld world, UUID primaryTarget, int chargeTicks) {
