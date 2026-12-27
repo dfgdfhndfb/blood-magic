@@ -255,20 +255,55 @@ public final class BloodTentacleAbility {
             return;
         }
 
-        // Keep the same short, controlled increments as the source mechanic.
-        double stepLength = Math.min(0.42, distance - 0.78);
-        Vec3d requestedStep = delta.normalize().multiply(stepLength);
+        // Large, healthy creatures have more inertia: the tether must work harder
+        // to drag them, while small mobs accelerate quickly. This is deliberately
+        // bounded so bosses/large mobs cannot stall the combo indefinitely.
+        double bulk = Math.max(0.0, target.getWidth() * target.getHeight() - 0.55);
+        double vitality = Math.max(0.0, target.getMaxHealth() - 20.0) / 100.0;
+        double resistance = Math.max(1.0, Math.min(2.15, 1.0 + bulk * 0.34 + vitality));
+        double stepLength = Math.min(0.46 / resistance, distance - 0.78);
+
+        Vec3d pullDirection = delta.normalize();
+        // A living victim twists against the pull instead of sliding like a rigid
+        // prop. The lateral struggle fades as the target reaches the hand.
+        Vec3d horizontal = new Vec3d(pullDirection.x, 0.0, pullDirection.z);
+        if (horizontal.lengthSquared() > 1.0e-5) {
+            horizontal = horizontal.normalize();
+            Vec3d struggle = new Vec3d(-horizontal.z, 0.0, horizontal.x)
+                    .multiply(Math.sin(combo.age * 2.35) * 0.035 * resistance);
+            pullDirection = pullDirection.add(struggle).normalize();
+        }
+
+        Vec3d requestedStep = pullDirection.multiply(stepLength);
         Vec3d before = target.getPos();
         target.move(MovementType.SELF, requestedStep);
         Vec3d moved = target.getPos().subtract(before);
+        double progress = moved.length();
         target.setVelocity(Vec3d.ZERO);
         target.velocityModified = true;
 
-        // A blocked segment should stop at the wall, not tunnel through it.
-        if (moved.lengthSquared() < 0.0004) return;
+        // Collision is part of the grapple: when a wall catches the victim, the
+        // tendon loads up and gives a short sideways/upward tug on the next tick.
+        // Every correction still goes through Entity.move(SELF), so no wall clipping.
+        if (progress < stepLength * 0.28) {
+            combo.blockedTicks++;
+            combo.pullTension = Math.min(1.0, combo.pullTension + 0.24);
+            if (combo.blockedTicks <= 3 && horizontal.lengthSquared() > 1.0e-5) {
+                double side = (combo.age % 2 == 0) ? 1.0 : -1.0;
+                Vec3d bypass = new Vec3d(-horizontal.z * side, 0.075, horizontal.x * side)
+                        .multiply(0.10 + combo.pullTension * 0.055);
+                target.move(MovementType.SELF, bypass);
+            }
+        } else {
+            combo.blockedTicks = Math.max(0, combo.blockedTicks - 1);
+            combo.pullTension = Math.max(0.0, combo.pullTension - 0.22);
+        }
+
         Vec3d center = target.getBoundingBox().getCenter();
+        int motes = combo.pullTension > 0.45 ? 4 : 2;
         combo.world.spawnParticles(ModParticles.BLOOD_MOTE,
-                center.x, center.y, center.z, 2, 0.045, 0.06, 0.045, 0.008);
+                center.x, center.y, center.z, motes, 0.045, 0.06, 0.045,
+                0.008 + combo.pullTension * 0.012);
     }
 
     private static void slamTarget(ServerPlayerEntity player, LashCombo combo) {
@@ -347,6 +382,8 @@ public final class BloodTentacleAbility {
         private boolean originalAiDisabled;
         private boolean latched;
         private boolean slammed;
+        private int blockedTicks;
+        private double pullTension;
 
         private LashCombo(ServerWorld world, UUID primaryTarget, int chargeTicks) {
             this.world = world;
