@@ -437,7 +437,8 @@ public final class BloodVascularTetherRenderer {
         if (attacking && attackProgress > 0.62F) {
             LivingEntity grappleTarget = BloodTargeting.findTarget(client.world, client.player, 6.2, 0.58);
             if (grappleTarget != null) {
-                drawGrappleWrap(quads, matrix, grappleTarget.getPos().subtract(camera),
+                drawGrappleWrap(quads, matrix, grappleTarget,
+                        grappleTarget.getPos().subtract(camera),
                         grappleTarget.getWidth(), grappleTarget.getHeight(), time, attackProgress);
             }
         }
@@ -457,37 +458,62 @@ public final class BloodVascularTetherRenderer {
     /** Anatomical tendon harness: several independent loops conform to the victim's body
      * and tighten progressively, with diagonal cross-links that keep the cage from reading
      * as a loose helix floating around the hitbox. */
-    private static void drawGrappleWrap(VertexConsumer out, Matrix4f matrix, Vec3d base,
-                                        double width, double height, double time, double progress) {
+    private static void drawGrappleWrap(VertexConsumer out, Matrix4f matrix, LivingEntity target,
+                                        Vec3d base, double width, double height,
+                                        double time, double progress) {
         Vec3d up = new Vec3d(0.0, 1.0, 0.0);
         Vec3d side = new Vec3d(1.0, 0.0, 0.0);
         Vec3d depth = side.crossProduct(up).normalize();
         double halfWidth = Math.max(0.22, width * 0.43);
         double halfDepth = Math.max(0.20, width * 0.34);
         double bodyHeight = Math.max(0.72, height);
-        double cinch = 1.0 - smoothStep(0.70, 1.0, progress) * 0.24;
-        double pulse = 0.5 + 0.5 * Math.sin(time * 0.62);
+
+        // The visible harness reacts to the victim's own motion. A struggling
+        // target makes the bands bite in harder, while the pulse travels between
+        // the bands like a contraction wave through loaded muscle.
+        Vec3d motion = target.getVelocity();
+        double struggle = Math.min(1.0, motion.length() * 3.8
+                + (target.hurtTime > 0 ? 0.16 : 0.0));
+        double cinch = 1.0 - smoothStep(0.70, 1.0, progress) * 0.24
+                - struggle * 0.055;
+        double pulse = 0.5 + 0.5 * Math.sin(time * (0.62 + struggle * 0.8));
+        double squeeze = 0.025 + struggle * 0.075 + pulse * 0.018;
         int rings = 4;
-        int samples = 48;
+        int samples = 56;
 
         // Four separate tendon bands sit at anatomical levels: hips, abdomen,
         // lower chest and shoulders. Each ring hugs an elliptical body profile.
         for (int band = 0; band < rings; band++) {
             double level = 0.13 + band * 0.235;
-            double localTighten = cinch * (1.0 - 0.035 * Math.sin(time * 0.35 + band));
+            double wavePhase = time * 0.72 - band * 1.25;
+            double localTighten = cinch * (1.0 - 0.045 * Math.sin(time * 0.35 + band));
             Vec3d previous = null;
             for (int i = 0; i <= samples; i++) {
                 double angle = i * Math.PI * 2.0 / samples + band * 0.42 + time * 0.025;
-                double organic = 1.0 + 0.045 * Math.sin(angle * 3.0 + time * 0.16 + band);
+                double pressureZone = Math.pow(Math.max(0.0,
+                        Math.cos(angle * 2.0 + time * 0.12 + band * 0.7)), 8.0);
+                double contraction = squeeze * (0.45 + 0.55 * Math.sin(wavePhase + angle * 1.4));
+                double organic = 1.0 + 0.055 * Math.sin(angle * 3.0 + time * 0.16 + band)
+                        - contraction - pressureZone * squeeze * 0.65;
+                double verticalRipple = Math.sin(angle * 2.0 + band) * 0.025
+                        + Math.sin(angle * 3.0 - time * 0.24) * struggle * 0.018;
                 Vec3d point = base
                         .add(side.multiply(Math.cos(angle) * halfWidth * localTighten * organic))
                         .add(depth.multiply(Math.sin(angle) * halfDepth * localTighten * organic))
-                        .add(up.multiply(bodyHeight * level
-                                + Math.sin(angle * 2.0 + band) * 0.025));
+                        .add(up.multiply(bodyHeight * level + verticalRipple));
                 if (previous != null) {
                     drawTubeSegment(out, matrix, previous, point,
-                            0.031 + pulse * 0.008,
-                            132 + band * 13, 5, 24 + band * 4, 252);
+                            0.030 + pulse * 0.009 + struggle * 0.008,
+                            132 + band * 13 + (int)(struggle * 22.0),
+                            5, 24 + band * 4, 252);
+                }
+                // Small raised muscle knots sit directly beneath each loaded band,
+                // selling the sensation that the tendon is compressing soft tissue.
+                if (i % 8 == 0 && pressureZone > 0.72) {
+                    Vec3d knot = point.add(up.multiply(0.012));
+                    drawEllipsoid(out, matrix, knot, side, up, depth,
+                            0.043 + struggle * 0.018, 0.030 + pulse * 0.012,
+                            0.038 + struggle * 0.012, 154, 7, 27, 245, time + angle);
                 }
                 previous = point;
             }
@@ -501,15 +527,18 @@ public final class BloodVascularTetherRenderer {
                 double t = i / 56.0;
                 double angle = t * Math.PI * 2.0 + cable * Math.PI;
                 double level = 0.12 + t * 0.76;
-                double tightening = cinch * (0.96 - 0.12 * Math.sin(Math.PI * t));
+                double tightening = cinch * (0.96 - 0.12 * Math.sin(Math.PI * t))
+                        - squeeze * 0.45 * Math.sin(time * 0.8 - t * 5.0);
+                double torsion = struggle * 0.035 * Math.sin(time * 1.7 + t * 8.0);
                 Vec3d point = base
-                        .add(side.multiply(Math.cos(angle) * halfWidth * tightening))
-                        .add(depth.multiply(Math.sin(angle) * halfDepth * tightening))
-                        .add(up.multiply(bodyHeight * level));
+                        .add(side.multiply(Math.cos(angle + torsion) * halfWidth * tightening))
+                        .add(depth.multiply(Math.sin(angle + torsion) * halfDepth * tightening))
+                        .add(up.multiply(bodyHeight * level
+                                + struggle * 0.018 * Math.sin(t * Math.PI * 4.0 + time)));
                 if (previous != null) {
                     drawTubeSegment(out, matrix, previous, point,
-                            0.024 + pulse * 0.006,
-                            172, 7, 31, 250);
+                            0.023 + pulse * 0.007 + struggle * 0.006,
+                            172 + (int)(struggle * 25.0), 7, 31, 250);
                 }
                 previous = point;
             }
@@ -519,7 +548,19 @@ public final class BloodVascularTetherRenderer {
         Vec3d sternum = base.add(up.multiply(bodyHeight * 0.53))
                 .add(depth.multiply(-halfDepth * 0.78));
         drawBlob(out, matrix, sternum, side, up, depth,
-                0.105 + pulse * 0.025, time + 2.0);
+                0.105 + pulse * 0.025 + struggle * 0.022, time + 2.0);
+
+        // Short radial feeder tendons visibly pull the victim's silhouette inward
+        // at four contact points instead of leaving the central knot floating.
+        for (int tether = 0; tether < 4; tether++) {
+            double angle = tether * Math.PI * 0.5 + time * 0.035;
+            Vec3d radial = side.multiply(Math.cos(angle)).add(depth.multiply(Math.sin(angle)));
+            Vec3d start = base.add(radial.multiply(Math.max(0.10, halfWidth * 0.58)))
+                    .add(up.multiply(bodyHeight * (0.28 + (tether % 2) * 0.34)));
+            Vec3d end = start.subtract(radial.multiply(0.055 + squeeze * 0.45));
+            drawTubeSegment(out, matrix, start, end,
+                    0.018 + struggle * 0.006, 190, 10, 30, 245);
+        }
     }
 
     /**
