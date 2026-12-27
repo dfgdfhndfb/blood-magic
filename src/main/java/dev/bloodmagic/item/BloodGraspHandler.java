@@ -42,7 +42,9 @@ public final class BloodGraspHandler {
                 || CAPTURES.containsKey(player.getUuid())) return;
         ServerWorld world = player.getServerWorld();
         var target = BloodTargeting.findTarget(world, player, RANGE, AIM_DOT,
-                entity -> !isCaptured(entity.getUuid()) && !(entity instanceof BloodThrallEntity));
+                entity -> !isCaptured(entity.getUuid())
+                        && !(entity instanceof BloodThrallEntity)
+                        && !entity.getCommandTags().contains("bloodmagic:tentacle_combo_test_target"));
         if (target == null) {
             player.sendMessage(Text.literal("Прицелься в живое существо и удерживай H для извлечения эссенции."), true);
             return;
@@ -301,6 +303,10 @@ public final class BloodGraspHandler {
         if (!Boolean.getBoolean("bloodmagic.testMode")) return;
         var zombie = net.minecraft.entity.EntityType.ZOMBIE.create(world);
         if (zombie == null) throw new IllegalStateException("Could not create tentacle combo test target");
+        // Keep the combo target out of the ordinary H-key siphon selector. The
+        // following V-key test must exercise the tentacle grapple, not consume
+        // its own target through the still-finishing essence test input.
+        zombie.addCommandTag("bloodmagic:tentacle_combo_test_target");
         Vec3d look = player.getRotationVec(1.0F).normalize();
         // Place the zombie's center on the exact eye-to-look ray. Using player feet
         // as the ray origin offsets the target vertically and can put it outside
