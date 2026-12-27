@@ -11,6 +11,7 @@ import dev.bloodmagic.network.BloodGraspPayload;
 import dev.bloodmagic.network.SelectBloodAbilityPayload;
 import dev.bloodmagic.network.BloodTentacleLashPayload;
 import dev.bloodmagic.network.BloodTentacleStatePayload;
+import dev.bloodmagic.network.BloodGrappleVisualPayload;
 import dev.bloodmagic.network.CombatImpactPayload;
 import dev.bloodmagic.registry.ModEntities;
 import dev.bloodmagic.registry.ModItems;
@@ -60,6 +61,7 @@ public final class BloodMagic implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(CastBloodAbilityPayload.ID, CastBloodAbilityPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(BloodGraspPayload.ID, BloodGraspPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(BloodTentacleStatePayload.ID, BloodTentacleStatePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(BloodGrappleVisualPayload.ID, BloodGrappleVisualPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(CombatImpactPayload.ID, CombatImpactPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(BloodTentacleLashPayload.ID, BloodTentacleLashPayload.CODEC);
 
