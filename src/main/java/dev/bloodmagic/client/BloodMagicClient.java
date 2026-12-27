@@ -22,6 +22,7 @@ import dev.bloodmagic.network.CastBloodAbilityPayload;
 import dev.bloodmagic.network.BloodGraspPayload;
 import dev.bloodmagic.network.BloodTentacleLashPayload;
 import dev.bloodmagic.network.BloodTentacleStatePayload;
+import dev.bloodmagic.network.CombatImpactPayload;
 import dev.bloodmagic.client.particle.BloodVaporParticle;
 import dev.bloodmagic.registry.ModEntities;
 import dev.bloodmagic.registry.ModParticles;
