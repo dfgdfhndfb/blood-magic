@@ -548,10 +548,10 @@ public final class BloodVascularTetherRenderer {
                 double level = 0.12 + t * 0.76;
                 double tightening = cinch * (0.96 - 0.12 * Math.sin(Math.PI * t))
                         - squeeze * 0.45 * Math.sin(time * 0.8 - t * 5.0);
-                double torsion = struggle * 0.035 * Math.sin(time * 1.7 + t * 8.0);
+                double crossTorsion = struggle * 0.035 * Math.sin(time * 1.7 + t * 8.0);
                 Vec3d point = base
-                        .add(side.multiply(Math.cos(angle + torsion) * halfWidth * tightening))
-                        .add(depth.multiply(Math.sin(angle + torsion) * halfDepth * tightening))
+                        .add(side.multiply(Math.cos(angle + crossTorsion) * halfWidth * tightening))
+                        .add(depth.multiply(Math.sin(angle + crossTorsion) * halfDepth * tightening))
                         .add(up.multiply(bodyHeight * level
                                 + struggle * 0.018 * Math.sin(t * Math.PI * 4.0 + time)));
                 if (previous != null) {
