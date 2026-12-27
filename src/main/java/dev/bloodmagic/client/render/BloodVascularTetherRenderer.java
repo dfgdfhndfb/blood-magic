@@ -27,6 +27,19 @@ import org.joml.Matrix4f;
 public final class BloodVascularTetherRenderer {
     private static final int TUBE_SIDES = 7;
     private static final Map<String, TipMotion> TIP_MOTION = new HashMap<>();
+    private static final Map<Long, JointMotion> JOINT_MOTION = new HashMap<>();
+
+    private static final class JointMotion {
+        private final Vec3d[] positions;
+        private final Vec3d[] velocities;
+        private double lastTime;
+        private JointMotion(int count, double time) {
+            positions = new Vec3d[count];
+            velocities = new Vec3d[count];
+            java.util.Arrays.fill(velocities, Vec3d.ZERO);
+            lastTime = time;
+        }
+    }
 
     /** Critically damped tip follower: the root stays pinned while the end carries weight and lag. */
     private static Vec3d smoothTip(UUID playerId, int hand, Vec3d desired, double time) {
@@ -623,21 +636,62 @@ public final class BloodVascularTetherRenderer {
         joints[0] = start;
         joints[segments] = end;
 
+        // A traveling contraction wave moves from the shoulder toward the tip.
+        // Its amplitude fades at both anchors so the attachment never swims.
         double linkLength = distance / segments * 1.105;
         for (int i = 1; i < segments; i++) {
             double t = (double)i / segments;
-            double envelope = Math.sin(Math.PI * t);
-            double delayed = time * 0.075 - i * 0.39 + phase;
-            Vec3d bend = side.multiply(Math.sin(delayed) * 0.25 * envelope
-                            + Math.sin(delayed * 0.57 + 1.2) * 0.10 * envelope)
-                    .add(up.multiply(Math.cos(delayed * 0.82) * 0.17 * envelope
-                            + Math.sin(delayed * 0.43 + phase) * 0.07 * envelope));
+            double envelope = Math.pow(Math.sin(Math.PI * t), 0.82);
+            double wave = time * 0.105 - t * 10.5 + phase;
+            double secondary = time * 0.061 - t * 6.2 + phase * 1.7;
+            double contraction = Math.pow(Math.max(0.0, Math.sin(wave)), 3.0);
+            Vec3d bend = side.multiply((Math.sin(wave) * 0.205
+                            + Math.sin(secondary + 0.8) * 0.075
+                            + contraction * 0.075) * envelope)
+                    .add(up.multiply((Math.cos(wave * 0.78) * 0.135
+                            + Math.sin(secondary * 0.72 + phase) * 0.065
+                            - contraction * 0.035) * envelope));
             Vec3d direction = forward.add(bend).normalize();
-            joints[i] = joints[i - 1].add(direction.multiply(linkLength));
+            joints[i] = start.lerp(end, t).add(bend.multiply(distance * 0.72));
         }
 
-        // FABRIK-style backward/forward constraint passes keep the links joined.
-        for (int pass = 0; pass < 5; pass++) {
+        // Per-joint damped spring: inertia propagates through the chain instead
+        // of making every point follow the same sine wave in the same frame.
+        long key = Math.round(phase * 100000.0);
+        JointMotion motion = JOINT_MOTION.get(key);
+        if (motion == null || motion.positions.length != joints.length) {
+            motion = new JointMotion(joints.length, time);
+            System.arraycopy(joints, 0, motion.positions, 0, joints.length);
+            JOINT_MOTION.put(key, motion);
+        } else {
+            double dt = Math.max(0.0, Math.min(0.05, (time - motion.lastTime) * 0.05));
+            motion.lastTime = time;
+            if (dt > 0.0) {
+                double stiffness = 92.0;
+                double damping = 17.5;
+                for (int i = 1; i < segments; i++) {
+                    Vec3d error = joints[i].subtract(motion.positions[i]);
+                    Vec3d acceleration = error.multiply(stiffness)
+                            .subtract(motion.velocities[i].multiply(damping));
+                    motion.velocities[i] = motion.velocities[i].add(acceleration.multiply(dt));
+                    motion.positions[i] = motion.positions[i].add(motion.velocities[i].multiply(dt));
+                }
+            }
+            joints = motion.positions.clone();
+            joints[0] = start;
+            joints[segments] = end;
+        }
+        if (JOINT_MOTION.size() > 96) {
+            var iterator = JOINT_MOTION.entrySet().iterator();
+            while (JOINT_MOTION.size() > 72 && iterator.hasNext()) {
+                iterator.next();
+                iterator.remove();
+            }
+        }
+
+        // FABRIK-style backward/forward constraint passes preserve segment
+        // lengths while allowing the spring-driven wave to travel down the limb.
+        for (int pass = 0; pass < 6; pass++) {
             joints[segments] = end;
             for (int i = segments - 1; i >= 0; i--) {
                 Vec3d direction = joints[i].subtract(joints[i + 1]);
@@ -652,11 +706,12 @@ public final class BloodVascularTetherRenderer {
             }
         }
 
-        // Re-pin both ends without a visible jump; the correction fades from root to tip.
+        // Keep the two anchors exact and blend residual reach error across the chain.
         Vec3d correction = end.subtract(joints[segments]);
-        for (int i = 0; i <= segments; i++) {
+        for (int i = 1; i < segments; i++) {
             double t = (double)i / segments;
             joints[i] = joints[i].add(correction.multiply(t * t));
+            motion.positions[i] = joints[i];
         }
         joints[0] = start;
         joints[segments] = end;
