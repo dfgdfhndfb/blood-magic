@@ -454,31 +454,72 @@ public final class BloodVascularTetherRenderer {
         return t * t * (3.0 - 2.0 * t);
     }
 
-    /** Three thick spirals visibly cinch around the victim during the grapple finisher. */
+    /** Anatomical tendon harness: several independent loops conform to the victim's body
+     * and tighten progressively, with diagonal cross-links that keep the cage from reading
+     * as a loose helix floating around the hitbox. */
     private static void drawGrappleWrap(VertexConsumer out, Matrix4f matrix, Vec3d base,
                                         double width, double height, double time, double progress) {
         Vec3d up = new Vec3d(0.0, 1.0, 0.0);
         Vec3d side = new Vec3d(1.0, 0.0, 0.0);
         Vec3d depth = side.crossProduct(up).normalize();
-        double radius = Math.max(0.34, width * 0.66);
-        double cinch = 1.0 - smoothStep(0.84, 1.0, progress) * 0.28;
-        for (int strand = 0; strand < 3; strand++) {
+        double halfWidth = Math.max(0.22, width * 0.43);
+        double halfDepth = Math.max(0.20, width * 0.34);
+        double bodyHeight = Math.max(0.72, height);
+        double cinch = 1.0 - smoothStep(0.70, 1.0, progress) * 0.24;
+        double pulse = 0.5 + 0.5 * Math.sin(time * 0.62);
+        int rings = 4;
+        int samples = 48;
+
+        // Four separate tendon bands sit at anatomical levels: hips, abdomen,
+        // lower chest and shoulders. Each ring hugs an elliptical body profile.
+        for (int band = 0; band < rings; band++) {
+            double level = 0.13 + band * 0.235;
+            double localTighten = cinch * (1.0 - 0.035 * Math.sin(time * 0.35 + band));
             Vec3d previous = null;
-            double phase = strand * Math.PI * 2.0 / 3.0 + time * 0.06;
-            for (int i = 0; i <= 34; i++) {
-                double t = i / 34.0;
-                double angle = phase + t * Math.PI * 3.1;
+            for (int i = 0; i <= samples; i++) {
+                double angle = i * Math.PI * 2.0 / samples + band * 0.42 + time * 0.025;
+                double organic = 1.0 + 0.045 * Math.sin(angle * 3.0 + time * 0.16 + band);
                 Vec3d point = base
-                        .add(side.multiply(Math.cos(angle) * radius * cinch))
-                        .add(depth.multiply(Math.sin(angle) * radius * cinch))
-                        .add(up.multiply(Math.max(0.3, height) * (0.08 + t * 0.82)));
+                        .add(side.multiply(Math.cos(angle) * halfWidth * localTighten * organic))
+                        .add(depth.multiply(Math.sin(angle) * halfDepth * localTighten * organic))
+                        .add(up.multiply(bodyHeight * level
+                                + Math.sin(angle * 2.0 + band) * 0.025));
                 if (previous != null) {
-                    drawTubeSegment(out, matrix, previous, point, 0.024,
-                            145 + strand * 16, 6, 29 + strand * 3, 250);
+                    drawTubeSegment(out, matrix, previous, point,
+                            0.031 + pulse * 0.008,
+                            132 + band * 13, 5, 24 + band * 4, 252);
                 }
                 previous = point;
             }
         }
+
+        // Two diagonal cross tendons transfer tension between the bands and
+        // visibly converge over the sternum instead of floating independently.
+        for (int cable = 0; cable < 2; cable++) {
+            Vec3d previous = null;
+            for (int i = 0; i <= 56; i++) {
+                double t = i / 56.0;
+                double angle = t * Math.PI * 2.0 + cable * Math.PI;
+                double level = 0.12 + t * 0.76;
+                double tightening = cinch * (0.96 - 0.12 * Math.sin(Math.PI * t));
+                Vec3d point = base
+                        .add(side.multiply(Math.cos(angle) * halfWidth * tightening))
+                        .add(depth.multiply(Math.sin(angle) * halfDepth * tightening))
+                        .add(up.multiply(bodyHeight * level));
+                if (previous != null) {
+                    drawTubeSegment(out, matrix, previous, point,
+                            0.024 + pulse * 0.006,
+                            172, 7, 31, 250);
+                }
+                previous = point;
+            }
+        }
+
+        // The central knot pulses at the point where the harness takes the load.
+        Vec3d sternum = base.add(up.multiply(bodyHeight * 0.53))
+                .add(depth.multiply(-halfDepth * 0.78));
+        drawBlob(out, matrix, sternum, side, up, depth,
+                0.105 + pulse * 0.025, time + 2.0);
     }
 
     /**
