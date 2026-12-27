@@ -198,7 +198,7 @@ jobs:
           # directly in front of the player. Send the actual V key and verify the
           # server resolves the third-stage grapple slam.
           sleep 2
-          if ! grep -q "Headless test scenario spawned zombie tentacle combo target" run/logs/latest.log; then
+          if ! grep -q "Headless test scenario spawned passive tentacle combo target" run/logs/latest.log; then
             echo "The tentacle combo test target was not spawned."
             tail -n 120 run/logs/latest.log
             exit 1
