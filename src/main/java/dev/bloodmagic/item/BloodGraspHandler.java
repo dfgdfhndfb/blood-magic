@@ -215,7 +215,8 @@ public final class BloodGraspHandler {
         // A few motes crawl around the infected body on every beat; the renderer draws the attached cords.
         if (progress % 3 == 0) {
             double angle = progress * 0.74;
-            double radius = target.getWidth() * (0.28 + pull * 0.08);
+            double infection = Math.max(0.0, Math.min(1.0, progress / (double) duration));
+            double radius = target.getWidth() * (0.28 + infection * 0.08);
             double x = target.getX() + Math.cos(angle) * radius;
             double z = target.getZ() + Math.sin(angle) * radius;
             world.spawnParticles(ModParticles.BLOOD_MOTE,
