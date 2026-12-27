@@ -2,6 +2,7 @@ package dev.bloodmagic.engine.core;
 
 import dev.bloodmagic.engine.ability.AbilityEngine;
 import dev.bloodmagic.engine.animation.AnimationEngine;
+import dev.bloodmagic.engine.combat.CinematicCombatEngine;
 import dev.bloodmagic.engine.config.EngineConfig;
 import dev.bloodmagic.engine.magic.MagicEngine;
 import dev.bloodmagic.engine.model.BloodModelEngine;
@@ -18,6 +19,7 @@ public final class BloodMagicRuntime {
     private final EngineConfig config = new EngineConfig();
     private final EngineEventBus events = new EngineEventBus();
     private final AnimationEngine animations = new AnimationEngine();
+    private final CinematicCombatEngine combat = new CinematicCombatEngine();
     private final BloodModelEngine models = new BloodModelEngine();
     private final BloodTextureEngine textures = new BloodTextureEngine();
     private final ParticleEngine particles = new ParticleEngine(config.getMaxParticles());
@@ -30,6 +32,7 @@ public final class BloodMagicRuntime {
     public EngineConfig getConfig() { return config; }
     public EngineEventBus getEvents() { return events; }
     public AnimationEngine getAnimations() { return animations; }
+    public CinematicCombatEngine getCombat() { return combat; }
     public BloodModelEngine getModels() { return models; }
     public BloodTextureEngine getTextures() { return textures; }
     public ParticleEngine getParticles() { return particles; }
@@ -41,6 +44,7 @@ public final class BloodMagicRuntime {
     public void tickServer() {
         animations.setMaxActivePlayers(config.getMaxActiveAnimations());
         animations.tick(1.0);
+        combat.tick();
         abilities.tick();
         rituals.tick();
     }
