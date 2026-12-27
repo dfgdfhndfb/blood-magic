@@ -4,6 +4,7 @@ import dev.bloodmagic.network.BloodTentacleStatePayload;
 import dev.bloodmagic.entity.BloodThrallEntity;
 import dev.bloodmagic.registry.ModParticles;
 import dev.bloodmagic.registry.ModSounds;
+import dev.bloodmagic.engine.core.BloodMagicRuntime;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.MovementType;
@@ -179,6 +180,7 @@ public final class BloodTentacleAbility {
             } else {
                 target.damage(world.getDamageSources().playerAttack(player), damage);
             }
+            BloodMagicRuntime.getInstance().getCombat().impact(target.getUuid(), 2, 0.18F, 3, false);
             target.addVelocity(look.x * 0.18 + right.x * sideSign * 0.34,
                     0.12, look.z * 0.18 + right.z * sideSign * 0.34);
             target.velocityModified = true;
@@ -283,6 +285,7 @@ public final class BloodTentacleAbility {
 
         float damage = 7.5F + Math.min(24, combo.chargeTicks) * 0.16F;
         target.damage(combo.world.getDamageSources().playerAttack(player), damage);
+        BloodMagicRuntime.getInstance().getCombat().impact(target.getUuid(), 4, 0.55F, 6, true);
         if (target.isAlive()) {
             target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 14, 5, false, true, true));
             target.setVelocity(0.0, 0.18, 0.0);
