@@ -462,7 +462,8 @@ public final class BloodVascularTetherRenderer {
                                         Vec3d base, double width, double height,
                                         double time, double progress) {
         Vec3d up = new Vec3d(0.0, 1.0, 0.0);
-        Vec3d side = new Vec3d(1.0, 0.0, 0.0);
+        double bodyYaw = Math.toRadians(target.getYaw());
+        Vec3d side = new Vec3d(Math.cos(bodyYaw), 0.0, Math.sin(bodyYaw)).normalize();
         Vec3d depth = side.crossProduct(up).normalize();
         double halfWidth = Math.max(0.22, width * 0.43);
         double halfDepth = Math.max(0.20, width * 0.34);
@@ -480,6 +481,7 @@ public final class BloodVascularTetherRenderer {
                 - struggle * 0.055;
         double pulse = 0.5 + 0.5 * Math.sin(time * (0.62 + struggle * 0.8));
         double squeeze = 0.025 + struggle * 0.075 + pulse * 0.018;
+        double torsion = struggle * (0.018 + 0.018 * Math.sin(time * 2.1));
         int rings = 4;
         int samples = 56;
 
@@ -491,7 +493,8 @@ public final class BloodVascularTetherRenderer {
             double localTighten = cinch * (1.0 - 0.045 * Math.sin(time * 0.35 + band));
             Vec3d previous = null;
             for (int i = 0; i <= samples; i++) {
-                double angle = i * Math.PI * 2.0 / samples + band * 0.42 + time * 0.025;
+                double angle = i * Math.PI * 2.0 / samples + band * 0.42 + time * 0.025
+                        + torsion * Math.sin(level * Math.PI * 2.0 + time * 1.35);
                 double pressureZone = Math.pow(Math.max(0.0,
                         Math.cos(angle * 2.0 + time * 0.12 + band * 0.7)), 8.0);
                 double contraction = squeeze * (0.45 + 0.55 * Math.sin(wavePhase + angle * 1.4));
@@ -520,6 +523,12 @@ public final class BloodVascularTetherRenderer {
                 previous = point;
             }
         }
+
+        // Soft tissue is displaced around each loaded band. These overlapping
+        // muscle lobes and narrow pressure grooves make the harness look as if
+        // it is biting into the body rather than hovering around the hitbox.
+        drawBodyCompression(out, matrix, base, side, up, depth, halfWidth, halfDepth,
+                bodyHeight, squeeze, struggle, pulse, time);
 
         // Two diagonal cross tendons transfer tension between the bands and
         // visibly converge over the sternum instead of floating independently.
@@ -562,6 +571,56 @@ public final class BloodVascularTetherRenderer {
             Vec3d end = start.subtract(radial.multiply(0.055 + squeeze * 0.45));
             drawTubeSegment(out, matrix, start, end,
                     0.018 + struggle * 0.006, 190, 10, 30, 245);
+        }
+    }
+
+
+    private static void drawBodyCompression(VertexConsumer out, Matrix4f matrix, Vec3d base,
+                                             Vec3d side, Vec3d up, Vec3d depth,
+                                             double halfWidth, double halfDepth, double bodyHeight,
+                                             double squeeze, double struggle, double pulse, double time) {
+        // Four pressure belts push soft tissue into asymmetric folds. The offset
+        // travels around the torso as the victim twists against the restraints.
+        for (int belt = 0; belt < 4; belt++) {
+            double level = 0.15 + belt * 0.225;
+            for (int quadrant = 0; quadrant < 4; quadrant++) {
+                double angle = quadrant * Math.PI * 0.5 + belt * 0.31
+                        + struggle * 0.11 * Math.sin(time * 1.9 + belt);
+                Vec3d radial = side.multiply(Math.cos(angle)).add(depth.multiply(Math.sin(angle))).normalize();
+                Vec3d tangent = up.crossProduct(radial).normalize();
+                double width = halfWidth * Math.abs(Math.cos(angle))
+                        + halfDepth * Math.abs(Math.sin(angle));
+                double bite = squeeze * (0.65 + 0.35 * Math.sin(time * 1.7 + belt + quadrant));
+                Vec3d contact = base.add(up.multiply(bodyHeight * level))
+                        .add(radial.multiply(width * (0.91 - bite * 0.62)));
+                Vec3d displaced = contact.add(radial.multiply(0.025 + struggle * 0.035))
+                        .add(tangent.multiply(struggle * 0.025 * Math.sin(time * 2.0 + quadrant)));
+                drawEllipsoid(out, matrix, displaced, tangent, up, radial,
+                        0.105 + struggle * 0.045, 0.075 + pulse * 0.018,
+                        0.050 + struggle * 0.025,
+                        126 + (int)(struggle * 24.0), 5, 23, 226, time + belt * 2.0 + quadrant);
+                // A darker, thin crease immediately under the band sells local
+                // compression without replacing or hiding the creature model.
+                Vec3d creaseA = contact.subtract(tangent.multiply(0.065))
+                        .subtract(radial.multiply(0.006));
+                Vec3d creaseB = contact.add(tangent.multiply(0.065))
+                        .subtract(radial.multiply(0.006));
+                drawTubeSegment(out, matrix, creaseA, creaseB,
+                        0.008 + struggle * 0.004, 69, 3, 16, 210);
+            }
+        }
+
+        // A pair of offset abdominal masses twists in opposite directions under
+        // load, creating a visible wringing motion through the center of the body.
+        for (int sideSign : new int[]{-1, 1}) {
+            double phase = time * 1.65 + sideSign * Math.PI;
+            Vec3d center = base.add(side.multiply(sideSign * (0.075 + struggle * 0.035)))
+                    .add(up.multiply(bodyHeight * 0.39 + struggle * 0.025 * Math.sin(phase)))
+                    .add(depth.multiply(-halfDepth * 0.72));
+            drawEllipsoid(out, matrix, center, side, up, depth,
+                    0.105 + struggle * 0.035, 0.16 + pulse * 0.025,
+                    0.045 + struggle * 0.018,
+                    142, 7, 27, 218, phase);
         }
     }
 
