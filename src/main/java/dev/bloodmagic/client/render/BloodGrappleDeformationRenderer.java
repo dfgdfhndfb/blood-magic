@@ -54,7 +54,7 @@ public final class BloodGrappleDeformationRenderer {
                 part.pitch, part.yaw, part.roll,
                 part.xScale, part.yScale, part.zScale));
 
-        float time = (MinecraftTimeHolder.partialTick());
+        float time = MinecraftTimeHolder.phase();
         float pulse = 0.5F + 0.5F * (float)Math.sin(time * 0.11F + part.pivotY * 0.19F
                 + part.pivotX * 0.31F);
         float pressure = tension * (0.72F + pulse * 0.28F);
@@ -113,9 +113,9 @@ public final class BloodGrappleDeformationRenderer {
      * instance; the sinusoid remains deterministic within each render frame.
      */
     private static final class MinecraftTimeHolder {
-        private static float partialTick() {
-            return net.minecraft.client.MinecraftClient.getInstance().getRenderTickCounter()
-                    .getTickDelta(true);
+        private static float phase() {
+            net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
+            return client.world == null ? 0.0F : client.world.getTime() * 0.1F;
         }
     }
 }
