@@ -7,7 +7,9 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Identifier;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
@@ -31,8 +33,10 @@ public final class BloodAssimilationRenderer {
     private static final ThreadLocal<Deque<RenderScope>> RENDER_SCOPES =
             ThreadLocal.withInitial(ArrayDeque::new);
 
+    private static final Identifier BLOOD_FLESH_TEXTURE =
+            Identifier.of("bloodmagic", "textures/entity/blood_flesh.png");
     private static final int MAX_FLESH_PIECES = 512;
-    private static final int FACE_SUBDIVISIONS = 2;
+    private static final int FACE_SUBDIVISIONS = 4;
     private static final List<PendingFleshPiece> PENDING_PIECES = new ArrayList<>();
     private static final Set<ModelPart> RENDERED_ROOTS =
             Collections.newSetFromMap(new IdentityHashMap<>());
@@ -176,21 +180,31 @@ public final class BloodAssimilationRenderer {
         // approach compresses the fragment; its original proportions are kept.
         double detach = smoothStep(0.0, 0.28, pieceProgress);
         double fly = smoothStep(0.22, 0.98, pieceProgress);
-        double orbit = time * 0.27 + phase;
+        double pieceOffset = Math.floorMod(seed * 37 + 11, 1000) / 1000.0;
+        double orbit = time * (0.10 + pieceOffset * 0.075) + phase;
         Vec3d radial = playerRight.multiply(Math.cos(orbit))
                 .add(playerForward.multiply(Math.sin(orbit)));
         Vec3d tornCenter = sourceCenter
-                .add(radial.multiply(0.035 + detach * 0.18))
-                .add(0.0, Math.sin(time * 0.55 + phase) * 0.035 * detach, 0.0);
-        Vec3d spiral = playerRight.multiply(Math.cos(orbit + fly * 4.0) * 0.075 * (1.0 - fly))
-                .add(playerForward.multiply(Math.sin(orbit + fly * 4.0) * 0.075 * (1.0 - fly)));
-        Vec3d destination = tornCenter.lerp(playerChest, fly).add(spiral);
+                .add(radial.multiply(0.045 + detach * 0.26))
+                .add(0.0, Math.sin(time * 0.55 + phase) * 0.055 * detach, 0.0);
+        Vec3d spiral = playerRight.multiply(Math.cos(orbit + fly * 7.0) * 0.16 * (1.0 - fly))
+                .add(playerForward.multiply(Math.sin(orbit + fly * 7.0) * 0.13 * (1.0 - fly)));
+        double wander = detach * (1.0 - fly);
+        Vec3d independentDrift = playerRight.multiply(
+                        Math.sin(time * (0.12 + pieceOffset * 0.05) + phase) * 0.19 * wander)
+                .add(0.0, Math.cos(time * (0.09 + pieceOffset * 0.04) + phase * 1.37)
+                        * 0.14 * wander, 0.0)
+                .add(playerForward.multiply(
+                        Math.sin(time * (0.15 + pieceOffset * 0.03) + phase * 0.73)
+                                * 0.12 * wander));
+        Vec3d destination = tornCenter.lerp(playerChest, fly).add(spiral).add(independentDrift);
 
         double shrink = 1.0 - fly * 0.90;
-        double rotation = fly * (0.8 + (phase % 0.8));
         queuePiece(new PendingFleshPiece(
                 destination.add(cameraPosition), side, up, depthAxis,
-                halfX, halfY, halfZ, rotation, phase, seed, fly, shrink));
+                halfX, halfY, halfZ,
+                spinRate(seed, 17), spinRate(seed, 43), spinRate(seed, 89),
+                phase, seed, fly, shrink));
     }
 
     private static Vec3d transformPoint(Matrix4f matrix, double x, double y, double z) {
@@ -199,14 +213,20 @@ public final class BloodAssimilationRenderer {
         return new Vec3d(point.x, point.y, point.z);
     }
 
+    private static double spinRate(int seed, int salt) {
+        double variation = Math.floorMod(seed * 73 + salt * 37, 997) / 997.0;
+        double direction = Math.floorMod(seed + salt, 2) == 0 ? 1.0 : -1.0;
+        return direction * (0.028 + variation * 0.075);
+    }
+
     private static void queuePiece(PendingFleshPiece piece) {
         if (PENDING_PIECES.size() < MAX_FLESH_PIECES) PENDING_PIECES.add(piece);
     }
 
     private record PendingFleshPiece(Vec3d centerWorld, Vec3d side, Vec3d up, Vec3d depth,
                                      double halfX, double halfY, double halfZ,
-                                     double rotation, double phase, int seed,
-                                     double fly, double shrink) {}
+                                     double spinX, double spinY, double spinZ,
+                                     double phase, int seed, double fly, double shrink) {}
 
     /** Renders every detached source cuboid as a subtly organic blood-red cuboid. */
     public static void renderPending(WorldRenderContext context) {
@@ -219,20 +239,44 @@ public final class BloodAssimilationRenderer {
 
         Vec3d camera = context.camera().getPos();
         Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
-        VertexConsumer out = consumers.getBuffer(RenderLayer.getDebugQuads());
+        VertexConsumer out = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(BLOOD_FLESH_TEXTURE));
         for (PendingFleshPiece piece : PENDING_PIECES) {
-            double cos = Math.cos(piece.rotation());
-            double sin = Math.sin(piece.rotation());
-            Vec3d side = piece.side().multiply(cos).add(piece.depth().multiply(sin)).normalize();
-            Vec3d depth = piece.depth().multiply(cos).subtract(piece.side().multiply(sin)).normalize();
+            Vec3d side = piece.side().normalize();
+            Vec3d up = piece.up().normalize();
+            Vec3d depth = piece.depth().normalize();
+
+            // Three independently seeded local-axis rotations make each true
+            // source cuboid tumble freely instead of merely yawing in one plane.
+            double angleX = time * piece.spinX() + piece.phase();
+            double angleY = time * piece.spinY() + piece.phase() * 1.37;
+            double angleZ = time * piece.spinZ() + piece.phase() * 0.73;
+            up = rotateAroundAxis(up, side, angleX);
+            depth = rotateAroundAxis(depth, side, angleX);
+            side = rotateAroundAxis(side, up, angleY);
+            depth = rotateAroundAxis(depth, up, angleY);
+            side = rotateAroundAxis(side, depth, angleZ);
+            up = rotateAroundAxis(up, depth, angleZ);
+            side = side.normalize();
+            up = up.subtract(side.multiply(up.dotProduct(side))).normalize();
+            depth = side.crossProduct(up).normalize();
+
             drawFleshCuboid(out, matrix, piece.centerWorld().subtract(camera),
-                    side, piece.up(), depth,
+                    side, up, depth,
                     piece.halfX() * piece.shrink(),
                     piece.halfY() * piece.shrink(),
                     piece.halfZ() * piece.shrink(),
                     piece.phase(), piece.seed());
         }
         PENDING_PIECES.clear();
+    }
+
+    private static Vec3d rotateAroundAxis(Vec3d vector, Vec3d axis, double angle) {
+        Vec3d unitAxis = axis.normalize();
+        double cos = Math.cos(angle);
+        double sin = Math.sin(angle);
+        return vector.multiply(cos)
+                .add(unitAxis.crossProduct(vector).multiply(sin))
+                .add(unitAxis.multiply(unitAxis.dotProduct(vector) * (1.0 - cos)));
     }
 
     private static void drawFleshCuboid(VertexConsumer out, Matrix4f matrix, Vec3d center,
@@ -280,10 +324,13 @@ public final class BloodAssimilationRenderer {
                         normalSign, u0, v1, phase, face);
 
                 int variation = Math.floorMod(seed * 17 + face * 13 + row * 7 + col * 5, 25);
-                int red = (face == 1 ? 132 : 101) + variation;
-                int green = 3 + variation / 9;
-                int blue = 18 + variation / 4;
-                quad(out, matrix, a, b, c, d, red, green, blue, 255);
+                int faceTint = Math.max(192, Math.min(255,
+                        (face == 0 ? 250 : face == 1 ? 214 : 232) + variation / 3));
+                Vec3d faceNormal = normal.multiply(normalSign).normalize();
+                texturedQuad(out, matrix, a, b, c, d,
+                        (float) ((u0 + 1.0) * 0.5), (float) ((v0 + 1.0) * 0.5),
+                        (float) ((u1 + 1.0) * 0.5), (float) ((v1 + 1.0) * 0.5),
+                        faceNormal, faceTint);
             }
         }
     }
@@ -304,16 +351,28 @@ public final class BloodAssimilationRenderer {
                 .add(axisV.multiply(v * halfV));
     }
 
-    private static void quad(VertexConsumer out, Matrix4f matrix, Vec3d a, Vec3d b,
-                             Vec3d c, Vec3d d, int red, int green, int blue, int alpha) {
-        out.vertex(matrix, (float) a.x, (float) a.y, (float) a.z).color(red, green, blue, alpha);
-        out.vertex(matrix, (float) b.x, (float) b.y, (float) b.z).color(red, green, blue, alpha);
-        out.vertex(matrix, (float) c.x, (float) c.y, (float) c.z).color(red, green, blue, alpha);
-        out.vertex(matrix, (float) d.x, (float) d.y, (float) d.z).color(red, green, blue, alpha);
-        out.vertex(matrix, (float) d.x, (float) d.y, (float) d.z).color(red, green, blue, alpha);
-        out.vertex(matrix, (float) c.x, (float) c.y, (float) c.z).color(red, green, blue, alpha);
-        out.vertex(matrix, (float) b.x, (float) b.y, (float) b.z).color(red, green, blue, alpha);
-        out.vertex(matrix, (float) a.x, (float) a.y, (float) a.z).color(red, green, blue, alpha);
+    private static void texturedQuad(VertexConsumer out, Matrix4f matrix,
+                                     Vec3d a, Vec3d b, Vec3d c, Vec3d d,
+                                     float u0, float v0, float u1, float v1,
+                                     Vec3d normal, int tint) {
+        texturedVertex(out, matrix, a, u0, v0, normal, tint);
+        texturedVertex(out, matrix, b, u1, v0, normal, tint);
+        texturedVertex(out, matrix, c, u1, v1, normal, tint);
+        texturedVertex(out, matrix, d, u0, v1, normal, tint);
+        texturedVertex(out, matrix, d, u0, v1, normal, tint);
+        texturedVertex(out, matrix, c, u1, v1, normal, tint);
+        texturedVertex(out, matrix, b, u1, v0, normal, tint);
+        texturedVertex(out, matrix, a, u0, v0, normal, tint);
+    }
+
+    private static void texturedVertex(VertexConsumer out, Matrix4f matrix, Vec3d point,
+                                       float u, float v, Vec3d normal, int tint) {
+        out.vertex(matrix, (float) point.x, (float) point.y, (float) point.z)
+                .color(tint, tint, tint, 255)
+                .texture(u, v)
+                .overlay(OverlayTexture.DEFAULT_UV)
+                .light(0x00F000F0)
+                .normal((float) normal.x, (float) normal.y, (float) normal.z);
     }
 
     private static double smoothStep(double edge0, double edge1, double value) {
