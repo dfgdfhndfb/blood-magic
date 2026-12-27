@@ -400,6 +400,13 @@ public final class BloodVascularTetherRenderer {
             Vec3d relativeAnchor = anchor.subtract(camera);
             Vec3d relativeTip = tip.subtract(camera);
             double phase = hand == 0 ? 0.85 : 3.15;
+            int light = net.minecraft.client.render.WorldRenderer.getLightmapCoordinates(
+                    client.world, client.player.getBlockPos());
+            if (BloodTendrilModelRenderer.render(matrix, consumers, relativeAnchor, relativeTip,
+                    localUp, time + hand * 4.0, phase, light)) {
+                continue;
+            }
+            // Keep the previous volumetric renderer as a fallback if the mesh cannot be loaded.
             TentaclePath path = drawLivingTentacle(quads, matrix, relativeAnchor, relativeTip,
                     localSide, localUp, time + hand * 4.0, phase);
             // A swollen fleshy shoulder/wrist mass hides the seam where the tendril
