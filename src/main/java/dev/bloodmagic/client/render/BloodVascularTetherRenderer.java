@@ -464,16 +464,10 @@ public final class BloodVascularTetherRenderer {
         Vec3d[] centers = new Vec3d[steps + 1];
         double[] radii = new double[steps + 1];
 
+        Vec3d[] articulated = buildArticulatedCenters(start, end, lateral, vertical, steps, time, phase);
         for (int i = 0; i <= steps; i++) {
             double t = (double)i / steps;
-            double envelope = Math.sin(Math.PI * t);
-            double bend = Math.sin(t * 5.1 - time * 0.065 + phase) * 0.34 * envelope
-                    + Math.sin(t * 8.7 + time * 0.047 + phase * 1.6) * 0.15 * envelope;
-            double lift = Math.cos(t * 4.2 + time * 0.052 + phase) * 0.20 * envelope
-                    + Math.sin(t * 11.0 - time * 0.061 + phase * 1.2) * 0.085 * envelope;
-            Vec3d center = start.lerp(end, t)
-                    .add(lateral.multiply(bend + 0.095 * (1.0 - t)))
-                    .add(vertical.multiply(lift - 0.025));
+            Vec3d center = articulated[i];
             centers[i] = center;
 
             double shoulderBulge = 0.075 * Math.exp(-Math.pow((t - 0.13) / 0.18, 2.0));
@@ -482,9 +476,12 @@ public final class BloodVascularTetherRenderer {
                     * pulse * thicknessScale;
             radii[i] = radius;
 
+            // Each articulated joint contributes a slight muscle bulge, while
+            // the existing outer silhouette and overall limb thickness stay intact.
+            double jointBulge = 1.0 + 0.035 * Math.pow(Math.max(0.0, Math.sin(t * Math.PI * 18.0)), 6.0);
             for (int j = 0; j < sides; j++) {
                 double angle = j * Math.PI * 2.0 / sides;
-                double muscleRipple = 1.0
+                double muscleRipple = jointBulge
                         + 0.075 * Math.sin(angle * 3.0 + t * 15.0 + time * 0.11 + phase)
                         + 0.035 * Math.cos(angle * 5.0 - t * 22.0);
                 rings[i][j] = center.add(lateral.multiply(Math.cos(angle) * radius * muscleRipple))
@@ -529,6 +526,62 @@ public final class BloodVascularTetherRenderer {
                     128 + knot * 7, 7, 26 + knot * 3, 252, time + knot);
         }
         return new TentaclePath(centers, radii, lateral, vertical);
+    }
+
+    /**
+     * A short articulated chain with a pinned shoulder and tip. The joints are
+     * solved as linked segments, then corrected in alternating directions so
+     * bends travel down the limb with a soft, delayed follow-through instead
+     * of deforming one continuous sine-wave tube.
+     */
+    private static Vec3d[] buildArticulatedCenters(Vec3d start, Vec3d end,
+                                                   Vec3d side, Vec3d up,
+                                                   int segments, double time, double phase) {
+        Vec3d axis = end.subtract(start);
+        double distance = Math.max(0.001, axis.length());
+        Vec3d forward = axis.normalize();
+        Vec3d[] joints = new Vec3d[segments + 1];
+        joints[0] = start;
+        joints[segments] = end;
+
+        double linkLength = distance / segments * 1.105;
+        for (int i = 1; i < segments; i++) {
+            double t = (double)i / segments;
+            double envelope = Math.sin(Math.PI * t);
+            double delayed = time * 0.075 - i * 0.39 + phase;
+            Vec3d bend = side.multiply(Math.sin(delayed) * 0.25 * envelope
+                            + Math.sin(delayed * 0.57 + 1.2) * 0.10 * envelope)
+                    .add(up.multiply(Math.cos(delayed * 0.82) * 0.17 * envelope
+                            + Math.sin(delayed * 0.43 + phase) * 0.07 * envelope));
+            Vec3d direction = forward.add(bend).normalize();
+            joints[i] = joints[i - 1].add(direction.multiply(linkLength));
+        }
+
+        // FABRIK-style backward/forward constraint passes keep the links joined.
+        for (int pass = 0; pass < 5; pass++) {
+            joints[segments] = end;
+            for (int i = segments - 1; i >= 0; i--) {
+                Vec3d direction = joints[i].subtract(joints[i + 1]);
+                if (direction.lengthSquared() < 1.0e-8) direction = forward.multiply(-1.0);
+                joints[i] = joints[i + 1].add(direction.normalize().multiply(linkLength));
+            }
+            joints[0] = start;
+            for (int i = 0; i < segments; i++) {
+                Vec3d direction = joints[i + 1].subtract(joints[i]);
+                if (direction.lengthSquared() < 1.0e-8) direction = forward;
+                joints[i + 1] = joints[i].add(direction.normalize().multiply(linkLength));
+            }
+        }
+
+        // Re-pin both ends without a visible jump; the correction fades from root to tip.
+        Vec3d correction = end.subtract(joints[segments]);
+        for (int i = 0; i <= segments; i++) {
+            double t = (double)i / segments;
+            joints[i] = joints[i].add(correction.multiply(t * t));
+        }
+        joints[0] = start;
+        joints[segments] = end;
+        return joints;
     }
 
     /** One thick strand of muscle, braided into the central fleshy trunk. */

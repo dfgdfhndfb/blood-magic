@@ -6,6 +6,7 @@ import dev.bloodmagic.registry.ModParticles;
 import dev.bloodmagic.registry.ModSounds;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.MovementType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -29,7 +30,7 @@ import java.util.UUID;
 /** Server-authoritative three-stage flesh-tentacle combo: two side lashes and a grapple slam. */
 public final class BloodTentacleAbility {
     private static final String ACTIVE_TAG = "bloodmagic:tentacle_form_active";
-    private static final int COMBO_TICKS = 18;
+    private static final int COMBO_TICKS = 20;
     private static final Map<UUID, Long> LAST_LASH = new HashMap<>();
     private static final Map<UUID, LashCombo> ACTIVE_COMBOS = new HashMap<>();
 
@@ -114,8 +115,8 @@ public final class BloodTentacleAbility {
             if (combo.age == 3) sideSweep(player, combo, -1.0);
             if (combo.age == 7) sideSweep(player, combo, 1.0);
             if (combo.age == 10) latchPrimaryTarget(player, combo);
-            if (combo.age >= 11 && combo.age <= 13) liftAndDrawTarget(combo);
-            if (combo.age == 14) slamTarget(player, combo);
+            if (combo.age >= 11 && combo.age <= 15) pullTarget(player, combo);
+            if (combo.age == 16) slamTarget(player, combo);
             if (combo.age >= COMBO_TICKS) {
                 releaseHeldTarget(combo, !combo.slammed);
                 iterator.remove();
@@ -230,18 +231,42 @@ public final class BloodTentacleAbility {
                 ModSounds.BLOOD_RELEASE, SoundCategory.PLAYERS, 1.0F, 0.48F);
     }
 
-    private static void liftAndDrawTarget(LashCombo combo) {
+    /**
+     * ReChimerify-style tongue pull: advance in short collision-resolved steps.
+     * The victim is drawn toward the player's reach point; Entity.move(SELF, ...)
+     * resolves every step against the block collision shape instead of teleporting
+     * the mob through walls or snapping it to a hand position.
+     */
+    private static void pullTarget(ServerPlayerEntity player, LashCombo combo) {
         MobEntity target = getHeldTarget(combo);
-        if (target == null || combo.originalPosition == null) return;
-        double lift = switch (combo.age) {
-            case 11 -> 0.62;
-            case 12 -> 1.02;
-            default -> 0.56;
-        };
-        Vec3d start = combo.originalPosition;
-        target.setPosition(start.x, start.y + lift, start.z);
+        if (target == null) return;
+
+        Vec3d look = player.getRotationVec(1.0F).normalize();
+        Vec3d pullPoint = player.getEyePos().add(look.multiply(1.05)).add(0.0, -0.42, 0.0);
+        Vec3d delta = pullPoint.subtract(target.getBoundingBox().getCenter());
+        double distance = delta.length();
+        if (distance <= 0.78) {
+            target.setVelocity(Vec3d.ZERO);
+            target.velocityModified = true;
+            return;
+        }
+
+        // Keep the same short, controlled increments as the source mechanic.
+        double stepLength = Math.min(0.42, distance - 0.78);
+        Vec3d requestedStep = delta.normalize().multiply(stepLength);
+        Vec3d before = target.getPos();
+        target.move(MovementType.SELF, requestedStep);
+        Vec3d moved = target.getPos().subtract(before);
         target.setVelocity(Vec3d.ZERO);
         target.velocityModified = true;
+
+        // A blocked segment should stop at the wall, not tunnel through it.
+        if (moved.lengthSquared() < 0.0004) {
+            combo.blocked = true;
+        }
+        Vec3d center = target.getBoundingBox().getCenter();
+        combo.world.spawnParticles(ModParticles.BLOOD_MOTE,
+                center.x, center.y, center.z, 2, 0.045, 0.06, 0.045, 0.008);
     }
 
     private static void slamTarget(ServerPlayerEntity player, LashCombo combo) {
@@ -316,6 +341,7 @@ public final class BloodTentacleAbility {
         private boolean originalNoGravity;
         private boolean originalAiDisabled;
         private boolean latched;
+        private boolean blocked;
         private boolean slammed;
 
         private LashCombo(ServerWorld world, UUID primaryTarget, int chargeTicks) {
