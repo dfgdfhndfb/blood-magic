@@ -10,6 +10,12 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.RaycastContext;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import org.joml.Matrix4f;
 
 /**
@@ -20,6 +26,37 @@ import org.joml.Matrix4f;
  */
 public final class BloodVascularTetherRenderer {
     private static final int TUBE_SIDES = 7;
+    private static final Map<String, TipMotion> TIP_MOTION = new HashMap<>();
+
+    /** Critically damped tip follower: the root stays pinned while the end carries weight and lag. */
+    private static Vec3d smoothTip(UUID playerId, int hand, Vec3d desired, double time) {
+        String key = playerId + ":" + hand;
+        TipMotion state = TIP_MOTION.get(key);
+        if (state == null) {
+            TIP_MOTION.put(key, new TipMotion(desired, Vec3d.ZERO, time));
+            return desired;
+        }
+        double dt = Math.max(0.0, Math.min(0.05, (time - state.lastTime) * 0.05));
+        state.lastTime = time;
+        if (dt > 0.0) {
+            double omega = 15.0;
+            Vec3d acceleration = desired.subtract(state.position).multiply(omega * omega)
+                    .subtract(state.velocity.multiply(2.0 * omega));
+            state.velocity = state.velocity.add(acceleration.multiply(dt));
+            state.position = state.position.add(state.velocity.multiply(dt));
+        }
+        if (TIP_MOTION.size() > 128) TIP_MOTION.keySet().removeIf(k -> !k.startsWith(playerId.toString()));
+        return state.position;
+    }
+
+    private static final class TipMotion {
+        private Vec3d position;
+        private Vec3d velocity;
+        private double lastTime;
+        private TipMotion(Vec3d position, Vec3d velocity, double lastTime) {
+            this.position = position; this.velocity = velocity; this.lastTime = lastTime;
+        }
+    }
     private BloodVascularTetherRenderer() {}
 
     public static void register() {
@@ -338,6 +375,15 @@ public final class BloodVascularTetherRenderer {
                 tip = tip.add(localUp.multiply(activeSweep * 0.28 - wrap * 0.42 - slam * 0.82));
             }
 
+            // A short collision probe prevents the tip from being driven through solid blocks.
+            var obstruction = client.world.raycast(new RaycastContext(anchor, tip,
+                    RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, client.player));
+            if (obstruction.getType() != net.minecraft.util.hit.HitResult.Type.MISS) {
+                Vec3d normal = Vec3d.of(obstruction.getSide().getVector());
+                tip = obstruction.getPos().add(normal.multiply(0.16))
+                        .add(localSide.multiply(handSide * 0.20));
+            }
+            tip = smoothTip(client.player.getUuid(), hand, tip, time);
             Vec3d relativeAnchor = anchor.subtract(camera);
             Vec3d relativeTip = tip.subtract(camera);
             double phase = hand == 0 ? 0.85 : 3.15;
