@@ -51,6 +51,7 @@ public final class BloodMagicRuntime {
 
     /** Called on the client thread; particle simulation and rendering remain client-owned. */
     public void tickClient(double deltaTicks) {
+        combat.tick();
         particles.setEnabled(config.areParticlesEnabled());
         particles.setMaxParticles(config.getMaxParticles());
         particles.tick(deltaTicks);
