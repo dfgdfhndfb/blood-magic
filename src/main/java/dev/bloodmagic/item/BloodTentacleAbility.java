@@ -1,6 +1,7 @@
 package dev.bloodmagic.item;
 
 import dev.bloodmagic.network.BloodTentacleStatePayload;
+import dev.bloodmagic.network.BloodGrappleVisualPayload;
 import dev.bloodmagic.network.CombatImpactPayload;
 import dev.bloodmagic.entity.BloodThrallEntity;
 import dev.bloodmagic.registry.ModParticles;
@@ -227,6 +228,7 @@ public final class BloodTentacleAbility {
         target.setVelocity(Vec3d.ZERO);
         target.velocityModified = true;
         combo.latched = true;
+        sendGrappleVisual(player, target, 0.12F);
 
         Vec3d center = target.getBoundingBox().getCenter();
         combo.world.spawnParticles(ModParticles.BLOOD_MOTE,
@@ -261,6 +263,7 @@ public final class BloodTentacleAbility {
         double bulk = Math.max(0.0, target.getWidth() * target.getHeight() - 0.55);
         double vitality = Math.max(0.0, target.getMaxHealth() - 20.0) / 100.0;
         double resistance = Math.max(1.0, Math.min(2.15, 1.0 + bulk * 0.34 + vitality));
+        double massLoad = (resistance - 1.0) / 1.15;
         double stepLength = Math.min(0.46 / resistance, distance - 0.78);
 
         Vec3d pullDirection = delta.normalize();
@@ -299,6 +302,9 @@ public final class BloodTentacleAbility {
             combo.pullTension = Math.max(0.0, combo.pullTension - 0.22);
         }
 
+        combo.visualTension = (float) Math.max(0.0, Math.min(1.0,
+                0.16 + massLoad * 0.48 + combo.pullTension * 0.52));
+        sendGrappleVisual(player, target, combo.visualTension);
         Vec3d center = target.getBoundingBox().getCenter();
         int motes = combo.pullTension > 0.45 ? 4 : 2;
         combo.world.spawnParticles(ModParticles.BLOOD_MOTE,
@@ -334,6 +340,7 @@ public final class BloodTentacleAbility {
                 player.getName().getString(), target.getUuid(), target.isAlive(), damage);
         combo.slammed = true;
         combo.latched = false;
+        sendGrappleVisual(player, null, 0.0F);
 
         combo.world.spawnParticles(ModParticles.BLOOD_MOTE,
                 impact.x, groundY + 0.12, impact.z, 22, 0.35, 0.10, 0.35, 0.065);
@@ -364,6 +371,11 @@ public final class BloodTentacleAbility {
         combo.latched = false;
     }
 
+    private static void sendGrappleVisual(ServerPlayerEntity player, MobEntity target, float tension) {
+        ServerPlayNetworking.send(player, new BloodGrappleVisualPayload(
+                target == null ? -1 : target.getId(), Math.max(0.0F, Math.min(1.0F, tension))));
+    }
+
     private static void cancelCombo(MinecraftServer server, UUID playerId) {
         LashCombo combo = ACTIVE_COMBOS.remove(playerId);
         if (combo != null) releaseHeldTarget(combo, true);
@@ -384,6 +396,7 @@ public final class BloodTentacleAbility {
         private boolean slammed;
         private int blockedTicks;
         private double pullTension;
+        private float visualTension;
 
         private LashCombo(ServerWorld world, UUID primaryTarget, int chargeTicks) {
             this.world = world;
