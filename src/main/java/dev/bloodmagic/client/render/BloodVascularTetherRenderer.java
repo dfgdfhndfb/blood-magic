@@ -434,12 +434,20 @@ public final class BloodVascularTetherRenderer {
             }
         }
 
-        if (attacking && attackProgress > 0.62F) {
-            LivingEntity grappleTarget = BloodTargeting.findTarget(client.world, client.player, 6.2, 0.58);
+        int trackedTargetId = BloodMagicClient.getGrappleTargetEntityId();
+        if ((attacking && attackProgress > 0.62F) || trackedTargetId >= 0) {
+            LivingEntity grappleTarget = null;
+            if (trackedTargetId >= 0 && client.world.getEntityById(trackedTargetId) instanceof LivingEntity tracked) {
+                grappleTarget = tracked;
+            }
+            if (grappleTarget == null && attacking) {
+                grappleTarget = BloodTargeting.findTarget(client.world, client.player, 6.2, 0.58);
+            }
             if (grappleTarget != null) {
                 drawGrappleWrap(quads, matrix, grappleTarget,
                         grappleTarget.getPos().subtract(camera),
-                        grappleTarget.getWidth(), grappleTarget.getHeight(), time, attackProgress);
+                        grappleTarget.getWidth(), grappleTarget.getHeight(), time,
+                        trackedTargetId >= 0 ? 1.0 : attackProgress);
             }
         }
     }
