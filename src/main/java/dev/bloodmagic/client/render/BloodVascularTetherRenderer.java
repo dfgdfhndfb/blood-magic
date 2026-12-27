@@ -472,8 +472,10 @@ public final class BloodVascularTetherRenderer {
         // target makes the bands bite in harder, while the pulse travels between
         // the bands like a contraction wave through loaded muscle.
         Vec3d motion = target.getVelocity();
-        double struggle = Math.min(1.0, motion.length() * 3.8
-                + (target.hurtTime > 0 ? 0.16 : 0.0));
+        boolean serverTracked = BloodMagicClient.getGrappleTargetEntityId() == target.getId();
+        double struggle = serverTracked
+                ? BloodMagicClient.getGrappleTension()
+                : Math.min(1.0, motion.length() * 3.8 + (target.hurtTime > 0 ? 0.16 : 0.0));
         double cinch = 1.0 - smoothStep(0.70, 1.0, progress) * 0.24
                 - struggle * 0.055;
         double pulse = 0.5 + 0.5 * Math.sin(time * (0.62 + struggle * 0.8));
