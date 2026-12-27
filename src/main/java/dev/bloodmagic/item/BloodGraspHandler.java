@@ -201,19 +201,13 @@ public final class BloodGraspHandler {
         target.setVelocity(Vec3d.ZERO);
         target.velocityModified = true;
 
-        double phase = Math.max(0.0, Math.min(1.0, progress / (double) duration));
-        double pull = Math.max(0.0, Math.min(1.0, (phase - 0.56) / 0.44));
-        pull = pull * pull * (3.0 - 2.0 * pull);
-        Vec3d look = player.getRotationVec(1.0F).normalize();
-        // Keep the dissolving victim in front of the camera instead of pulling its
-        // full model into the player's near plane; the detached flesh still converges
-        // on the chest anchor in BloodAssimilationRenderer.
-        Vec3d destination = player.getPos().add(look.multiply(1.55)).add(0.0, 0.55, 0.0);
-        Vec3d position = originalPosition.lerp(destination, pull);
-        double twitch = Math.sin((world.getTime() + target.age * 0.37) * 0.78)
-                * 0.045 * (1.0 - pull);
-        target.refreshPositionAndAngles(position.x, position.y + twitch, position.z,
-                player.getYaw(), 0.0F);
+        // Keep the actual mob at its capture point. Pulling the whole entity into
+        // the player's near plane makes its remaining model geometry fill the
+        // screen; the renderer now detaches and draws each original model cuboid
+        // independently, so only those fragments travel toward the player's chest.
+        double twitch = Math.sin((world.getTime() + target.age * 0.37) * 0.78) * 0.025;
+        target.refreshPositionAndAngles(originalPosition.x, originalPosition.y + twitch,
+                originalPosition.z, player.getYaw(), 0.0F);
         target.setBodyYaw(player.getYaw());
         target.setHeadYaw(player.getYaw());
         target.velocityModified = true;
