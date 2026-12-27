@@ -115,7 +115,7 @@ public final class BloodGrappleDeformationRenderer {
     private static final class MinecraftTimeHolder {
         private static float phase() {
             net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
-            return client.world == null ? 0.0F : client.world.getTime() * 0.1F;
+            return client.world == null ? 0.0F : client.world.getTime();
         }
     }
 }
