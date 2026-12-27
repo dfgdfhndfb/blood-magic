@@ -298,7 +298,7 @@ public final class BloodTentacleAbility {
                 impact.x, groundY + 0.12, impact.z, 22, 0.35, 0.10, 0.35, 0.065);
         combo.world.spawnParticles(ModParticles.BLOOD_VAPOR,
                 impact.x, groundY + 0.08, impact.z, 8, 0.22, 0.08, 0.22, 0.025);
-        combo.world.playSound(null, start.x, groundY, start.z,
+        combo.world.playSound(null, impact.x, groundY, impact.z,
                 ModSounds.BLOOD_RELEASE, SoundCategory.PLAYERS, 1.25F, 0.42F);
     }
 
