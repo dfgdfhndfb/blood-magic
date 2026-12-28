@@ -24,9 +24,11 @@ def thrall():
         bones.append((name, parent, pivot, cubes))
     # A low, asymmetrical siege organism. The underside stays close to the ground.
     B("body", "root", (0, 23, 0),
-      C(-6,19,-6,12,4,12), C(-7,21,-4,14,2,9,"sinew"),
+      C(-5,19,-6,10,4,12), C(-7,20,-4,14,3,9,"sinew"),
       C(-5,17,-5,10,4,10), C(-3,16,-4,7,3,8,"sinew"),
-      C(-6,22,4,11,2,4), C(-8,22,-2,3,2,5), C(5,22,0,4,2,4))
+      C(-6,22,4,11,2,4), C(-8,22,-2,3,2,5), C(5,22,0,4,2,4),
+      C(-6,19.5,-4,2,3,8), C(4,19.5,-4,2,3,8),
+      C(-4,18,-6,8,2,2,"sinew"), C(-4,18,4,8,2,2,"sinew"))
     B("prow", "body", (0,20,-5), C(-4,18,-9,8,4,5),
       C(-3,17,-10,6,2,4,"sinew"), C(-2,20,-11,4,2,3),
       C(-4,19,-10,2,2,3,"shell"), C(2,19,-9,2,2,3,"shell"))
@@ -76,6 +78,42 @@ def thrall():
         B(f"claw_ridge_{side}", f"claw_{side}", (s*7, 21, -3),
           C(6 if s > 0 else -8, 20.5, -5 if s > 0 else -3, 2, 1, 2, "shell"),
           C(7 if s > 0 else -8, 21, -6 if s > 0 else -4, 1, 1, 2, "bone"))
+    # Overlapping tapered fascicles wrap around the flanks. Each short section
+    # has its own local rotation so the surface follows the curved body.
+    for side, sign in (("left", 1), ("right", -1)):
+        for row in range(3):
+            for section in range(4):
+                z = -5 + section * 3 + (row % 2) * 0.6
+                x = sign * (5.1 + row * 0.85 - section * 0.15)
+                y = 18.2 + row * 1.55 + math.sin(section * 0.9 + row) * 0.35
+                name = f"fascicle_{side}_{row}_{section}"
+                B(name, "body", (x, y, z),
+                  C(x-0.65, y, z, 1.3, 1, 3.3, "sinew" if row != 1 else "flesh"),
+                  C(x-0.45, y-0.35, z+0.5, 0.9, 1, 2.2, "flesh"))
+        # Smaller red and blue branches follow the same flank rather than
+        # floating above it. Their pivots meet the fascicle surface.
+        for section in range(5):
+            z = -5 + section * 2.5
+            x = sign * (6.4 + math.sin(section * 0.65) * 0.35)
+            y = 20.2 + math.sin(section * 0.9) * 0.8
+            B(f"artery_{side}_{section}", "body", (x, y, z),
+              C(x-0.35, y, z, 0.7, 0.7, 2.8, "heart"),
+              C(x-0.3, y+0.3, z+0.6, 0.6, 0.6, 1.5, "sinew"))
+            B(f"blue_branch_{side}_{section}", "body", (x, y, z),
+              C(x-0.3, y+1.15, z+0.4, 0.6, 0.65, 2.1, "vein"))
+        for i in range(5):
+            x = sign * (1.6 + i * 0.75)
+            z = -7 + i * 0.5
+            B(f"jaw_spur_{side}_{i}", "prow", (x, 19, z),
+              C(x-0.45, 18.3+i*0.3, z, 0.9, 1.1, 2, "shell"),
+              C(x-0.3, 18.1+i*0.3, z-0.7, 0.6, 0.8, 1.3, "bone"))
+    for i in range(6):
+        z = -4.5 + i * 1.8
+        for side, sign in (("left", 1), ("right", -1)):
+            x = sign * (2.8 + math.sin(i * 0.7) * 0.4)
+            B(f"dorsal_fold_{side}_{i}", "body", (x, 16.4, z),
+              C(x-0.55, 15.8, z, 1.1, 1.1, 1.9, "sinew"),
+              C(x-0.4, 15.5, z+0.35, 0.8, 0.7, 1.2, "shell"))
     return bones
 
 
@@ -113,6 +151,21 @@ def double():
     for side, s in (("left",1),("right",-1)):
         B(f"cuff_{side}", f"arm_{side}", (s*6,19,-1),
           C(4 if s>0 else -8,18.5,-2.4,4,1,1,"trim"))
+        # Layered cloth folds and embroidered hems preserve the disguise.
+        for i in range(4):
+            x = s*(1.1+i*0.85)
+            B(f"robe_fold_{side}_{i}", "body", (x,21,-2),
+              C(x-0.35,20+i*0.35,-2.45,0.7,4,0.8,"robe"),
+              C(x-0.3,23+i*0.35,-2.5,0.6,0.8,0.8,"trim"))
+        for i in range(3):
+            B(f"mantle_seam_{side}_{i}", "mantle", (s*(1+i*1.3),13,3),
+              C(s*(1+i*1.3)-0.35,13+i*0.6,3.1,0.7,2.5,0.8,"trim"))
+        B(f"brow_{side}", "head", (s*2,3,-4),
+          C(s*2-1.4,2.6,-4.8,2.8,0.7,1,"trim"),
+          C(s*2-0.6,4.2,-4.9,1.2,0.6,0.8,"skin"))
+    for i in range(5):
+        B(f"belt_stud_{i}", "body", (-3+i*1.5,18,-2.7),
+          C(-3+i*1.5,18,-2.9,0.65,0.75,0.7,"trim"))
     return bones
 
 
@@ -133,8 +186,25 @@ REST = {
         "tail": (0, 7, 0),
         **{f"tendon_{side}_{i}": (0, sign*(5+i*2), sign*4)
            for side, sign in (("left",1),("right",-1)) for i in range(3)},
+        **{f"fascicle_{side}_{row}_{i}": (sign*(row*4-4), sign*(8-i*3), sign*(row*5-7))
+           for side, sign in (("left",1),("right",-1)) for row in range(3) for i in range(4)},
+        **{f"artery_{side}_{i}": (sign*(i*3-6), sign*(i*4-8), 0)
+           for side, sign in (("left",1),("right",-1)) for i in range(5)},
+        **{f"blue_branch_{side}_{i}": (sign*(12-i*4), sign*12, 0)
+           for side, sign in (("left",1),("right",-1)) for i in range(5)},
+        **{f"jaw_spur_{side}_{i}": (0, sign*(8+i*3), sign*7)
+           for side, sign in (("left",1),("right",-1)) for i in range(5)},
+        **{f"dorsal_fold_{side}_{i}": (0, sign*(i*3-7), sign*12)
+           for side, sign in (("left",1),("right",-1)) for i in range(6)},
         "gill_left": (0, 8, 0), "gill_right": (0, -8, 0),
         "claw_ridge_left": (0, -5, 0), "claw_ridge_right": (0, 5, 0)
+    },
+    "blood_double": {
+        **{f"robe_fold_{side}_{i}": (0, sign*(i*2-3), sign*3)
+           for side, sign in (("left",1),("right",-1)) for i in range(4)},
+        **{f"mantle_seam_{side}_{i}": (0, sign*5, sign*(i*3-3))
+           for side, sign in (("left",1),("right",-1)) for i in range(3)},
+        "brow_left": (0,0,-4), "brow_right": (0,0,4)
     }
 }
 
