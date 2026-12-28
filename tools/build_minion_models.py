@@ -338,6 +338,23 @@ def generate(name, bones):
             elements.append(e)
             gb["children"].append(eid)
         runtime.append(rb)
+    if name == "blood_thrall":
+        # Dedicated seamless muscle material for the continuous polygon skin.
+        # The lower half of the atlas is unused by the editable cuboids.
+        for py in range(atlas//2, atlas):
+            v = (py-atlas//2)/(atlas//2)
+            for px in range(atlas):
+                u = px/atlas * math.tau
+                warp = u + .10*math.sin(v*math.tau*2 + u*3) + .035*math.sin(v*math.tau*5-u*2)
+                fiber = math.sin(warp*22 + v*math.tau*2)
+                fine = max(0, math.sin(warp*59-v*math.tau*7))**12
+                ridge = max(0, math.sin(warp*11+v*math.tau*3))**5
+                wet = max(0, math.cos(warp*8-v*math.tau*4))**32
+                value = 9*fiber + 10*fine + 15*ridge
+                rgb = [max(0,min(255,round(c))) for c in
+                       (83+value+53*wet, 12+value*.36+49*wet, 27+value*.57+49*wet)]
+                off = (py*atlas+px)*4
+                pixels[off:off+4] = bytes(rgb+[255])
     roots = [groups[b[0]] for b in bones if b[1] == "root"]
     png = png_rgba(atlas,atlas,pixels)
     glow = png_rgba(atlas,atlas,emissive)

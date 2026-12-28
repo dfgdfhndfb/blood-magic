@@ -1,5 +1,6 @@
 package dev.bloodmagic.client.model;
 
+import dev.bloodmagic.client.mesh.PolygonRig;
 import dev.bloodmagic.entity.BloodThrallEntity;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.TexturedModelData;
@@ -14,10 +15,12 @@ public final class BloodThrallModel extends SinglePartEntityModel<BloodThrallEnt
     private final ModelPart[] parts, ribs = new ModelPart[3], arms = new ModelPart[2],
             claws = new ModelPart[2], flanks = new ModelPart[2], feelers = new ModelPart[2], tips = new ModelPart[2];
     private final ModelPart heart, prow, maw, tail;
+    private final PolygonRig mesh;
 
     public BloodThrallModel(ModelPart root) {
         super(RenderLayer::getEntityCutoutNoCull);
         this.root = root;
+        this.mesh = PolygonRig.bind("blood_thrall", root);
         this.body = root.getChild("body");
         parts = root.traverse().toArray(ModelPart[]::new);
         heart = body.getChild("heart");
@@ -37,12 +40,16 @@ public final class BloodThrallModel extends SinglePartEntityModel<BloodThrallEnt
 
     @Override public ModelPart getPart() { return root; }
 
+    @Override public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+        mesh.render(matrices, vertices, light, overlay, color);
+    }
+
     public void renderEmissive(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
-        root.render(matrices, vertices, light, overlay, color);
+        mesh.renderGlow(matrices, vertices, light, overlay, color);
     }
 
     public static TexturedModelData getTexturedModelData() {
-        return BloodModelBaker.bake(BloodThrallGeometry.create());
+        return BloodModelBaker.bakeSkeleton(BloodThrallGeometry.create());
     }
 
     @Override

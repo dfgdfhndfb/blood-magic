@@ -24,7 +24,9 @@ jobs:
       - name: Build and test
         run: gradle build
       - name: Validate editable minion rigs
-        run: python3 tools/validate_minion_models.py
+        run: |
+          python3 tools/validate_minion_models.py
+          python3 tools/validate_polygon_rigs.py
       - name: Upload the single distributable mod jar
         uses: actions/upload-artifact@v4
         with:

@@ -1,5 +1,6 @@
 package dev.bloodmagic.client.model;
 
+import dev.bloodmagic.client.mesh.PolygonRig;
 import dev.bloodmagic.entity.BloodDoubleEntity;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.TexturedModelData;
@@ -12,10 +13,12 @@ import net.minecraft.client.util.math.MatrixStack;
 public final class BloodDoubleModel extends SinglePartEntityModel<BloodDoubleEntity> {
     private final ModelPart root, body, head, left, right, leftLeg, rightLeg, mantle;
     private final ModelPart[] parts;
+    private final PolygonRig mesh;
 
     public BloodDoubleModel(ModelPart root) {
         super(RenderLayer::getEntityCutoutNoCull);
         this.root = root;
+        this.mesh = PolygonRig.bind("blood_double", root);
         parts = root.traverse().toArray(ModelPart[]::new);
         body = root.getChild("body");
         head = body.getChild("head");
@@ -27,11 +30,14 @@ public final class BloodDoubleModel extends SinglePartEntityModel<BloodDoubleEnt
     }
 
     @Override public ModelPart getPart() { return root; }
+    @Override public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+        mesh.render(matrices, vertices, light, overlay, color);
+    }
     public void renderEmissive(MatrixStack matrices, VertexConsumer vertices, int light, int overlay) {
-        root.render(matrices, vertices, light, overlay);
+        mesh.renderGlow(matrices, vertices, light, overlay, 0xFFFFFFFF);
     }
     public static TexturedModelData getTexturedModelData() {
-        return BloodModelBaker.bake(BloodMinionGeometry.load("blood_double"));
+        return BloodModelBaker.bakeSkeleton(BloodMinionGeometry.load("blood_double"));
     }
 
     @Override
