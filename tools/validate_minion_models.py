@@ -10,9 +10,13 @@ for name in ("blood_thrall", "blood_double"):
     model = json.loads((ROOT / f"assets/blockbench/{name}.bbmodel").read_text(encoding="utf-8"))
     rig = json.loads((RES / f"rigs/{name}.json").read_text(encoding="utf-8"))
     png = (RES / f"textures/entity/{name}.png").read_bytes()
-    assert png[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", png[16:24]) == (256,256)
+    assert png[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", png[16:24]) == (1024,1024)
+    assert model["resolution"] == {"width": 1024, "height": 1024}
     assert base64.b64decode(model["textures"][0]["source"].split(",",1)[1]) == png
     elements = {e["uuid"]: e for e in model["elements"]}
+    for element in elements.values():
+        for face in element["faces"].values():
+            assert all(0 <= coordinate <= 1024 for coordinate in face["uv"])
     seen, groups = set(), set()
     def visit(node):
         if isinstance(node, str):
