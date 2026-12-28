@@ -67,6 +67,7 @@ public final class BloodMagicClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        dev.bloodmagic.client.render.BloodPbrRenderLayer.register();
         EntityRendererRegistry.register(ModEntities.BLOOD_GLOB, BloodGlobEntityRenderer::new);
         BloodMagicRuntime.getInstance().getModels().registerGeometry(BloodThrallGeometry.create());
         BloodMagicRuntime.getInstance().getModels().registerModel(

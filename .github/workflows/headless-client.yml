@@ -152,6 +152,11 @@ jobs:
           fi
           sleep 2
           scrot build/headless-test/before-h.png
+          if ! grep -q "Blood PBR render layer initialized" run/logs/latest.log; then
+            echo "The organic PBR layer was not used by the client."
+            tail -n 120 run/logs/latest.log
+            exit 1
+          fi
           # Hold the real H key for longer than the 40-tick extraction channel.
           xdotool keydown h
           sleep 1.2

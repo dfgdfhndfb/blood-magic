@@ -3,6 +3,7 @@ package dev.bloodmagic.client.mesh;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
 import dev.bloodmagic.client.model.BloodMinionGeometry;
+import dev.bloodmagic.client.render.BloodPbrRenderLayer;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
@@ -37,7 +38,6 @@ public final class PolygonRig {
     private final Matrix4f[] inverseBind, transforms;
     private final Matrix3f[] normalTransforms;
     private final float[][] deformed;
-    private final float[] specular;
     private final Vector3f scratch = new Vector3f();
 
     private record Node(int index, ModelPart part, Mesh mesh, List<Node> children) {}
@@ -77,8 +77,7 @@ public final class PolygonRig {
             collectTransforms(new MatrixStack(), roots);
             for (int i=0; i<bones.size(); i++) inverseBind[i] = new Matrix4f(transforms[i]).invert();
             deformed = new float[skin.mesh.vertices.length][6];
-            specular = new float[skin.mesh.vertices.length];
-        } else { deformed = null; specular = null; }
+        } else deformed = null;
     }
 
     private static RigData load(String id) {
@@ -206,28 +205,16 @@ public final class PolygonRig {
             dst[3] = scratch.x; dst[4] = scratch.y; dst[5] = scratch.z;
         }
         var entry = matrices.peek();
-        if (!glow) {
-            // View-dependent wet highlights in the same camera-relative space
-            // as the submitted vertices. No custom shader is required.
-            for (int i=0; i<mesh.vertices.length; i++) {
-                float[] v = deformed[i];
-                scratch.set(v[0], v[1], v[2]).mulPosition(entry.getPositionMatrix()).negate().normalize();
-                float hx = scratch.x - .30F, hy = scratch.y + .75F, hz = scratch.z + .50F;
-                float inv = 1.0F / Math.max(.0001F, (float)Math.sqrt(hx*hx+hy*hy+hz*hz));
-                scratch.set(v[3], v[4], v[5]).mul(entry.getNormalMatrix()).normalize();
-                float ndh = Math.max(0, (scratch.x*hx + scratch.y*hy + scratch.z*hz)*inv);
-                specular[i] = active.wetness[i] * .42F * (float)Math.pow(ndh, 28);
-            }
-        }
         for (int[] face : glow ? mesh.glow : mesh.faces) {
             for (int index : face) {
                 float[] v = deformed[index], uv = mesh.vertices[index];
                 float[] tint = active.colors[index];
-                float spec = glow ? 0 : specular[index];
+                int alpha = !glow && BloodPbrRenderLayer.active()
+                        ? Math.round(((color >>> 24) & 255) * active.wetness[index]) : (color >>> 24) & 255;
                 out.vertex(entry, v[0], v[1], v[2])
-                        .color((int)(((color >> 16) & 255)*(tint[0]*(1-spec)+spec)),
-                                (int)(((color >> 8) & 255)*(tint[1]*(1-spec)+spec*.86F)),
-                                (int)((color & 255)*(tint[2]*(1-spec)+spec*.8F)), (color >>> 24) & 255).texture(uv[6], uv[7])
+                        .color((int)(((color >> 16) & 255)*tint[0]),
+                                (int)(((color >> 8) & 255)*tint[1]),
+                                (int)((color & 255)*tint[2]), alpha).texture(uv[6], uv[7])
                         .overlay(overlay).light(light).normal(entry, v[3], v[4], v[5]);
             }
         }
