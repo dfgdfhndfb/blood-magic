@@ -184,8 +184,11 @@ jobs:
           sleep 0.55
           scrot build/headless-test/blood-body-parts-flying-into-player.png
           test -s build/headless-test/blood-body-parts-flying-into-player.png
-          # Finish the 60-tick assimilation only after both animation frames were captured.
-          sleep 0.65
+          # Keep holding through server lag on software-rendered runners.
+          for i in $(seq 1 30); do
+            if grep -q "Blood body assimilated:.*entity=minecraft:iron_golem.*removed=true memory=true" run/logs/latest.log; then break; fi
+            sleep 1
+          done
           xdotool keyup h
           sleep 2
           if ! grep -q "Blood body assimilated:.*entity=minecraft:iron_golem.*removed=true memory=true" run/logs/latest.log; then

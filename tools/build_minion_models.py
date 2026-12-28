@@ -226,10 +226,10 @@ def generate(name, bones):
     roots = [groups[b[0]] for b in bones if b[1] == "root"]
     png = png_rgba(SIZE,SIZE,pixels)
     glow = png_rgba(SIZE,SIZE,emissive)
-    (RES/"models/entity").mkdir(parents=True, exist_ok=True)
+    (RES/"rigs").mkdir(parents=True, exist_ok=True)
     (RES/"textures/entity").mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
-    (RES/f"models/entity/{name}_rig.json").write_text(json.dumps(runtime,separators=(",",":")), encoding="utf-8")
+    (RES/f"rigs/{name}.json").write_text(json.dumps(runtime,separators=(",",":")), encoding="utf-8")
     (RES/f"textures/entity/{name}.png").write_bytes(png)
     (RES/f"textures/entity/{name}_emissive.png").write_bytes(glow)
     model = {"meta": {"format_version": "4.10", "model_format": "free", "box_uv": False},

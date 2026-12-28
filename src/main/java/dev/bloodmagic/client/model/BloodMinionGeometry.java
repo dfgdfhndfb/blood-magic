@@ -13,7 +13,7 @@ public final class BloodMinionGeometry {
     private BloodMinionGeometry() {}
 
     public static ModelGeometry load(String id) {
-        String path = "/assets/bloodmagic/models/entity/" + id + "_rig.json";
+        String path = "/assets/bloodmagic/rigs/" + id + ".json";
         try (var stream = BloodMinionGeometry.class.getResourceAsStream(path)) {
             if (stream == null) throw new IllegalStateException("Missing " + path);
             JsonArray data = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonArray();

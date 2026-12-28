@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "src/main/resources/assets/bloodmagic"
 for name in ("blood_thrall", "blood_double"):
     model = json.loads((ROOT / f"assets/blockbench/{name}.bbmodel").read_text(encoding="utf-8"))
-    rig = json.loads((RES / f"models/entity/{name}_rig.json").read_text(encoding="utf-8"))
+    rig = json.loads((RES / f"rigs/{name}.json").read_text(encoding="utf-8"))
     png = (RES / f"textures/entity/{name}.png").read_bytes()
     assert png[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", png[16:24]) == (256,256)
     assert base64.b64decode(model["textures"][0]["source"].split(",",1)[1]) == png
