@@ -334,7 +334,6 @@ public final class BloodVascularTetherRenderer {
 
         VertexConsumerProvider consumers = context.consumers();
         if (consumers == null) return;
-        VertexConsumer quads = consumers.getBuffer(RenderLayer.getDebugQuads());
         Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
         double time = client.world.getTime() + tickDelta;
         double attackProgress = BloodMagicClient.getTentacleLashProgress();
@@ -413,6 +412,7 @@ public final class BloodVascularTetherRenderer {
                 continue;
             }
             // Keep the previous volumetric renderer as a fallback if the mesh cannot be loaded.
+            VertexConsumer quads = consumers.getBuffer(RenderLayer.getDebugQuads());
             TentaclePath path = drawLivingTentacle(quads, matrix, relativeAnchor, relativeTip,
                     localSide, localUp, time + hand * 4.0, phase);
             // A swollen fleshy shoulder/wrist mass hides the seam where the tendril
@@ -458,6 +458,9 @@ public final class BloodVascularTetherRenderer {
                 grappleTarget = BloodTargeting.findTarget(client.world, client.player, 6.2, 0.58);
             }
             if (grappleTarget != null) {
+                // Rendering the textured tendrils switches layers and can flush
+                // the previous buffer. Request a fresh consumer after that switch.
+                VertexConsumer quads = consumers.getBuffer(RenderLayer.getDebugQuads());
                 drawGrappleWrap(quads, matrix, grappleTarget,
                         grappleTarget.getPos().subtract(camera),
                         grappleTarget.getWidth(), grappleTarget.getHeight(), time,
