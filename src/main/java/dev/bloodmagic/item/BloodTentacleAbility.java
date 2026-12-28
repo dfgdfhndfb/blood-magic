@@ -1,11 +1,15 @@
 package dev.bloodmagic.item;
 
 import dev.bloodmagic.network.BloodTentacleStatePayload;
+import dev.bloodmagic.network.BloodGrappleVisualPayload;
+import dev.bloodmagic.network.CombatImpactPayload;
 import dev.bloodmagic.entity.BloodThrallEntity;
 import dev.bloodmagic.registry.ModParticles;
 import dev.bloodmagic.registry.ModSounds;
+import dev.bloodmagic.engine.core.BloodMagicRuntime;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.MovementType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -18,7 +22,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.Heightmap;
 
 import java.util.Comparator;
 import java.util.HashMap;
@@ -29,7 +32,7 @@ import java.util.UUID;
 /** Server-authoritative three-stage flesh-tentacle combo: two side lashes and a grapple slam. */
 public final class BloodTentacleAbility {
     private static final String ACTIVE_TAG = "bloodmagic:tentacle_form_active";
-    private static final int COMBO_TICKS = 18;
+    private static final int COMBO_TICKS = BloodTentacleTiming.DURATION;
     private static final Map<UUID, Long> LAST_LASH = new HashMap<>();
     private static final Map<UUID, LashCombo> ACTIVE_COMBOS = new HashMap<>();
 
@@ -56,6 +59,7 @@ public final class BloodTentacleAbility {
         if (isActive(player)) {
             player.removeCommandTag(ACTIVE_TAG);
             cancelCombo(player.getServer(), player.getUuid());
+            sendGrappleVisual(player, null, 0.0F);
             active = false;
         } else {
             player.addCommandTag(ACTIVE_TAG);
@@ -74,7 +78,7 @@ public final class BloodTentacleAbility {
                 : "Щупальца втянулись обратно под кожу."), true);
     }
 
-    /** Starts a single 18-tick combo; its damage and grapple are resolved on the server. */
+    /** Starts one combo; damage and grapple are resolved on the server. */
     public static void lash(ServerPlayerEntity player, int chargedTicks) {
         if (!isActive(player) || player.isSpectator() || !player.isAlive()
                 || ACTIVE_COMBOS.containsKey(player.getUuid())) return;
@@ -111,12 +115,14 @@ public final class BloodTentacleAbility {
             }
 
             combo.age++;
-            if (combo.age == 3) sideSweep(player, combo, -1.0);
-            if (combo.age == 7) sideSweep(player, combo, 1.0);
-            if (combo.age == 10) latchPrimaryTarget(player, combo);
-            if (combo.age >= 11 && combo.age <= 13) liftAndDrawTarget(combo);
-            if (combo.age == 14) slamTarget(player, combo);
+            if (combo.age == BloodTentacleTiming.LEFT_SWEEP) sideSweep(player, combo, -1.0);
+            if (combo.age == BloodTentacleTiming.RIGHT_SWEEP) sideSweep(player, combo, 1.0);
+            if (combo.age == BloodTentacleTiming.LATCH) latchPrimaryTarget(player, combo);
+            if (combo.age > BloodTentacleTiming.LATCH && combo.age <= BloodTentacleTiming.PULL_END)
+                pullTarget(player, combo);
+            if (combo.age == BloodTentacleTiming.SLAM) slamTarget(player, combo);
             if (combo.age >= COMBO_TICKS) {
+                sendGrappleVisual(player, null, 0.0F);
                 releaseHeldTarget(combo, !combo.slammed);
                 iterator.remove();
             }
@@ -126,7 +132,9 @@ public final class BloodTentacleAbility {
     private static LivingEntity findPrimaryTarget(ServerPlayerEntity player, ServerWorld world, double reach) {
         Vec3d look = player.getRotationVec(1.0F).normalize();
         Vec3d origin = player.getEyePos().add(look.multiply(0.25));
-        Box area = player.getBoundingBox().expand(reach, 2.2, reach);
+        // The test and real combat may aim above the horizon. A shallow vertical
+        // search box discarded targets that were correctly inside the forward cone.
+        Box area = player.getBoundingBox().expand(reach, reach, reach);
         return world.getOtherEntities(player, area,
                         entity -> entity instanceof MobEntity mob && mob.isAlive() && !(mob instanceof BloodThrallEntity))
                 .stream()
@@ -176,6 +184,8 @@ public final class BloodTentacleAbility {
             } else {
                 target.damage(world.getDamageSources().playerAttack(player), damage);
             }
+            BloodMagicRuntime.getInstance().getCombat().impact(target.getUuid(), 2, 0.18F, 3, false);
+            ServerPlayNetworking.send(player, new CombatImpactPayload(0.18F, 3, false));
             target.addVelocity(look.x * 0.18 + right.x * sideSign * 0.34,
                     0.12, look.z * 0.18 + right.z * sideSign * 0.34);
             target.velocityModified = true;
@@ -220,6 +230,7 @@ public final class BloodTentacleAbility {
         target.setVelocity(Vec3d.ZERO);
         target.velocityModified = true;
         combo.latched = true;
+        sendGrappleVisual(player, target, 0.12F);
 
         Vec3d center = target.getBoundingBox().getCenter();
         combo.world.spawnParticles(ModParticles.BLOOD_MOTE,
@@ -228,28 +239,90 @@ public final class BloodTentacleAbility {
                 ModSounds.BLOOD_RELEASE, SoundCategory.PLAYERS, 1.0F, 0.48F);
     }
 
-    private static void liftAndDrawTarget(LashCombo combo) {
+    /**
+     * ReChimerify-style tongue pull: advance in short collision-resolved steps.
+     * The victim is drawn toward the player's reach point; Entity.move(SELF, ...)
+     * resolves every step against the block collision shape instead of teleporting
+     * the mob through walls or snapping it to a hand position.
+     */
+    private static void pullTarget(ServerPlayerEntity player, LashCombo combo) {
         MobEntity target = getHeldTarget(combo);
-        if (target == null || combo.originalPosition == null) return;
-        double lift = switch (combo.age) {
-            case 11 -> 0.62;
-            case 12 -> 1.02;
-            default -> 0.56;
-        };
-        Vec3d start = combo.originalPosition;
-        target.setPosition(start.x, start.y + lift, start.z);
+        if (target == null) return;
+
+        Vec3d look = player.getRotationVec(1.0F).normalize();
+        Vec3d pullPoint = player.getEyePos().add(look.multiply(1.05)).add(0.0, -0.42, 0.0);
+        Vec3d delta = pullPoint.subtract(target.getBoundingBox().getCenter());
+        double distance = delta.length();
+        if (distance <= 0.78) {
+            target.setVelocity(Vec3d.ZERO);
+            target.velocityModified = true;
+            return;
+        }
+
+        // Large, healthy creatures have more inertia: the tether must work harder
+        // to drag them, while small mobs accelerate quickly. This is deliberately
+        // bounded so bosses/large mobs cannot stall the combo indefinitely.
+        double bulk = Math.max(0.0, target.getWidth() * target.getHeight() - 0.55);
+        double vitality = Math.max(0.0, target.getMaxHealth() - 20.0) / 100.0;
+        double resistance = Math.max(1.0, Math.min(2.15, 1.0 + bulk * 0.34 + vitality));
+        double massLoad = (resistance - 1.0) / 1.15;
+        double stepLength = Math.min(0.46 / resistance, distance - 0.78);
+
+        Vec3d pullDirection = delta.normalize();
+        // A living victim twists against the pull instead of sliding like a rigid
+        // prop. The lateral struggle fades as the target reaches the hand.
+        Vec3d horizontal = new Vec3d(pullDirection.x, 0.0, pullDirection.z);
+        if (horizontal.lengthSquared() > 1.0e-5) {
+            horizontal = horizontal.normalize();
+            Vec3d struggle = new Vec3d(-horizontal.z, 0.0, horizontal.x)
+                    .multiply(Math.sin(combo.age * 2.35) * 0.035 * resistance);
+            pullDirection = pullDirection.add(struggle).normalize();
+        }
+
+        Vec3d requestedStep = pullDirection.multiply(stepLength);
+        Vec3d before = target.getPos();
+        target.move(MovementType.SELF, requestedStep);
+        Vec3d moved = target.getPos().subtract(before);
+        double progress = moved.length();
         target.setVelocity(Vec3d.ZERO);
         target.velocityModified = true;
+
+        // Collision is part of the grapple: when a wall catches the victim, the
+        // tendon loads up and gives a short sideways/upward tug on the next tick.
+        // Every correction still goes through Entity.move(SELF), so no wall clipping.
+        if (progress < stepLength * 0.28) {
+            combo.blockedTicks++;
+            combo.pullTension = Math.min(1.0, combo.pullTension + 0.24);
+            if (combo.blockedTicks <= 3 && horizontal.lengthSquared() > 1.0e-5) {
+                double side = (combo.age % 2 == 0) ? 1.0 : -1.0;
+                Vec3d bypass = new Vec3d(-horizontal.z * side, 0.075, horizontal.x * side)
+                        .multiply(0.10 + combo.pullTension * 0.055);
+                target.move(MovementType.SELF, bypass);
+            }
+        } else {
+            combo.blockedTicks = Math.max(0, combo.blockedTicks - 1);
+            combo.pullTension = Math.max(0.0, combo.pullTension - 0.22);
+        }
+
+        combo.visualTension = (float) Math.max(0.0, Math.min(1.0,
+                0.16 + massLoad * 0.48 + combo.pullTension * 0.52));
+        sendGrappleVisual(player, target, combo.visualTension);
+        Vec3d center = target.getBoundingBox().getCenter();
+        int motes = combo.pullTension > 0.45 ? 4 : 2;
+        combo.world.spawnParticles(ModParticles.BLOOD_MOTE,
+                center.x, center.y, center.z, motes, 0.045, 0.06, 0.045,
+                0.008 + combo.pullTension * 0.012);
     }
 
     private static void slamTarget(ServerPlayerEntity player, LashCombo combo) {
         MobEntity target = getHeldTarget(combo);
         if (target == null || combo.originalPosition == null) return;
 
-        Vec3d start = combo.originalPosition;
-        int groundY = combo.world.getTopY(Heightmap.Type.MOTION_BLOCKING,
-                target.getBlockX(), target.getBlockZ());
-        target.setPosition(start.x, groundY, start.z);
+        // Resolve the downward strike against nearby collision shapes. Never
+        // teleport to the heightmap, which can place the victim on a roof.
+        target.move(MovementType.SELF, new Vec3d(0, -3.0, 0));
+        Vec3d impact = target.getPos();
+        double groundY = impact.y;
         target.setNoGravity(combo.originalNoGravity);
         target.setAiDisabled(combo.originalAiDisabled);
         target.setVelocity(Vec3d.ZERO);
@@ -257,6 +330,8 @@ public final class BloodTentacleAbility {
 
         float damage = 7.5F + Math.min(24, combo.chargeTicks) * 0.16F;
         target.damage(combo.world.getDamageSources().playerAttack(player), damage);
+        BloodMagicRuntime.getInstance().getCombat().impact(target.getUuid(), 4, 0.55F, 6, true);
+        ServerPlayNetworking.send(player, new CombatImpactPayload(0.55F, 6, true));
         if (target.isAlive()) {
             target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 14, 5, false, true, true));
             target.setVelocity(0.0, 0.18, 0.0);
@@ -267,12 +342,13 @@ public final class BloodTentacleAbility {
                 player.getName().getString(), target.getUuid(), target.isAlive(), damage);
         combo.slammed = true;
         combo.latched = false;
+        sendGrappleVisual(player, null, 0.0F);
 
         combo.world.spawnParticles(ModParticles.BLOOD_MOTE,
-                start.x, groundY + 0.12, start.z, 22, 0.35, 0.10, 0.35, 0.065);
+                impact.x, groundY + 0.12, impact.z, 22, 0.35, 0.10, 0.35, 0.065);
         combo.world.spawnParticles(ModParticles.BLOOD_VAPOR,
-                start.x, groundY + 0.08, start.z, 8, 0.22, 0.08, 0.22, 0.025);
-        combo.world.playSound(null, start.x, groundY, start.z,
+                impact.x, groundY + 0.08, impact.z, 8, 0.22, 0.08, 0.22, 0.025);
+        combo.world.playSound(null, impact.x, groundY, impact.z,
                 ModSounds.BLOOD_RELEASE, SoundCategory.PLAYERS, 1.25F, 0.42F);
     }
 
@@ -287,14 +363,17 @@ public final class BloodTentacleAbility {
         if (target != null) {
             target.setNoGravity(combo.originalNoGravity);
             target.setAiDisabled(combo.originalAiDisabled);
-            if (returnToOrigin && combo.originalPosition != null) {
-                target.refreshPositionAndAngles(combo.originalPosition.x, combo.originalPosition.y,
-                        combo.originalPosition.z, combo.originalYaw, combo.originalPitch);
-            }
+            // Release at the collision-resolved position instead of snapping
+            // a partially pulled victim back through intervening blocks.
             target.setVelocity(Vec3d.ZERO);
             target.velocityModified = true;
         }
         combo.latched = false;
+    }
+
+    private static void sendGrappleVisual(ServerPlayerEntity player, MobEntity target, float tension) {
+        ServerPlayNetworking.send(player, new BloodGrappleVisualPayload(
+                target == null ? -1 : target.getId(), Math.max(0.0F, Math.min(1.0F, tension))));
     }
 
     private static void cancelCombo(MinecraftServer server, UUID playerId) {
@@ -315,6 +394,9 @@ public final class BloodTentacleAbility {
         private boolean originalAiDisabled;
         private boolean latched;
         private boolean slammed;
+        private int blockedTicks;
+        private double pullTension;
+        private float visualTension;
 
         private LashCombo(ServerWorld world, UUID primaryTarget, int chargeTicks) {
             this.world = world;

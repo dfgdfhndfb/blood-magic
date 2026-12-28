@@ -1,0 +1,7 @@
+newmtl flesh
+Kd 1 1 1
+map_Kd ../../src/main/resources/assets/bloodmagic/textures/entity/blood_tendril.png
+newmtl artery
+Kd .75 .15 .2
+newmtl vein
+Kd .25 .22 .5

@@ -42,7 +42,9 @@ public final class BloodGraspHandler {
                 || CAPTURES.containsKey(player.getUuid())) return;
         ServerWorld world = player.getServerWorld();
         var target = BloodTargeting.findTarget(world, player, RANGE, AIM_DOT,
-                entity -> !isCaptured(entity.getUuid()) && !(entity instanceof BloodThrallEntity));
+                entity -> !isCaptured(entity.getUuid())
+                        && !(entity instanceof BloodThrallEntity)
+                        && !entity.getCommandTags().contains("bloodmagic:tentacle_combo_test_target"));
         if (target == null) {
             player.sendMessage(Text.literal("Прицелься в живое существо и удерживай H для извлечения эссенции."), true);
             return;
@@ -199,16 +201,13 @@ public final class BloodGraspHandler {
         target.setVelocity(Vec3d.ZERO);
         target.velocityModified = true;
 
-        double phase = Math.max(0.0, Math.min(1.0, progress / (double) duration));
-        double pull = Math.max(0.0, Math.min(1.0, (phase - 0.56) / 0.44));
-        pull = pull * pull * (3.0 - 2.0 * pull);
-        Vec3d look = player.getRotationVec(1.0F).normalize();
-        Vec3d destination = player.getPos().add(look.multiply(0.78)).add(0.0, 0.35, 0.0);
-        Vec3d position = originalPosition.lerp(destination, pull);
-        double twitch = Math.sin((world.getTime() + target.age * 0.37) * 0.78)
-                * 0.045 * (1.0 - pull);
-        target.refreshPositionAndAngles(position.x, position.y + twitch, position.z,
-                player.getYaw(), 0.0F);
+        // Keep the actual mob at its capture point. Pulling the whole entity into
+        // the player's near plane makes its remaining model geometry fill the
+        // screen; the renderer now detaches and draws each original model cuboid
+        // independently, so only those fragments travel toward the player's chest.
+        double twitch = Math.sin((world.getTime() + target.age * 0.37) * 0.78) * 0.025;
+        target.refreshPositionAndAngles(originalPosition.x, originalPosition.y + twitch,
+                originalPosition.z, player.getYaw(), 0.0F);
         target.setBodyYaw(player.getYaw());
         target.setHeadYaw(player.getYaw());
         target.velocityModified = true;
@@ -216,7 +215,8 @@ public final class BloodGraspHandler {
         // A few motes crawl around the infected body on every beat; the renderer draws the attached cords.
         if (progress % 3 == 0) {
             double angle = progress * 0.74;
-            double radius = target.getWidth() * (0.28 + pull * 0.08);
+            double infection = Math.max(0.0, Math.min(1.0, progress / (double) duration));
+            double radius = target.getWidth() * (0.28 + infection * 0.08);
             double x = target.getX() + Math.cos(angle) * radius;
             double z = target.getZ() + Math.sin(angle) * radius;
             world.spawnParticles(ModParticles.BLOOD_MOTE,
@@ -296,16 +296,24 @@ public final class BloodGraspHandler {
     /** Test-only third phase: activate the tentacles and spawn a target for the real V-key combo. */
     private static void prepareTestTentacleTarget(ServerPlayerEntity player, ServerWorld world) {
         if (!Boolean.getBoolean("bloodmagic.testMode")) return;
-        var zombie = net.minecraft.entity.EntityType.ZOMBIE.create(world);
+        var zombie = net.minecraft.entity.EntityType.COW.create(world);
         if (zombie == null) throw new IllegalStateException("Could not create tentacle combo test target");
+        // Use a passive test target: the two player-owned blood biomasses spawned
+        // for the render check otherwise attack hostile zombies before V can latch.
+        // Keep it excluded from H so this phase isolates the tentacle combo.
+        zombie.addCommandTag("bloodmagic:tentacle_combo_test_target");
         Vec3d look = player.getRotationVec(1.0F).normalize();
-        Vec3d position = player.getPos().add(look.multiply(3.2));
+        // Place the zombie's center on the exact eye-to-look ray. Using player feet
+        // as the ray origin offsets the target vertically and can put it outside
+        // the combo's forward cone when the player is looking slightly upward.
+        Vec3d targetCenter = player.getEyePos().add(look.multiply(3.2));
+        Vec3d position = targetCenter.add(0.0, -zombie.getHeight() * 0.5, 0.0);
         zombie.refreshPositionAndAngles(position.x, position.y, position.z, player.getYaw(), 0.0F);
         zombie.setAiDisabled(true);
         if (!world.spawnEntity(zombie)) throw new IllegalStateException("Could not spawn tentacle combo test target");
         BloodTentacleAbility.activateForTest(player);
         dev.bloodmagic.BloodMagic.LOGGER.info(
-                "Headless test scenario spawned zombie tentacle combo target {}.", zombie.getUuid());
+                "Headless test scenario spawned passive tentacle combo target {}.", zombie.getUuid());
     }
 
     /** Test-only second phase: after relic extraction, present an Iron Golem for the generic siphon check. */

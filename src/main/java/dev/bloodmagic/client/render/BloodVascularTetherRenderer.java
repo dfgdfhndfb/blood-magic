@@ -2,6 +2,7 @@ package dev.bloodmagic.client.render;
 
 import dev.bloodmagic.client.BloodMagicClient;
 import dev.bloodmagic.item.BloodTargeting;
+import dev.bloodmagic.item.BloodTentacleTiming;
 import net.minecraft.entity.LivingEntity;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
@@ -10,6 +11,12 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.RaycastContext;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import org.joml.Matrix4f;
 
 /**
@@ -20,6 +27,50 @@ import org.joml.Matrix4f;
  */
 public final class BloodVascularTetherRenderer {
     private static final int TUBE_SIDES = 7;
+    private static final Map<String, TipMotion> TIP_MOTION = new HashMap<>();
+    private static final Map<Long, JointMotion> JOINT_MOTION = new HashMap<>();
+
+    private static final class JointMotion {
+        private final Vec3d[] positions;
+        private final Vec3d[] velocities;
+        private double lastTime;
+        private JointMotion(int count, double time) {
+            positions = new Vec3d[count];
+            velocities = new Vec3d[count];
+            java.util.Arrays.fill(velocities, Vec3d.ZERO);
+            lastTime = time;
+        }
+    }
+
+    /** Critically damped tip follower: the root stays pinned while the end carries weight and lag. */
+    private static Vec3d smoothTip(UUID playerId, int hand, Vec3d desired, double time) {
+        String key = playerId + ":" + hand;
+        TipMotion state = TIP_MOTION.get(key);
+        if (state == null) {
+            TIP_MOTION.put(key, new TipMotion(desired, Vec3d.ZERO, time));
+            return desired;
+        }
+        double dt = Math.max(0.0, Math.min(0.05, (time - state.lastTime) * 0.05));
+        state.lastTime = time;
+        if (dt > 0.0) {
+            double omega = 15.0;
+            Vec3d acceleration = desired.subtract(state.position).multiply(omega * omega)
+                    .subtract(state.velocity.multiply(2.0 * omega));
+            state.velocity = state.velocity.add(acceleration.multiply(dt));
+            state.position = state.position.add(state.velocity.multiply(dt));
+        }
+        if (TIP_MOTION.size() > 128) TIP_MOTION.keySet().removeIf(k -> !k.startsWith(playerId.toString()));
+        return state.position;
+    }
+
+    private static final class TipMotion {
+        private Vec3d position;
+        private Vec3d velocity;
+        private double lastTime;
+        private TipMotion(Vec3d position, Vec3d velocity, double lastTime) {
+            this.position = position; this.velocity = velocity; this.lastTime = lastTime;
+        }
+    }
     private BloodVascularTetherRenderer() {}
 
     public static void register() {
@@ -283,10 +334,10 @@ public final class BloodVascularTetherRenderer {
 
         VertexConsumerProvider consumers = context.consumers();
         if (consumers == null) return;
-        VertexConsumer quads = consumers.getBuffer(RenderLayer.getDebugQuads());
         Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
         double time = client.world.getTime() + tickDelta;
         double attackProgress = BloodMagicClient.getTentacleLashProgress();
+        Vec3d cameraLag = BloodTendrilModelRenderer.cameraLag(look, time);
         boolean attacking = BloodMagicClient.isTentacleLashing();
         double lash = attacking ? Math.sin(Math.PI * Math.max(0.0, Math.min(1.0, attackProgress))) : 0.0;
         boolean firstPerson = client.options.getPerspective().isFirstPerson();
@@ -328,19 +379,40 @@ public final class BloodVascularTetherRenderer {
             }
 
             if (attacking) {
-                double firstSweep = attackPulse(attackProgress, 0.02, 0.34);
-                double secondSweep = attackPulse(attackProgress, 0.34, 0.66);
+                double duration = BloodTentacleTiming.DURATION;
+                double firstSweep = attackPulse(attackProgress, 0.0, (BloodTentacleTiming.LEFT_SWEEP + 3) / duration);
+                double secondSweep = attackPulse(attackProgress, (BloodTentacleTiming.LEFT_SWEEP + 3) / duration,
+                        (BloodTentacleTiming.RIGHT_SWEEP + 3) / duration);
                 double activeSweep = hand == 0 ? firstSweep : secondSweep;
-                double wrap = smoothStep(0.64, 0.84, attackProgress);
-                double slam = smoothStep(0.84, 1.0, attackProgress);
+                double wrap = smoothStep((BloodTentacleTiming.RIGHT_SWEEP + 3) / duration,
+                        BloodTentacleTiming.PULL_END / duration, attackProgress);
+                double slam = smoothStep(BloodTentacleTiming.PULL_END / duration,
+                        BloodTentacleTiming.SLAM / duration, attackProgress);
                 double cross = (hand == 0 ? 1.0 : -1.0) * activeSweep * 0.95;
                 tip = tip.add(localSide.multiply(cross - handSide * wrap * 0.62));
                 tip = tip.add(localUp.multiply(activeSweep * 0.28 - wrap * 0.42 - slam * 0.82));
             }
 
+            // A short collision probe prevents the tip from being driven through solid blocks.
+            var obstruction = client.world.raycast(new RaycastContext(anchor, tip,
+                    RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, client.player));
+            if (obstruction.getType() != net.minecraft.util.hit.HitResult.Type.MISS) {
+                Vec3d normal = Vec3d.of(obstruction.getSide().getVector());
+                tip = obstruction.getPos().add(normal.multiply(0.16))
+                        .add(localSide.multiply(handSide * 0.20));
+            }
+            tip = smoothTip(client.player.getUuid(), hand, tip, time);
             Vec3d relativeAnchor = anchor.subtract(camera);
             Vec3d relativeTip = tip.subtract(camera);
             double phase = hand == 0 ? 0.85 : 3.15;
+            int light = net.minecraft.client.render.WorldRenderer.getLightmapCoordinates(
+                    client.world, client.player.getBlockPos());
+            if (BloodTendrilModelRenderer.render(matrix, consumers, relativeAnchor, relativeTip,
+                    localUp, cameraLag, time + hand * 4.0, phase, light)) {
+                continue;
+            }
+            // Keep the previous volumetric renderer as a fallback if the mesh cannot be loaded.
+            VertexConsumer quads = consumers.getBuffer(RenderLayer.getDebugQuads());
             TentaclePath path = drawLivingTentacle(quads, matrix, relativeAnchor, relativeTip,
                     localSide, localUp, time + hand * 4.0, phase);
             // A swollen fleshy shoulder/wrist mass hides the seam where the tendril
@@ -375,11 +447,24 @@ public final class BloodVascularTetherRenderer {
             }
         }
 
-        if (attacking && attackProgress > 0.62F) {
-            LivingEntity grappleTarget = BloodTargeting.findTarget(client.world, client.player, 6.2, 0.58);
+        int trackedTargetId = BloodMagicClient.getGrappleTargetEntityId();
+        if ((attacking && attackProgress > BloodTentacleTiming.LATCH / (double)BloodTentacleTiming.DURATION)
+                || trackedTargetId >= 0) {
+            LivingEntity grappleTarget = null;
+            if (trackedTargetId >= 0 && client.world.getEntityById(trackedTargetId) instanceof LivingEntity tracked) {
+                grappleTarget = tracked;
+            }
+            if (grappleTarget == null && attacking) {
+                grappleTarget = BloodTargeting.findTarget(client.world, client.player, 6.2, 0.58);
+            }
             if (grappleTarget != null) {
-                drawGrappleWrap(quads, matrix, grappleTarget.getPos().subtract(camera),
-                        grappleTarget.getWidth(), grappleTarget.getHeight(), time, attackProgress);
+                // Rendering the textured tendrils switches layers and can flush
+                // the previous buffer. Request a fresh consumer after that switch.
+                VertexConsumer quads = consumers.getBuffer(RenderLayer.getDebugQuads());
+                drawGrappleWrap(quads, matrix, grappleTarget,
+                        grappleTarget.getPos().subtract(camera),
+                        grappleTarget.getWidth(), grappleTarget.getHeight(), time,
+                        trackedTargetId >= 0 ? 1.0 : attackProgress);
             }
         }
     }
@@ -395,30 +480,172 @@ public final class BloodVascularTetherRenderer {
         return t * t * (3.0 - 2.0 * t);
     }
 
-    /** Three thick spirals visibly cinch around the victim during the grapple finisher. */
-    private static void drawGrappleWrap(VertexConsumer out, Matrix4f matrix, Vec3d base,
-                                        double width, double height, double time, double progress) {
+    /** Anatomical tendon harness: several independent loops conform to the victim's body
+     * and tighten progressively, with diagonal cross-links that keep the cage from reading
+     * as a loose helix floating around the hitbox. */
+    private static void drawGrappleWrap(VertexConsumer out, Matrix4f matrix, LivingEntity target,
+                                        Vec3d base, double width, double height,
+                                        double time, double progress) {
         Vec3d up = new Vec3d(0.0, 1.0, 0.0);
-        Vec3d side = new Vec3d(1.0, 0.0, 0.0);
+        double bodyYaw = Math.toRadians(target.getYaw());
+        Vec3d side = new Vec3d(Math.cos(bodyYaw), 0.0, Math.sin(bodyYaw)).normalize();
         Vec3d depth = side.crossProduct(up).normalize();
-        double radius = Math.max(0.34, width * 0.66);
-        double cinch = 1.0 - smoothStep(0.84, 1.0, progress) * 0.28;
-        for (int strand = 0; strand < 3; strand++) {
+        double halfWidth = Math.max(0.22, width * 0.43);
+        double halfDepth = Math.max(0.20, width * 0.34);
+        double bodyHeight = Math.max(0.72, height);
+
+        // The visible harness reacts to the victim's own motion. A struggling
+        // target makes the bands bite in harder, while the pulse travels between
+        // the bands like a contraction wave through loaded muscle.
+        Vec3d motion = target.getVelocity();
+        boolean serverTracked = BloodMagicClient.getGrappleTargetEntityId() == target.getId();
+        double struggle = serverTracked
+                ? BloodMagicClient.getGrappleTension()
+                : Math.min(1.0, motion.length() * 3.8 + (target.hurtTime > 0 ? 0.16 : 0.0));
+        double cinch = 1.0 - smoothStep(0.70, 1.0, progress) * 0.24
+                - struggle * 0.055;
+        double pulse = 0.5 + 0.5 * Math.sin(time * (0.62 + struggle * 0.8));
+        double squeeze = 0.025 + struggle * 0.075 + pulse * 0.018;
+        double torsion = struggle * (0.018 + 0.018 * Math.sin(time * 2.1));
+        int rings = 4;
+        int samples = 56;
+
+        // Four separate tendon bands sit at anatomical levels: hips, abdomen,
+        // lower chest and shoulders. Each ring hugs an elliptical body profile.
+        for (int band = 0; band < rings; band++) {
+            double level = 0.13 + band * 0.235;
+            double wavePhase = time * 0.72 - band * 1.25;
+            double localTighten = cinch * (1.0 - 0.045 * Math.sin(time * 0.35 + band));
             Vec3d previous = null;
-            double phase = strand * Math.PI * 2.0 / 3.0 + time * 0.06;
-            for (int i = 0; i <= 34; i++) {
-                double t = i / 34.0;
-                double angle = phase + t * Math.PI * 3.1;
+            for (int i = 0; i <= samples; i++) {
+                double angle = i * Math.PI * 2.0 / samples + band * 0.42 + time * 0.025
+                        + torsion * Math.sin(level * Math.PI * 2.0 + time * 1.35);
+                double pressureZone = Math.pow(Math.max(0.0,
+                        Math.cos(angle * 2.0 + time * 0.12 + band * 0.7)), 8.0);
+                double contraction = squeeze * (0.45 + 0.55 * Math.sin(wavePhase + angle * 1.4));
+                double organic = 1.0 + 0.055 * Math.sin(angle * 3.0 + time * 0.16 + band)
+                        - contraction - pressureZone * squeeze * 0.65;
+                double verticalRipple = Math.sin(angle * 2.0 + band) * 0.025
+                        + Math.sin(angle * 3.0 - time * 0.24) * struggle * 0.018;
                 Vec3d point = base
-                        .add(side.multiply(Math.cos(angle) * radius * cinch))
-                        .add(depth.multiply(Math.sin(angle) * radius * cinch))
-                        .add(up.multiply(Math.max(0.3, height) * (0.08 + t * 0.82)));
+                        .add(side.multiply(Math.cos(angle) * halfWidth * localTighten * organic))
+                        .add(depth.multiply(Math.sin(angle) * halfDepth * localTighten * organic))
+                        .add(up.multiply(bodyHeight * level + verticalRipple));
                 if (previous != null) {
-                    drawTubeSegment(out, matrix, previous, point, 0.024,
-                            145 + strand * 16, 6, 29 + strand * 3, 250);
+                    drawTubeSegment(out, matrix, previous, point,
+                            0.030 + pulse * 0.009 + struggle * 0.008,
+                            132 + band * 13 + (int)(struggle * 22.0),
+                            5, 24 + band * 4, 252);
+                }
+                // Small raised muscle knots sit directly beneath each loaded band,
+                // selling the sensation that the tendon is compressing soft tissue.
+                if (i % 8 == 0 && pressureZone > 0.72) {
+                    Vec3d knot = point.add(up.multiply(0.012));
+                    drawEllipsoid(out, matrix, knot, side, up, depth,
+                            0.043 + struggle * 0.018, 0.030 + pulse * 0.012,
+                            0.038 + struggle * 0.012, 154, 7, 27, 245, time + angle);
                 }
                 previous = point;
             }
+        }
+
+        // Soft tissue is displaced around each loaded band. These overlapping
+        // muscle lobes and narrow pressure grooves make the harness look as if
+        // it is biting into the body rather than hovering around the hitbox.
+        drawBodyCompression(out, matrix, base, side, up, depth, halfWidth, halfDepth,
+                bodyHeight, squeeze, struggle, pulse, time);
+
+        // Two diagonal cross tendons transfer tension between the bands and
+        // visibly converge over the sternum instead of floating independently.
+        for (int cable = 0; cable < 2; cable++) {
+            Vec3d previous = null;
+            for (int i = 0; i <= 56; i++) {
+                double t = i / 56.0;
+                double angle = t * Math.PI * 2.0 + cable * Math.PI;
+                double level = 0.12 + t * 0.76;
+                double tightening = cinch * (0.96 - 0.12 * Math.sin(Math.PI * t))
+                        - squeeze * 0.45 * Math.sin(time * 0.8 - t * 5.0);
+                double crossTorsion = struggle * 0.035 * Math.sin(time * 1.7 + t * 8.0);
+                Vec3d point = base
+                        .add(side.multiply(Math.cos(angle + crossTorsion) * halfWidth * tightening))
+                        .add(depth.multiply(Math.sin(angle + crossTorsion) * halfDepth * tightening))
+                        .add(up.multiply(bodyHeight * level
+                                + struggle * 0.018 * Math.sin(t * Math.PI * 4.0 + time)));
+                if (previous != null) {
+                    drawTubeSegment(out, matrix, previous, point,
+                            0.023 + pulse * 0.007 + struggle * 0.006,
+                            172 + (int)(struggle * 25.0), 7, 31, 250);
+                }
+                previous = point;
+            }
+        }
+
+        // The central knot pulses at the point where the harness takes the load.
+        Vec3d sternum = base.add(up.multiply(bodyHeight * 0.53))
+                .add(depth.multiply(-halfDepth * 0.78));
+        drawBlob(out, matrix, sternum, side, up, depth,
+                0.105 + pulse * 0.025 + struggle * 0.022, time + 2.0);
+
+        // Short radial feeder tendons visibly pull the victim's silhouette inward
+        // at four contact points instead of leaving the central knot floating.
+        for (int tether = 0; tether < 4; tether++) {
+            double angle = tether * Math.PI * 0.5 + time * 0.035;
+            Vec3d radial = side.multiply(Math.cos(angle)).add(depth.multiply(Math.sin(angle)));
+            Vec3d start = base.add(radial.multiply(Math.max(0.10, halfWidth * 0.58)))
+                    .add(up.multiply(bodyHeight * (0.28 + (tether % 2) * 0.34)));
+            Vec3d end = start.subtract(radial.multiply(0.055 + squeeze * 0.45));
+            drawTubeSegment(out, matrix, start, end,
+                    0.018 + struggle * 0.006, 190, 10, 30, 245);
+        }
+    }
+
+
+    private static void drawBodyCompression(VertexConsumer out, Matrix4f matrix, Vec3d base,
+                                             Vec3d side, Vec3d up, Vec3d depth,
+                                             double halfWidth, double halfDepth, double bodyHeight,
+                                             double squeeze, double struggle, double pulse, double time) {
+        // Four pressure belts push soft tissue into asymmetric folds. The offset
+        // travels around the torso as the victim twists against the restraints.
+        for (int belt = 0; belt < 4; belt++) {
+            double level = 0.15 + belt * 0.225;
+            for (int quadrant = 0; quadrant < 4; quadrant++) {
+                double angle = quadrant * Math.PI * 0.5 + belt * 0.31
+                        + struggle * 0.11 * Math.sin(time * 1.9 + belt);
+                Vec3d radial = side.multiply(Math.cos(angle)).add(depth.multiply(Math.sin(angle))).normalize();
+                Vec3d tangent = up.crossProduct(radial).normalize();
+                double width = halfWidth * Math.abs(Math.cos(angle))
+                        + halfDepth * Math.abs(Math.sin(angle));
+                double bite = squeeze * (0.65 + 0.35 * Math.sin(time * 1.7 + belt + quadrant));
+                Vec3d contact = base.add(up.multiply(bodyHeight * level))
+                        .add(radial.multiply(width * (0.91 - bite * 0.62)));
+                Vec3d displaced = contact.add(radial.multiply(0.025 + struggle * 0.035))
+                        .add(tangent.multiply(struggle * 0.025 * Math.sin(time * 2.0 + quadrant)));
+                drawEllipsoid(out, matrix, displaced, tangent, up, radial,
+                        0.105 + struggle * 0.045, 0.075 + pulse * 0.018,
+                        0.050 + struggle * 0.025,
+                        126 + (int)(struggle * 24.0), 5, 23, 226, time + belt * 2.0 + quadrant);
+                // A darker, thin crease immediately under the band sells local
+                // compression without replacing or hiding the creature model.
+                Vec3d creaseA = contact.subtract(tangent.multiply(0.065))
+                        .subtract(radial.multiply(0.006));
+                Vec3d creaseB = contact.add(tangent.multiply(0.065))
+                        .subtract(radial.multiply(0.006));
+                drawTubeSegment(out, matrix, creaseA, creaseB,
+                        0.008 + struggle * 0.004, 69, 3, 16, 210);
+            }
+        }
+
+        // A pair of offset abdominal masses twists in opposite directions under
+        // load, creating a visible wringing motion through the center of the body.
+        for (int sideSign : new int[]{-1, 1}) {
+            double phase = time * 1.65 + sideSign * Math.PI;
+            Vec3d center = base.add(side.multiply(sideSign * (0.075 + struggle * 0.035)))
+                    .add(up.multiply(bodyHeight * 0.39 + struggle * 0.025 * Math.sin(phase)))
+                    .add(depth.multiply(-halfDepth * 0.72));
+            drawEllipsoid(out, matrix, center, side, up, depth,
+                    0.105 + struggle * 0.035, 0.16 + pulse * 0.025,
+                    0.045 + struggle * 0.018,
+                    142, 7, 27, 218, phase);
         }
     }
 
@@ -464,16 +691,43 @@ public final class BloodVascularTetherRenderer {
         Vec3d[] centers = new Vec3d[steps + 1];
         double[] radii = new double[steps + 1];
 
+        Vec3d[] articulated = buildArticulatedCenters(start, end, lateral, vertical, steps, time, phase);
+        // Resolve every link against block collision, not just the terminal point.
+        // The joints slide along the hit face and the chain is re-constrained afterwards.
+        var client = net.minecraft.client.MinecraftClient.getInstance();
+        if (client.world != null && client.player != null) {
+            for (int pass = 0; pass < 2; pass++) {
+                for (int i = 0; i < steps; i++) {
+                    Vec3d a = articulated[i];
+                    Vec3d b = articulated[i + 1];
+                    var hit = client.world.raycast(new RaycastContext(a, b,
+                            RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE,
+                            client.player));
+                    if (hit.getType() != net.minecraft.util.hit.HitResult.Type.MISS) {
+                        Vec3d normal = Vec3d.of(hit.getSide().getVector());
+                        Vec3d slide = b.subtract(a);
+                        slide = slide.subtract(normal.multiply(slide.dotProduct(normal)));
+                        Vec3d pushed = hit.getPos().add(normal.multiply(0.085)).add(slide.multiply(0.15));
+                        if (i + 1 < steps) articulated[i + 1] = pushed;
+                        else articulated[i] = hit.getPos().add(normal.multiply(0.085));
+                    }
+                }
+                // Keep adjacent joints linked while retaining the pinned shoulder and tip.
+                for (int i = 1; i < steps; i++) {
+                    Vec3d before = articulated[i].subtract(articulated[i - 1]);
+                    Vec3d after = articulated[i + 1].subtract(articulated[i]);
+                    if (before.lengthSquared() > 1.0e-7 && after.lengthSquared() > 1.0e-7) {
+                        Vec3d midpoint = articulated[i - 1].add(articulated[i + 1]).multiply(0.5);
+                        articulated[i] = articulated[i].lerp(midpoint, 0.12);
+                    }
+                }
+            }
+            articulated[0] = start;
+            articulated[steps] = end;
+        }
         for (int i = 0; i <= steps; i++) {
             double t = (double)i / steps;
-            double envelope = Math.sin(Math.PI * t);
-            double bend = Math.sin(t * 5.1 - time * 0.065 + phase) * 0.34 * envelope
-                    + Math.sin(t * 8.7 + time * 0.047 + phase * 1.6) * 0.15 * envelope;
-            double lift = Math.cos(t * 4.2 + time * 0.052 + phase) * 0.20 * envelope
-                    + Math.sin(t * 11.0 - time * 0.061 + phase * 1.2) * 0.085 * envelope;
-            Vec3d center = start.lerp(end, t)
-                    .add(lateral.multiply(bend + 0.095 * (1.0 - t)))
-                    .add(vertical.multiply(lift - 0.025));
+            Vec3d center = articulated[i];
             centers[i] = center;
 
             double shoulderBulge = 0.075 * Math.exp(-Math.pow((t - 0.13) / 0.18, 2.0));
@@ -482,9 +736,12 @@ public final class BloodVascularTetherRenderer {
                     * pulse * thicknessScale;
             radii[i] = radius;
 
+            // Each articulated joint contributes a slight muscle bulge, while
+            // the existing outer silhouette and overall limb thickness stay intact.
+            double jointBulge = 1.0 + 0.035 * Math.pow(Math.max(0.0, Math.sin(t * Math.PI * 18.0)), 6.0);
             for (int j = 0; j < sides; j++) {
                 double angle = j * Math.PI * 2.0 / sides;
-                double muscleRipple = 1.0
+                double muscleRipple = jointBulge
                         + 0.075 * Math.sin(angle * 3.0 + t * 15.0 + time * 0.11 + phase)
                         + 0.035 * Math.cos(angle * 5.0 - t * 22.0);
                 rings[i][j] = center.add(lateral.multiply(Math.cos(angle) * radius * muscleRipple))
@@ -529,6 +786,104 @@ public final class BloodVascularTetherRenderer {
                     128 + knot * 7, 7, 26 + knot * 3, 252, time + knot);
         }
         return new TentaclePath(centers, radii, lateral, vertical);
+    }
+
+    /**
+     * A short articulated chain with a pinned shoulder and tip. The joints are
+     * solved as linked segments, then corrected in alternating directions so
+     * bends travel down the limb with a soft, delayed follow-through instead
+     * of deforming one continuous sine-wave tube.
+     */
+    private static Vec3d[] buildArticulatedCenters(Vec3d start, Vec3d end,
+                                                   Vec3d side, Vec3d up,
+                                                   int segments, double time, double phase) {
+        Vec3d axis = end.subtract(start);
+        double distance = Math.max(0.001, axis.length());
+        Vec3d forward = axis.normalize();
+        Vec3d[] joints = new Vec3d[segments + 1];
+        joints[0] = start;
+        joints[segments] = end;
+
+        // A traveling contraction wave moves from the shoulder toward the tip.
+        // Its amplitude fades at both anchors so the attachment never swims.
+        double linkLength = distance / segments * 1.105;
+        for (int i = 1; i < segments; i++) {
+            double t = (double)i / segments;
+            double envelope = Math.pow(Math.sin(Math.PI * t), 0.82);
+            double wave = time * 0.105 - t * 10.5 + phase;
+            double secondary = time * 0.061 - t * 6.2 + phase * 1.7;
+            double contraction = Math.pow(Math.max(0.0, Math.sin(wave)), 3.0);
+            Vec3d bend = side.multiply((Math.sin(wave) * 0.205
+                            + Math.sin(secondary + 0.8) * 0.075
+                            + contraction * 0.075) * envelope)
+                    .add(up.multiply((Math.cos(wave * 0.78) * 0.135
+                            + Math.sin(secondary * 0.72 + phase) * 0.065
+                            - contraction * 0.035) * envelope));
+            Vec3d direction = forward.add(bend).normalize();
+            joints[i] = start.lerp(end, t).add(bend.multiply(distance * 0.72));
+        }
+
+        // Per-joint damped spring: inertia propagates through the chain instead
+        // of making every point follow the same sine wave in the same frame.
+        long key = Math.round(phase * 100000.0);
+        JointMotion motion = JOINT_MOTION.get(key);
+        if (motion == null || motion.positions.length != joints.length) {
+            motion = new JointMotion(joints.length, time);
+            System.arraycopy(joints, 0, motion.positions, 0, joints.length);
+            JOINT_MOTION.put(key, motion);
+        } else {
+            double dt = Math.max(0.0, Math.min(0.05, (time - motion.lastTime) * 0.05));
+            motion.lastTime = time;
+            if (dt > 0.0) {
+                double stiffness = 92.0;
+                double damping = 17.5;
+                for (int i = 1; i < segments; i++) {
+                    Vec3d error = joints[i].subtract(motion.positions[i]);
+                    Vec3d acceleration = error.multiply(stiffness)
+                            .subtract(motion.velocities[i].multiply(damping));
+                    motion.velocities[i] = motion.velocities[i].add(acceleration.multiply(dt));
+                    motion.positions[i] = motion.positions[i].add(motion.velocities[i].multiply(dt));
+                }
+            }
+            joints = motion.positions.clone();
+            joints[0] = start;
+            joints[segments] = end;
+        }
+        if (JOINT_MOTION.size() > 96) {
+            var iterator = JOINT_MOTION.entrySet().iterator();
+            while (JOINT_MOTION.size() > 72 && iterator.hasNext()) {
+                iterator.next();
+                iterator.remove();
+            }
+        }
+
+        // FABRIK-style backward/forward constraint passes preserve segment
+        // lengths while allowing the spring-driven wave to travel down the limb.
+        for (int pass = 0; pass < 6; pass++) {
+            joints[segments] = end;
+            for (int i = segments - 1; i >= 0; i--) {
+                Vec3d direction = joints[i].subtract(joints[i + 1]);
+                if (direction.lengthSquared() < 1.0e-8) direction = forward.multiply(-1.0);
+                joints[i] = joints[i + 1].add(direction.normalize().multiply(linkLength));
+            }
+            joints[0] = start;
+            for (int i = 0; i < segments; i++) {
+                Vec3d direction = joints[i + 1].subtract(joints[i]);
+                if (direction.lengthSquared() < 1.0e-8) direction = forward;
+                joints[i + 1] = joints[i].add(direction.normalize().multiply(linkLength));
+            }
+        }
+
+        // Keep the two anchors exact and blend residual reach error across the chain.
+        Vec3d correction = end.subtract(joints[segments]);
+        for (int i = 1; i < segments; i++) {
+            double t = (double)i / segments;
+            joints[i] = joints[i].add(correction.multiply(t * t));
+            motion.positions[i] = joints[i];
+        }
+        joints[0] = start;
+        joints[segments] = end;
+        return joints;
     }
 
     /** One thick strand of muscle, braided into the central fleshy trunk. */

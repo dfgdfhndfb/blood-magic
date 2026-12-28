@@ -12,12 +12,14 @@ import net.minecraft.particle.SimpleParticleType;
 public final class BloodVaporParticle extends SpriteBillboardParticle {
     private final SpriteProvider sprites;
     private final float baseScale;
+    private final float phase;
 
     private BloodVaporParticle(SpriteProvider sprites, ClientWorld world, double x, double y, double z,
                                double vx, double vy, double vz) {
         super(world, x, y, z, vx, vy, vz);
         this.sprites = sprites;
         this.baseScale = 0.045F + random.nextFloat() * 0.025F;
+        this.phase = random.nextFloat() * 6.2831855F;
         this.scale = baseScale * 0.55F;
         this.maxAge = 34 + random.nextInt(14);
         this.velocityX = vx;
@@ -27,6 +29,7 @@ public final class BloodVaporParticle extends SpriteBillboardParticle {
         this.setSprite(sprites);
         this.setColor(0.42F, 0.035F, 0.075F);
         this.setAlpha(0.22F);
+        this.angle = this.prevAngle = phase;
     }
 
     @Override
@@ -35,11 +38,12 @@ public final class BloodVaporParticle extends SpriteBillboardParticle {
         if (dead) return;
         float progress = (float) age / maxAge;
         this.scale = baseScale * (0.55F + progress * 0.95F);
+        this.angle += 0.008F * (float)Math.sin(phase + age * 0.09F);
         this.setSpriteForAge(sprites);
-        this.velocityX *= 0.94;
+        this.velocityX = this.velocityX * 0.94 + Math.sin(phase + age * 0.12) * 0.0005;
         this.velocityY = this.velocityY * 0.94 + 0.0007;
-        this.velocityZ *= 0.94;
-        this.setAlpha(0.22F * Math.max(0.0F, 1.0F - progress));
+        this.velocityZ = this.velocityZ * 0.94 + Math.cos(phase + age * 0.12) * 0.0005;
+        this.setAlpha(0.28F * (float)Math.sin(Math.PI * Math.min(1.0F, progress)));
     }
 
     @Override public int getBrightness(float tint) { return 11000000; }

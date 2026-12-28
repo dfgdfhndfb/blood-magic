@@ -1,7 +1,7 @@
 package dev.bloodmagic.mixin.client;
 
-import dev.bloodmagic.client.BloodMagicClient;
 import dev.bloodmagic.client.render.BloodAssimilationRenderer;
+import dev.bloodmagic.client.render.BloodGrappleDeformationRenderer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.util.math.MatrixStack;
@@ -12,23 +12,22 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Opens a scoped capture while the selected mob is rendered. Individual
- * ModelParts are replaced in-place by BloodAssimilationRenderer, so the
- * target can never disappear before its replacement geometry is submitted.
+ * Opens scoped captures while a living entity is rendered. Assimilation can
+ * replace the target's cuboids; grapple pressure deforms its live model bones.
  */
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin {
     @Inject(method = "render", at = @At("HEAD"))
     private void bloodmagic$beginAssimilation(LivingEntity entity, float yaw, float tickDelta,
             MatrixStack matrices, VertexConsumerProvider vertices, int light, CallbackInfo ci) {
-        if (BloodMagicClient.isBloodGraspTarget(entity)) {
-            BloodAssimilationRenderer.begin(entity, tickDelta, vertices, light);
-        }
+        BloodAssimilationRenderer.begin(entity, tickDelta, vertices, light);
+        BloodGrappleDeformationRenderer.begin(entity);
     }
 
     @Inject(method = "render", at = @At("RETURN"))
     private void bloodmagic$endAssimilation(LivingEntity entity, float yaw, float tickDelta,
             MatrixStack matrices, VertexConsumerProvider vertices, int light, CallbackInfo ci) {
+        BloodGrappleDeformationRenderer.end();
         BloodAssimilationRenderer.end(entity);
     }
 }

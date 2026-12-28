@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, feature/rechimerify-inspired-blood-systems ]
   pull_request:
     branches: [ main ]
 
@@ -23,6 +23,10 @@ jobs:
           gradle-version: '8.12.1'
       - name: Build and test
         run: gradle build
+      - name: Validate editable minion rigs
+        run: |
+          python3 tools/validate_minion_models.py
+          python3 tools/validate_polygon_rigs.py
       - name: Upload the single distributable mod jar
         uses: actions/upload-artifact@v4
         with:

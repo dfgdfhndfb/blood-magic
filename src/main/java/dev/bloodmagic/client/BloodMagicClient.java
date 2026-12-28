@@ -6,6 +6,9 @@ import dev.bloodmagic.client.render.BloodGlobEntityRenderer;
 import dev.bloodmagic.client.render.BloodThrallRenderer;
 import dev.bloodmagic.client.render.BloodVascularTetherRenderer;
 import dev.bloodmagic.client.render.BloodThrallModelLayer;
+import dev.bloodmagic.client.render.BloodDoubleModelLayer;
+import dev.bloodmagic.client.render.BloodDoubleRenderer;
+import dev.bloodmagic.client.model.BloodDoubleModel;
 import dev.bloodmagic.client.model.BloodThrallModel;
 import dev.bloodmagic.client.model.BloodThrallGeometry;
 import dev.bloodmagic.engine.model.BloodModelDefinition;
@@ -14,6 +17,7 @@ import dev.bloodmagic.client.screen.AbilityWheelScreen;
 import dev.bloodmagic.client.screen.BloodMagicScreen;
 import dev.bloodmagic.engine.core.BloodMagicRuntime;
 import dev.bloodmagic.item.BloodAbilityState;
+import dev.bloodmagic.item.BloodTentacleTiming;
 import dev.bloodmagic.item.BloodTargeting;
 import dev.bloodmagic.entity.BloodDoubleEntity;
 import net.minecraft.entity.LivingEntity;
@@ -22,6 +26,8 @@ import dev.bloodmagic.network.CastBloodAbilityPayload;
 import dev.bloodmagic.network.BloodGraspPayload;
 import dev.bloodmagic.network.BloodTentacleLashPayload;
 import dev.bloodmagic.network.BloodTentacleStatePayload;
+import dev.bloodmagic.network.BloodGrappleVisualPayload;
+import dev.bloodmagic.network.CombatImpactPayload;
 import dev.bloodmagic.client.particle.BloodVaporParticle;
 import dev.bloodmagic.registry.ModEntities;
 import dev.bloodmagic.registry.ModParticles;
@@ -34,7 +40,6 @@ import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.render.entity.VillagerEntityRenderer;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -49,6 +54,8 @@ public final class BloodMagicClient implements ClientModInitializer {
     private static KeyBinding tentacleLashKey;
     private static boolean bloodGrasping;
     private static volatile boolean tentacleFormActive;
+    private static volatile int grappleTargetEntityId = -1;
+    private static volatile float grappleTension;
     private static int tentacleLashTicks;
     private static int bloodGraspTicks;
     private static UUID bloodGraspTargetId;
@@ -70,8 +77,9 @@ public final class BloodMagicClient implements ClientModInitializer {
                 Identifier.of(BloodMagic.MOD_ID, "textures/entity/blood_thrall_emissive.png"),
                 0xFFFFFFFF, 0xFFFF6B82, 1.0F));
         EntityModelLayerRegistry.registerModelLayer(BloodThrallModelLayer.LAYER, BloodThrallModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(BloodDoubleModelLayer.LAYER, BloodDoubleModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.BLOOD_THRALL, BloodThrallRenderer::new);
-        EntityRendererRegistry.register(ModEntities.BLOOD_DOUBLE, VillagerEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.BLOOD_DOUBLE, BloodDoubleRenderer::new);
         ParticleFactoryRegistry.getInstance().register(ModParticles.BLOOD_MOTE, BloodMoteParticle.Factory::new);
         ParticleFactoryRegistry.getInstance().register(ModParticles.BLOOD_VAPOR, BloodVaporParticle.Factory::new);
         BloodConvergenceVisuals.register();
@@ -91,7 +99,15 @@ public final class BloodMagicClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(SelectBloodAbilityPayload.ID, (payload, context) ->
                 context.client().execute(() -> setSelectedAbility(payload.mode())));
         ClientPlayNetworking.registerGlobalReceiver(BloodTentacleStatePayload.ID, (payload, context) ->
-                context.client().execute(() -> tentacleFormActive = payload.active()));
+                context.client().execute(() -> {
+                    tentacleFormActive = payload.active();
+                    if (!payload.active()) clearGrappleVisual();
+                }));
+        ClientPlayNetworking.registerGlobalReceiver(BloodGrappleVisualPayload.ID, (payload, context) ->
+                context.client().execute(() -> {
+                    grappleTargetEntityId = payload.targetEntityId();
+                    grappleTension = payload.tension();
+                }));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             BloodMagicRuntime.getInstance().tickClient(1.0);
@@ -110,7 +126,7 @@ public final class BloodMagicClient implements ClientModInitializer {
                 if (client.player != null && client.currentScreen == null && tentacleFormActive
                         && ClientPlayNetworking.canSend(BloodTentacleLashPayload.ID)) {
                     if (tentacleLashTicks > 0) continue;
-                    tentacleLashTicks = 18;
+                    tentacleLashTicks = BloodTentacleTiming.DURATION;
                     client.player.swingHand(Hand.MAIN_HAND);
                     ClientPlayNetworking.send(new BloodTentacleLashPayload(18));
                 }
@@ -162,10 +178,17 @@ public final class BloodMagicClient implements ClientModInitializer {
     public static boolean isChargingAbility() { return chargingAbility; }
     public static boolean isBloodGrasping() { return bloodGrasping; }
     public static boolean isTentacleFormActive() { return tentacleFormActive; }
+    public static int getGrappleTargetEntityId() { return grappleTargetEntityId; }
+    public static float getGrappleTension() { return grappleTension; }
+    private static void clearGrappleVisual() {
+        grappleTargetEntityId = -1;
+        grappleTension = 0.0F;
+    }
     public static int getTentacleLashTicks() { return tentacleLashTicks; }
     public static boolean isTentacleLashing() { return tentacleLashTicks > 0; }
     public static float getTentacleLashProgress() {
-        return 1.0F - Math.min(18, tentacleLashTicks) / 18.0F;
+        return 1.0F - Math.min(BloodTentacleTiming.DURATION, tentacleLashTicks)
+                / (float)BloodTentacleTiming.DURATION;
     }
     public static int getBloodGraspTicks() { return bloodGraspTicks; }
     public static float getBloodGraspProgress() { return Math.min(1.0F, bloodGraspTicks / 60.0F); }

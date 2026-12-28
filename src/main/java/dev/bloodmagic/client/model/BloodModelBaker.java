@@ -16,6 +16,15 @@ public final class BloodModelBaker {
     private BloodModelBaker() {}
 
     public static TexturedModelData bake(ModelGeometry geometry) {
+        return bake(geometry, true);
+    }
+
+    /** Transform-only parts for polygon meshes animated with the same skeleton. */
+    public static TexturedModelData bakeSkeleton(ModelGeometry geometry) {
+        return bake(geometry, false);
+    }
+
+    private static TexturedModelData bake(ModelGeometry geometry, boolean includeCubes) {
         ModelData modelData = new ModelData();
         ModelPartData root = modelData.getRoot();
         Map<String, ModelPartData> bones = new LinkedHashMap<>();
@@ -25,7 +34,7 @@ public final class BloodModelBaker {
             ModelPartData parent = bones.get(bone.parent());
             if (parent == null) throw new IllegalArgumentException("Parent must precede child bone: " + bone.id());
             ModelPartBuilder builder = ModelPartBuilder.create();
-            for (ModelGeometry.Cube cube : bone.cubes()) {
+            for (ModelGeometry.Cube cube : includeCubes ? bone.cubes() : java.util.List.<ModelGeometry.Cube>of()) {
                 builder.uv(cube.u(), cube.v()).cuboid(cube.x(), cube.y(), cube.z(),
                         cube.width(), cube.height(), cube.depth(), new net.minecraft.client.model.Dilation(cube.dilation()));
             }

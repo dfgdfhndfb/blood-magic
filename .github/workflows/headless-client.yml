@@ -2,6 +2,8 @@ name: Headless Minecraft Client Test
 
 on:
   push:
+    branches: [ main, feature/rechimerify-inspired-blood-systems ]
+  pull_request:
     branches: [ main ]
   workflow_dispatch:
 
@@ -150,6 +152,11 @@ jobs:
           fi
           sleep 2
           scrot build/headless-test/before-h.png
+          if ! grep -q "Blood polygon rig loaded: blood_thrall" run/logs/latest.log; then
+            echo "The lightweight Blood Thrall rig was not loaded by the client."
+            tail -n 120 run/logs/latest.log
+            exit 1
+          fi
           # Hold the real H key for longer than the 40-tick extraction channel.
           xdotool keydown h
           sleep 1.2
@@ -182,8 +189,11 @@ jobs:
           sleep 0.55
           scrot build/headless-test/blood-body-parts-flying-into-player.png
           test -s build/headless-test/blood-body-parts-flying-into-player.png
-          # Finish the 60-tick assimilation only after both animation frames were captured.
-          sleep 0.65
+          # Keep holding through server lag on software-rendered runners.
+          for i in $(seq 1 30); do
+            if grep -q "Blood body assimilated:.*entity=minecraft:iron_golem.*removed=true memory=true" run/logs/latest.log; then break; fi
+            sleep 1
+          done
           xdotool keyup h
           sleep 2
           if ! grep -q "Blood body assimilated:.*entity=minecraft:iron_golem.*removed=true memory=true" run/logs/latest.log; then
@@ -196,7 +206,7 @@ jobs:
           # directly in front of the player. Send the actual V key and verify the
           # server resolves the third-stage grapple slam.
           sleep 2
-          if ! grep -q "Headless test scenario spawned zombie tentacle combo target" run/logs/latest.log; then
+          if ! grep -q "Headless test scenario spawned passive tentacle combo target" run/logs/latest.log; then
             echo "The tentacle combo test target was not spawned."
             tail -n 120 run/logs/latest.log
             exit 1
