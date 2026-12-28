@@ -1,34 +1,43 @@
 package dev.bloodmagic.client.model;
 
 import dev.bloodmagic.entity.BloodThrallEntity;
-import net.minecraft.client.render.entity.model.SinglePartEntityModel;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.entity.model.SinglePartEntityModel;
+import net.minecraft.client.util.math.MatrixStack;
 
-/** Soft, breathing puddle creature with an inward-pulsing clot and rippling side lobes. */
+/** A low crawling siege organism with a beating dorsal core and hooked forelimbs. */
 public final class BloodThrallModel extends SinglePartEntityModel<BloodThrallEntity> {
-    private final ModelPart root;
-    private final ModelPart body, core, lobeLeft, lobeRight, feelerLeft, feelerRight, rearDrip;
+    private final ModelPart root, body;
+    private final ModelPart[] parts, ribs = new ModelPart[3], arms = new ModelPart[2],
+            claws = new ModelPart[2], flanks = new ModelPart[2], feelers = new ModelPart[2], tips = new ModelPart[2];
+    private final ModelPart heart, prow, maw, tail;
 
     public BloodThrallModel(ModelPart root) {
-        super(RenderLayer::getEntityTranslucent);
+        super(RenderLayer::getEntityCutoutNoCull);
         this.root = root;
         this.body = root.getChild("body");
-        this.core = body.getChild("core");
-        this.lobeLeft = body.getChild("lobe_left");
-        this.lobeRight = body.getChild("lobe_right");
-        this.feelerLeft = body.getChild("feeler_left");
-        this.feelerRight = body.getChild("feeler_right");
-        this.rearDrip = body.getChild("rear_drip");
+        parts = root.traverse().toArray(ModelPart[]::new);
+        heart = body.getChild("heart");
+        prow = body.getChild("prow");
+        maw = prow.getChild("maw");
+        tail = body.getChild("tail");
+        for (int i = 0; i < ribs.length; i++) ribs[i] = body.getChild("rib_" + i);
+        for (int i = 0; i < 2; i++) {
+            String side = i == 0 ? "left" : "right";
+            arms[i] = body.getChild("arm_" + side);
+            claws[i] = arms[i].getChild("claw_" + side);
+            flanks[i] = body.getChild("flank_" + side);
+            feelers[i] = prow.getChild("feeler_" + side);
+            tips[i] = feelers[i].getChild("tip_" + side);
+        }
     }
 
     @Override public ModelPart getPart() { return root; }
 
-    public void renderEmissive(MatrixStack matrices, VertexConsumer vertices, int light, int overlay,
-                               int color) {
+    public void renderEmissive(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
         root.render(matrices, vertices, light, overlay, color);
     }
 
@@ -38,38 +47,38 @@ public final class BloodThrallModel extends SinglePartEntityModel<BloodThrallEnt
 
     @Override
     public void setAngles(BloodThrallEntity entity, float limbAngle, float limbDistance,
-                          float animationProgress, float headYaw, float headPitch) {
-        float movement = Math.min(1.0F, limbDistance);
-        float pulse = (float)Math.sin(animationProgress * 0.17F);
-        float ripple = (float)Math.sin(animationProgress * 0.29F + 0.8F);
-        float slowWave = (float)Math.sin(animationProgress * 0.105F + 1.4F);
-
-        body.pivotY = 24.0F + slowWave * 0.20F;
-        body.yaw = pulse * 0.045F + (float)Math.sin(limbAngle * 0.22F) * movement * 0.055F;
-        body.roll = ripple * 0.035F;
-        body.pitch = 0.025F + movement * 0.035F + pulse * 0.018F;
-        body.xScale = 1.0F + pulse * 0.025F + movement * 0.035F;
-        body.yScale = 0.98F - Math.max(0.0F, pulse) * 0.09F - movement * 0.035F;
-        body.zScale = 1.0F + ripple * 0.025F;
-
-        core.yaw = -pulse * 0.18F;
-        core.pitch = 0.08F + ripple * 0.13F;
-        core.roll = pulse * 0.09F;
-        core.yScale = 0.90F + 0.12F * (0.5F + 0.5F * pulse);
-
-        lobeLeft.pitch = -0.06F + ripple * 0.15F - movement * 0.04F;
-        lobeLeft.roll = -0.10F + pulse * 0.10F;
-        lobeLeft.yScale = 0.94F + ripple * 0.07F;
-        lobeRight.pitch = 0.05F - ripple * 0.14F + movement * 0.04F;
-        lobeRight.roll = 0.09F - pulse * 0.09F;
-        lobeRight.yScale = 0.94F - ripple * 0.06F;
-
-        feelerLeft.yaw = -0.05F + (float)Math.sin(animationProgress * 0.21F) * 0.13F;
-        feelerLeft.roll = -0.08F + (float)Math.cos(animationProgress * 0.24F) * 0.12F;
-        feelerLeft.yScale = 0.92F + (float)Math.sin(animationProgress * 0.23F) * 0.08F;
-        feelerRight.yaw = 0.05F - (float)Math.sin(animationProgress * 0.21F + 1.1F) * 0.13F;
-        feelerRight.roll = 0.08F + (float)Math.cos(animationProgress * 0.24F + 1.0F) * 0.12F;
-        feelerRight.yScale = 0.92F - (float)Math.sin(animationProgress * 0.23F + 0.8F) * 0.08F;
-        rearDrip.pitch = 0.05F + (float)Math.sin(animationProgress * 0.15F + 2.0F) * 0.08F;
+                          float age, float headYaw, float headPitch) {
+        for (ModelPart part : parts) part.resetTransform();
+        float move = Math.min(1, limbDistance);
+        float breath = (float)Math.sin(age * 0.17F);
+        float gait = (float)Math.sin(limbAngle * 0.85F) * move;
+        float partial = Math.max(0, Math.min(1, age - entity.age));
+        float swing = entity.getHandSwingProgress(partial);
+        float windup = swing < 0.4F ? (float)Math.sin(swing / 0.4F * Math.PI * 0.5) : 1 - swing;
+        float strike = (float)Math.sin(Math.PI * Math.min(1, Math.max(0, (swing - 0.35F) / 0.65F)));
+        float hurt = Math.max(0, entity.hurtTime - partial) / 10.0F;
+        float death = entity.deathTime > 0 ? Math.min(1, (entity.deathTime + partial) / 20.0F) : 0;
+        body.pivotY += breath * 0.18F + death * 0.5F;
+        body.yaw = gait * 0.10F;
+        body.pitch = move * 0.055F - hurt * 0.12F + death * 0.13F;
+        body.roll = gait * 0.05F;
+        body.xScale = 1 + breath * 0.025F + death * 0.06F;
+        body.yScale = 1 + breath * 0.045F - death * 0.25F;
+        heart.yScale = 1 + 0.12F * (float)Math.sin(age * 0.34F);
+        prow.pitch += -windup * 0.10F + strike * 0.23F + breath * 0.025F;
+        maw.pitch += strike * 0.30F;
+        for (int i = 0; i < 3; i++)
+            ribs[i].roll += (float)Math.sin(age * 0.17F - i * 0.6F) * 0.035F;
+        for (int i = 0; i < 2; i++) {
+            float sign = i == 0 ? 1 : -1;
+            ModelPart arm = arms[i];
+            arm.pitch += sign * gait * 0.30F - windup * 0.25F + strike * 0.55F;
+            arm.roll += sign * (0.05F + strike * 0.20F);
+            claws[i].pitch += -strike * 0.36F;
+            flanks[i].roll = sign * gait * 0.07F;
+            feelers[i].yaw += sign * (float)Math.sin(age * 0.21F + sign) * 0.13F;
+            tips[i].pitch = (float)Math.sin(age * 0.27F + sign) * 0.12F;
+        }
+        tail.yaw += gait * 0.18F + breath * 0.04F;
     }
 }

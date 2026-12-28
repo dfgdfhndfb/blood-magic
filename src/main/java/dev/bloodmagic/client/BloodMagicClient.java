@@ -6,6 +6,9 @@ import dev.bloodmagic.client.render.BloodGlobEntityRenderer;
 import dev.bloodmagic.client.render.BloodThrallRenderer;
 import dev.bloodmagic.client.render.BloodVascularTetherRenderer;
 import dev.bloodmagic.client.render.BloodThrallModelLayer;
+import dev.bloodmagic.client.render.BloodDoubleModelLayer;
+import dev.bloodmagic.client.render.BloodDoubleRenderer;
+import dev.bloodmagic.client.model.BloodDoubleModel;
 import dev.bloodmagic.client.model.BloodThrallModel;
 import dev.bloodmagic.client.model.BloodThrallGeometry;
 import dev.bloodmagic.engine.model.BloodModelDefinition;
@@ -37,7 +40,6 @@ import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.render.entity.VillagerEntityRenderer;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -75,8 +77,9 @@ public final class BloodMagicClient implements ClientModInitializer {
                 Identifier.of(BloodMagic.MOD_ID, "textures/entity/blood_thrall_emissive.png"),
                 0xFFFFFFFF, 0xFFFF6B82, 1.0F));
         EntityModelLayerRegistry.registerModelLayer(BloodThrallModelLayer.LAYER, BloodThrallModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(BloodDoubleModelLayer.LAYER, BloodDoubleModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.BLOOD_THRALL, BloodThrallRenderer::new);
-        EntityRendererRegistry.register(ModEntities.BLOOD_DOUBLE, VillagerEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.BLOOD_DOUBLE, BloodDoubleRenderer::new);
         ParticleFactoryRegistry.getInstance().register(ModParticles.BLOOD_MOTE, BloodMoteParticle.Factory::new);
         ParticleFactoryRegistry.getInstance().register(ModParticles.BLOOD_VAPOR, BloodVaporParticle.Factory::new);
         BloodConvergenceVisuals.register();

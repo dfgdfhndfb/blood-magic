@@ -1,0 +1,60 @@
+package dev.bloodmagic.client.model;
+
+import dev.bloodmagic.entity.BloodDoubleEntity;
+import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.entity.model.SinglePartEntityModel;
+import net.minecraft.client.util.math.MatrixStack;
+
+/** A disguised relic bearer. The robe and folded hands retain the villager outline. */
+public final class BloodDoubleModel extends SinglePartEntityModel<BloodDoubleEntity> {
+    private final ModelPart root, body, head, left, right, leftLeg, rightLeg, mantle;
+    private final ModelPart[] parts;
+
+    public BloodDoubleModel(ModelPart root) {
+        super(RenderLayer::getEntityCutoutNoCull);
+        this.root = root;
+        parts = root.traverse().toArray(ModelPart[]::new);
+        body = root.getChild("body");
+        head = body.getChild("head");
+        left = body.getChild("arm_left");
+        right = body.getChild("arm_right");
+        leftLeg = root.getChild("leg_left");
+        rightLeg = root.getChild("leg_right");
+        mantle = body.getChild("mantle");
+    }
+
+    @Override public ModelPart getPart() { return root; }
+    public void renderEmissive(MatrixStack matrices, VertexConsumer vertices, int light, int overlay) {
+        root.render(matrices, vertices, light, overlay);
+    }
+    public static TexturedModelData getTexturedModelData() {
+        return BloodModelBaker.bake(BloodMinionGeometry.load("blood_double"));
+    }
+
+    @Override
+    public void setAngles(BloodDoubleEntity entity, float limbAngle, float limbDistance,
+                          float age, float headYaw, float headPitch) {
+        for (ModelPart part : parts) part.resetTransform();
+        float move = Math.min(1, limbDistance);
+        float step = (float)Math.cos(limbAngle * 0.66F) * move;
+        float breath = (float)Math.sin(age * 0.12F);
+        float partial = Math.max(0, Math.min(1, age - entity.age));
+        float hurt = Math.max(0, entity.hurtTime - partial) / 10.0F;
+        float death = entity.deathTime > 0 ? Math.min(1, (entity.deathTime + partial) / 20.0F) : 0;
+        body.pitch = move * 0.035F - hurt * 0.12F + death * 0.10F;
+        body.roll = step * 0.035F;
+        body.yScale = 1 + breath * 0.012F - death * 0.06F;
+        head.yaw = (float)Math.toRadians(headYaw);
+        head.pitch = (float)Math.toRadians(headPitch) + hurt * 0.10F;
+        left.pitch = -0.82F + step * 0.05F;
+        right.pitch = -0.82F - step * 0.05F;
+        left.roll = 0.48F;
+        right.roll = -0.48F;
+        leftLeg.pitch = step * 0.65F;
+        rightLeg.pitch = -step * 0.65F;
+        mantle.pitch = -move * 0.04F + breath * 0.015F;
+    }
+}

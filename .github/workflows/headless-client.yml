@@ -2,7 +2,7 @@ name: Headless Minecraft Client Test
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, feature/rechimerify-inspired-blood-systems ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
