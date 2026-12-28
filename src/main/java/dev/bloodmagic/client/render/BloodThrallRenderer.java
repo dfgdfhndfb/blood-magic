@@ -27,5 +27,7 @@ public final class BloodThrallRenderer extends MobEntityRenderer<BloodThrallEnti
         this.addFeature(new BloodThrallGlowFeature(this, material));
     }
 
-    @Override public Identifier getTexture(BloodThrallEntity entity) { return material.albedo(); }
+    @Override public Identifier getTexture(BloodThrallEntity entity) {
+        return Identifier.of("bloodmagic", "textures/entity/blood_thrall_organic.png");
+    }
 }

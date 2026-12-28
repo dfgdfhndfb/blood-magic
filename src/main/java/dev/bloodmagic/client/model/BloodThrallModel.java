@@ -15,6 +15,7 @@ public final class BloodThrallModel extends SinglePartEntityModel<BloodThrallEnt
     private final ModelPart[] parts, ribs = new ModelPart[3], arms = new ModelPart[2],
             claws = new ModelPart[2], flanks = new ModelPart[2], feelers = new ModelPart[2], tips = new ModelPart[2];
     private final ModelPart heart, prow, maw, tail;
+    private final ModelPart[] legs = new ModelPart[6];
     private final PolygonRig mesh;
 
     public BloodThrallModel(ModelPart root) {
@@ -30,6 +31,7 @@ public final class BloodThrallModel extends SinglePartEntityModel<BloodThrallEnt
         for (int i = 0; i < ribs.length; i++) ribs[i] = body.getChild("rib_" + i);
         for (int i = 0; i < 2; i++) {
             String side = i == 0 ? "left" : "right";
+            for (int j = 0; j < 3; j++) legs[i*3+j] = body.getChild("tendon_" + side + "_" + j);
             arms[i] = body.getChild("arm_" + side);
             claws[i] = arms[i].getChild("claw_" + side);
             flanks[i] = body.getChild("flank_" + side);
@@ -87,5 +89,11 @@ public final class BloodThrallModel extends SinglePartEntityModel<BloodThrallEnt
             tips[i].pitch = (float)Math.sin(age * 0.27F + sign) * 0.12F;
         }
         tail.yaw += gait * 0.18F + breath * 0.04F;
+        for (int i = 0; i < legs.length; i++) {
+            float side = i < 3 ? 1 : -1;
+            float phase = limbAngle * 0.85F + (i % 3) * 2.1F + (side < 0 ? 3.14F : 0);
+            legs[i].yaw = side * (float)Math.sin(phase) * move * 0.24F;
+            legs[i].roll = side * ((float)Math.cos(phase) * move * 0.13F + breath * 0.012F);
+        }
     }
 }

@@ -55,10 +55,10 @@ public final class BloodDoubleModel extends SinglePartEntityModel<BloodDoubleEnt
         body.yScale = 1 + breath * 0.012F - death * 0.06F;
         head.yaw = (float)Math.toRadians(headYaw);
         head.pitch = (float)Math.toRadians(headPitch) + hurt * 0.10F;
-        left.pitch = -0.82F + step * 0.05F;
-        right.pitch = -0.82F - step * 0.05F;
-        left.roll = 0.48F;
-        right.roll = -0.48F;
+        left.pitch = step * 0.025F + breath * 0.01F;
+        right.pitch = -step * 0.025F + breath * 0.01F;
+        left.roll = breath * 0.008F;
+        right.roll = -breath * 0.008F;
         leftLeg.pitch = step * 0.65F;
         rightLeg.pitch = -step * 0.65F;
         mantle.pitch = -move * 0.04F + breath * 0.015F;

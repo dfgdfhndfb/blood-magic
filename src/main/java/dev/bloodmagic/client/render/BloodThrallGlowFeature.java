@@ -9,6 +9,7 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Identifier;
 
 /** Emissive eye and heart pass, rendered with the same transformed matrices as the body. */
 public final class BloodThrallGlowFeature extends FeatureRenderer<BloodThrallEntity, BloodThrallModel> {
@@ -24,9 +25,8 @@ public final class BloodThrallGlowFeature extends FeatureRenderer<BloodThrallEnt
     public void render(MatrixStack matrices, VertexConsumerProvider vertices, int light,
                        BloodThrallEntity entity, float limbAngle, float limbDistance, float tickDelta,
                        float animationProgress, float headYaw, float headPitch) {
-        if (material.emissive() == null) return;
         getContextModel().renderEmissive(matrices,
-                vertices.getBuffer(RenderLayer.getEyes(material.emissive())),
+                vertices.getBuffer(RenderLayer.getEyes(Identifier.of("bloodmagic", "textures/entity/blood_thrall_organic_glow.png"))),
                 0xF000F0, OverlayTexture.DEFAULT_UV, material.emissiveTint());
     }
 }

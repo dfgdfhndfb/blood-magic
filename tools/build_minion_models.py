@@ -262,7 +262,9 @@ def generate(name, bones):
             raise ValueError(f"Missing parent {parent}")
         parent_p = origins[parent]
         origins[bone_name] = pivot
-        rot = REST.get(name, {}).get(bone_name, (0,0,0))
+        # Polygon skinning uses the unrotated bind pose. Animation supplies
+        # the local rotations at runtime.
+        rot = (0,0,0)
         rb = {"id": bone_name, "parent": parent,
               "pivot": [pivot[i]-parent_p[i] for i in range(3)],
               "rotation": [math.radians(a) for a in rot], "cubes": []}
