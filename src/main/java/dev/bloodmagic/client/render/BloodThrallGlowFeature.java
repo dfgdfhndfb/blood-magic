@@ -26,7 +26,7 @@ public final class BloodThrallGlowFeature extends FeatureRenderer<BloodThrallEnt
                        BloodThrallEntity entity, float limbAngle, float limbDistance, float tickDelta,
                        float animationProgress, float headYaw, float headPitch) {
         getContextModel().renderEmissive(matrices,
-                vertices.getBuffer(RenderLayer.getEyes(Identifier.of("bloodmagic", "textures/entity/blood_thrall_organic_glow.png"))),
+                vertices.getBuffer(RenderLayer.getEyes(Identifier.of("bloodmagic", "textures/entity/blood_thrall_lite_glow.png"))),
                 0xF000F0, OverlayTexture.DEFAULT_UV, material.emissiveTint());
     }
 }

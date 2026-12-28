@@ -152,8 +152,8 @@ jobs:
           fi
           sleep 2
           scrot build/headless-test/before-h.png
-          if ! grep -q "Blood PBR render layer initialized" run/logs/latest.log; then
-            echo "The organic PBR layer was not used by the client."
+          if ! grep -q "Blood polygon rig loaded: blood_thrall" run/logs/latest.log; then
+            echo "The lightweight Blood Thrall rig was not loaded by the client."
             tail -n 120 run/logs/latest.log
             exit 1
           fi

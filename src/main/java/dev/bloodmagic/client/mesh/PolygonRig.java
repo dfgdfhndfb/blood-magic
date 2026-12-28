@@ -3,7 +3,7 @@ package dev.bloodmagic.client.mesh;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
 import dev.bloodmagic.client.model.BloodMinionGeometry;
-import dev.bloodmagic.client.render.BloodPbrRenderLayer;
+import dev.bloodmagic.BloodMagic;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
@@ -40,7 +40,7 @@ public final class PolygonRig {
     private final float[][] deformed;
     private final Vector3f scratch = new Vector3f();
 
-    private record Node(int index, ModelPart part, Mesh mesh, List<Node> children) {}
+    private record Node(int index, ModelPart part, Mesh mesh, List<Node> children, boolean hasGlow) {}
 
     public static PolygonRig bind(String id, ModelPart skeleton) {
         return new PolygonRig(CACHE.computeIfAbsent(id, PolygonRig::load), skeleton);
@@ -61,8 +61,12 @@ public final class PolygonRig {
         }
         for (int i = bones.size()-1; i >= 0; i--) {
             Bone bone = bones.get(i);
-            Node node = new Node(i, parts.get(bone.id), bone.mesh,
-                    List.copyOf(children.getOrDefault(bone.id, List.of())));
+            List<Node> descendants = List.copyOf(children.getOrDefault(bone.id, List.of()));
+            // Animation-only bones need no render traversal for rigid meshes.
+            if (skin == null && bone.mesh == null && descendants.isEmpty()) continue;
+            boolean hasGlow = (bone.mesh != null && bone.mesh.glow.length > 0)
+                    || descendants.stream().anyMatch(Node::hasGlow);
+            Node node = new Node(i, parts.get(bone.id), bone.mesh, descendants, hasGlow);
             children.computeIfAbsent(bone.parent, key -> new ArrayList<>()).add(node);
         }
         roots = List.copyOf(children.getOrDefault("root", List.of()));
@@ -104,6 +108,7 @@ public final class PolygonRig {
             }
             Skin skin = object.has("__skin") ? readSkin(object.getAsJsonObject("__skin"), bones.size()) : null;
             Skin lod = object.has("__lod") ? readSkin(object.getAsJsonObject("__lod"), bones.size()) : null;
+            BloodMagic.LOGGER.info("Blood polygon rig loaded: {}", id);
             return new RigData(List.copyOf(bones), skin, lod);
         } catch (Exception e) {
             throw new IllegalStateException("Invalid polygon rig " + id, e);
@@ -209,8 +214,7 @@ public final class PolygonRig {
             for (int index : face) {
                 float[] v = deformed[index], uv = mesh.vertices[index];
                 float[] tint = active.colors[index];
-                int alpha = !glow && BloodPbrRenderLayer.active()
-                        ? Math.round(((color >>> 24) & 255) * active.wetness[index]) : (color >>> 24) & 255;
+                int alpha = (color >>> 24) & 255;
                 out.vertex(entry, v[0], v[1], v[2])
                         .color((int)(((color >> 16) & 255)*tint[0]),
                                 (int)(((color >> 8) & 255)*tint[1]),
@@ -222,7 +226,7 @@ public final class PolygonRig {
 
     private static void renderNode(Node node, MatrixStack matrices, VertexConsumer out,
                                    int light, int overlay, int color, boolean glow) {
-        if (!node.part.visible) return;
+        if (!node.part.visible || (glow && !node.hasGlow)) return;
         matrices.push();
         try {
             node.part.rotate(matrices);

@@ -27,7 +27,7 @@ import java.util.List;
 public final class BloodTendrilModelRenderer {
     private static final Identifier TEXTURE = Identifier.of(BloodMagic.MOD_ID, "textures/entity/blood_tendril.png");
     private static final String MESH = "/assets/bloodmagic/models/entity/blood_tendril_mesh.json";
-    private record Face(float[][] points, Vector3f normal, float[] uv) {}
+    private record Face(float[][] points, Vector3f[] normals, float[] uv) {}
     private record Joint(Vector3f pivot, List<Face> faces) {}
     private static final List<Joint> JOINTS = load();
     private static Vec3d smoothedLook = Vec3d.ZERO;
@@ -63,7 +63,12 @@ public final class BloodTendrilModelRenderer {
                     for (int j = 0; j < 4; j++) points[j] = vector(face.getAsJsonArray("p").get(j).getAsJsonArray());
                     float[] n = vector(face.getAsJsonArray("n"));
                     JsonArray uv = face.getAsJsonArray("uv");
-                    jointFaces.add(new Face(points, new Vector3f(n[0], n[1], n[2]),
+                    Vector3f[] normals = new Vector3f[4];
+                    for (int j=0; j<4; j++) {
+                        float[] vn = face.has("ns") ? vector(face.getAsJsonArray("ns").get(j).getAsJsonArray()) : n;
+                        normals[j] = new Vector3f(vn[0], vn[1], vn[2]);
+                    }
+                    jointFaces.add(new Face(points, normals,
                             new float[]{uv.get(0).getAsFloat()/128, uv.get(1).getAsFloat()/128,
                                     uv.get(2).getAsFloat()/128, uv.get(3).getAsFloat()/128}));
                 }
@@ -102,6 +107,7 @@ public final class BloodTendrilModelRenderer {
         VertexConsumer out = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEXTURE));
         double attack = BloodMagicClient.isTentacleLashing()
                 ? Math.sin(Math.PI * BloodMagicClient.getTentacleLashProgress()) : 0.0;
+        Vector3f normal = new Vector3f();
         for (int i = 0; i < JOINTS.size(); i++) {
             Joint joint = JOINTS.get(i);
             if (i >= 2) {
@@ -121,14 +127,15 @@ public final class BloodTendrilModelRenderer {
             }
             Matrix3f normals = new Matrix3f(transform).invert().transpose();
             for (Face face : joint.faces) {
-                Vector3f n = normals.transform(new Vector3f(face.normal)).normalize();
                 float[] uv = face.uv;
-                float[][] tex = {{uv[0], uv[3]}, {uv[2], uv[3]}, {uv[2], uv[1]}, {uv[0], uv[1]}};
                 for (int j = 0; j < 4; j++) {
                     float[] p = face.points[j];
+                    normal.set(face.normals[j]).mul(normals).normalize();
+                    float u = (j == 1 || j == 2) ? uv[2] : uv[0];
+                    float v = j < 2 ? uv[3] : uv[1];
                     out.vertex(transform, p[0], p[1], p[2]).color(255, 255, 255, 255)
-                            .texture(tex[j][0], tex[j][1]).overlay(OverlayTexture.DEFAULT_UV)
-                            .light(light).normal(n.x, n.y, n.z);
+                            .texture(u, v).overlay(OverlayTexture.DEFAULT_UV)
+                            .light(light).normal(normal.x, normal.y, normal.z);
                 }
             }
         }

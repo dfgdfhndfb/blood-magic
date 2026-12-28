@@ -14,8 +14,8 @@ import net.minecraft.util.Identifier;
 
 /** The relic bearer looks ordinary until its hidden core is disturbed. */
 public final class BloodDoubleRenderer extends MobEntityRenderer<BloodDoubleEntity, BloodDoubleModel> {
-    public static final Identifier TEXTURE = Identifier.of("bloodmagic", "textures/entity/blood_double_organic.png");
-    private static final Identifier GLOW = Identifier.of("bloodmagic", "textures/entity/blood_double_organic_glow.png");
+    public static final Identifier TEXTURE = Identifier.of("bloodmagic", "textures/entity/blood_double_lite.png");
+    private static final Identifier GLOW = Identifier.of("bloodmagic", "textures/entity/blood_double_lite_glow.png");
 
     public BloodDoubleRenderer(EntityRendererFactory.Context context) {
         super(context, new BloodDoubleModel(context.getPart(BloodDoubleModelLayer.LAYER)), 0.5F);

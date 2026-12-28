@@ -16,7 +16,7 @@ public final class BloodDoubleModel extends SinglePartEntityModel<BloodDoubleEnt
     private final PolygonRig mesh;
 
     public BloodDoubleModel(ModelPart root) {
-        super(dev.bloodmagic.client.render.BloodPbrRenderLayer::get);
+        super(RenderLayer::getEntityCutoutNoCull);
         this.root = root;
         this.mesh = PolygonRig.bind("blood_double", root);
         parts = root.traverse().toArray(ModelPart[]::new);

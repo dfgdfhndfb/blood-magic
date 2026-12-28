@@ -28,6 +28,6 @@ public final class BloodThrallRenderer extends MobEntityRenderer<BloodThrallEnti
     }
 
     @Override public Identifier getTexture(BloodThrallEntity entity) {
-        return Identifier.of("bloodmagic", "textures/entity/blood_thrall_organic.png");
+        return Identifier.of("bloodmagic", "textures/entity/blood_thrall_lite.png");
     }
 }

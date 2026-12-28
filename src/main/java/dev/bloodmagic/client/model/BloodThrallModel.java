@@ -19,7 +19,7 @@ public final class BloodThrallModel extends SinglePartEntityModel<BloodThrallEnt
     private final PolygonRig mesh;
 
     public BloodThrallModel(ModelPart root) {
-        super(dev.bloodmagic.client.render.BloodPbrRenderLayer::get);
+        super(RenderLayer::getEntityCutoutNoCull);
         this.root = root;
         this.mesh = PolygonRig.bind("blood_thrall", root);
         this.body = root.getChild("body");
